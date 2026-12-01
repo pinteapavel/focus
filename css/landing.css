@@ -420,3 +420,26 @@ h2 {
     html { scroll-behavior: auto; }
     * { transition: none !important; }
 }
+
+/* ---------- Phone polish (board "Phone polish"): 600px and under; the computer stays as it is ----------
+   One short "Open" on the bar (the hero keeps "Open Clockus"), room under the bar, "See features" as a link,
+   and the notch kept clear (0 on a computer). */
+.topbar-inner { padding-top: calc(18px + env(safe-area-inset-top)); }
+@media (max-width: 600px) {
+    .open-rest { display: none; }
+    .topbar-inner { padding-top: calc(12px + env(safe-area-inset-top)); padding-bottom: 12px; }
+    .nav-links .btn.small { min-height: 44px; padding: 0 20px; display: inline-flex; align-items: center; }
+    .hero { padding-top: 36px; }
+    .actions .btn { min-height: 48px; }
+    .actions .btn:not(.primary) {
+        min-height: 44px;
+        padding: 10px;
+        background: none;
+        border: 0;
+        box-shadow: none;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        text-decoration: underline;
+        text-underline-offset: 4px;
+    }
+}

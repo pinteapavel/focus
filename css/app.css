@@ -4141,3 +4141,127 @@ body:is([data-tab="clock"], [data-tab="focus"]):not(.aesthetic) .glow-bg { opaci
 .prev-forest-snowfall { background: radial-gradient(#ffffffb0 1px, transparent 1.6px) 0 0 / 13px 13px, linear-gradient(170deg, #9aa3a8, #2c3b3d 70%, #142022); }
 .prev-winter-evening { background: radial-gradient(circle at 75% 55%, #ffcf8a99, transparent 22%), radial-gradient(#ffffffa0 1px, transparent 1.6px) 0 0 / 14px 14px, linear-gradient(170deg, #2a3150, #4b5578 60%, #c9ccd8); }
 .prev-northern-landscape { background: linear-gradient(170deg, #cfe3ea 0%, #2f6a7a 35%, #123845 70%, #0a1e26); }
+
+/* ---------- Phone polish (board "Phone polish"): 600px and under. The computer stays exactly as it is. ----------
+   Safe areas (notch, home bar) are 0 on a computer, so the first rules change nothing there. */
+body { padding-left: max(20px, env(safe-area-inset-left)); padding-right: max(20px, env(safe-area-inset-right)); }
+.topbar { margin-top: calc(24px + env(safe-area-inset-top)); }
+.aes-widget { bottom: calc(28px + env(safe-area-inset-bottom)); }
+.aes-hint { bottom: calc(26px + env(safe-area-inset-bottom)); }
+/* Touch screens keep the widget's own place (the rule above would otherwise win over the earlier one) */
+@media (max-width: 600px), (hover: none) {
+    .aes-widget { bottom: calc(16px + env(safe-area-inset-bottom)); }
+}
+/* Focus and Break: on a computer the wrappers vanish and the − / + buttons are hidden (the fields look as before) */
+.step-field { display: contents; }
+.step-btn { display: none; }
+
+@media (max-width: 600px) {
+    /* Pages end above the bottom bar; the top keeps clear of the notch */
+    body { padding-bottom: calc(66px + 24px + env(safe-area-inset-bottom)); }
+    .topbar { margin-top: calc(16px + env(safe-area-inset-top)); }
+
+    /* Bottom bar: 66px plus the safe area, labels 11px and lighter, the open tab's icon in a pill */
+    .nav { height: calc(66px + env(safe-area-inset-bottom)); padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); align-items: stretch; }
+    .nav-button,
+    .nav-button.active { justify-content: center; gap: 4px; font-size: 0.6875rem; color: color-mix(in srgb, var(--text) 80%, transparent); }
+    .nav-button.active { color: var(--text); }
+    .nav-button svg,
+    .nav-button.active svg { box-sizing: content-box; padding: 4px 14px; border-radius: 999px; }
+    .nav-button.active svg { background: color-mix(in srgb, var(--text) 16%, transparent); }
+
+    /* Home: the clock about 85% of the width, thin; the seconds on a small line under it */
+    body[data-tab="clock"] .realtime { font-size: calc(85vw / 2.62); font-weight: min(var(--clock-weight, 500), 300); }
+    body[data-tab="clock"] .rt-seconds { display: block; margin-top: 4px; font-size: 0.24em; letter-spacing: 0; }
+    .rt-date { font-size: 14px; }
+    .hc-primary,
+    .hc-ghost { height: 48px; padding: 0 20px; font-size: 14px; }
+    .home-chip { min-height: 44px; font-size: 13px; }
+
+    /* Focus: the same big clock, a wide Start, Pause and Reset under it */
+    body[data-tab="focus"] .clock { font-size: calc(85vw / 2.62); font-weight: min(var(--clock-weight, 500), 300); margin-bottom: 20px; }
+    /* the controls and cards keep their full height; the clock is centred in the space above them */
+    body[data-tab="focus"] { grid-template-rows: auto minmax(0, 1fr) minmax(0, max-content); }
+    body[data-tab="focus"] .stage { align-self: center; }
+    body[data-tab="focus"] .below { align-self: stretch; padding-top: 20px; }
+    body[data-tab="focus"] .focus-container { width: 100%; }
+    /* the round Clean mode button would cover the Break card; Focus has the Clean mode pill at the top */
+    body[data-tab="focus"] .clean-btn { display: none; }
+    .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: min(100%, 420px); margin: 0 auto; }
+    .controls .btn { min-height: 48px; padding: 0 16px; font-size: 1rem; }
+    #start-btn,
+    #skip-btn { grid-column: 1 / -1; }
+
+    /* Focus and Break: two cards with − and + instead of small number boxes */
+    .settings { align-items: stretch; width: min(100%, 420px); margin: 24px auto 0; }
+    .custom { flex-direction: column; flex-wrap: nowrap; gap: 10px; }
+    .step-field { display: flex; align-items: center; gap: 8px; padding: 10px 10px 10px 16px; border: 1px solid var(--glass-border); }
+    .step-field label {
+        flex: 1;
+        display: grid;
+        grid-template-columns: auto 1fr;
+        grid-template-areas: "name name" "value unit";
+        column-gap: 6px;
+        align-items: baseline;
+        justify-items: start;
+        text-align: left;
+    }
+    .step-name { grid-area: name; font-size: 13px; color: var(--muted); }
+    .step-field input { grid-area: value; width: 3ch; padding: 0; border: 0; font-size: 1.5rem; text-align: left; }
+    /* where the browser can, the box is only as wide as the number, so "min" sits right after it */
+    @supports (field-sizing: content) { .step-field input { width: auto; min-width: 1ch; field-sizing: content; } }
+    .step-unit { grid-area: unit; font-size: 13px; color: var(--muted); }
+    .step-btn {
+        display: grid;
+        place-content: center;
+        flex: none;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        border: 1px solid var(--glass-border);
+        border-radius: 50%;
+        color: var(--text);
+        font: inherit;
+        font-size: 1.3rem;
+        line-height: 1;
+    }
+}
+
+/* Phone polish: no text under 11px, text people read at least 13px, touch targets at least 44 x 44 */
+@media (max-width: 600px) {
+    .hc-label,
+    .cal-dow span,
+    .streak-day,
+    .rec-new,
+    .map-month,
+    .map-dow,
+    .map-legend,
+    .chart-col { font-size: 11px; }
+
+    .mode-pill,
+    .current-line,
+    .tn-filters button,
+    .cal-views button,
+    .seg button,
+    .set-nav-sum,
+    .stat-label,
+    .stat-sub,
+    #map-total,
+    #chart-title,
+    .goal-label,
+    #stats-start { font-size: 13px; }
+
+    .avatar-btn,
+    .icon-btn.clean-btn,
+    .cal-arrow { width: 44px; height: 44px; }
+    .mode-pill,
+    .tn-filters button,
+    .cal-views button,
+    .seg button,
+    #goals-set,
+    #stats-start { min-height: 44px; min-width: 44px; }
+    .current-line { min-height: 44px; display: flex; align-items: center; justify-content: center; }
+    .cal-cell { min-height: 44px; }
+    #tn-query,
+    #day-input { min-height: 44px; }
+}

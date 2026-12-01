@@ -94,7 +94,7 @@ body.aesthetic {
 :is(
     /* app panels, menus, dialogs, toasts */
     .set-card, .cal-card, .up-card, .stat-card, .stat-panel, .goal-card, .cal-overdue, .day-pick, .account-menu,
-    .ge-card, .pk, .mv-sheet, .toast, .tn-panel, .hc-menu, .home-cap, .home-chip, .fb-card,
+    .ge-card, .pk, .mv-sheet, .toast, .tn-panel, .hc-menu, .home-cap, .home-chip, .fb-card, .step-field,
     /* Aesthetic mode */
     .aes-widget, .aes-sound, .aes-sound-pop,
     /* the tab bar and the main buttons */
@@ -112,7 +112,7 @@ body.aesthetic {
 /* Small buttons in rows and lists, and the text fields: the same glass without its own blur */
 :is(
     .due-btn, .day-chip, .day-add, .pk-chip, .pk-arrow, .ge-day, .ge-step button, .note-badge, .gw-last, .up-done-btn,
-    .tn-filters button, .aes-btn, .fb-btn, .fb-types button, .am-action,
+    .tn-filters button, .aes-btn, .fb-btn, .fb-types button, .am-action, .step-btn,
     .tn-search, .todo-input input, .del-input, .fb-field, .edit-input, .hc-custom input
 ) {
     background: var(--glass-grain), linear-gradient(var(--glass-over), var(--glass-over)), var(--glass-tint);
@@ -133,12 +133,12 @@ body.aesthetic {
 /* Inside a glass panel: only a tint, never blur on blur */
 :where(
     .set-card, .cal-card, .up-card, .stat-card, .stat-panel, .goal-card, .cal-overdue, .day-pick, .account-menu,
-    .ge-card, .pk, .mv-sheet, .toast, .tn-panel, .hc-menu, .home-cap, .home-chip, .fb-card, .aes-widget, .aes-sound-pop,
+    .ge-card, .pk, .mv-sheet, .toast, .tn-panel, .hc-menu, .home-cap, .home-chip, .fb-card, .step-field, .aes-widget, .aes-sound-pop,
     .nav, .timer-card, .card, .map-card, .cta, .extra-card
 ) :is(
     .stat-card, .stat-panel, .goal-card, .home-chip, .btn, .mode-pill, .range-btn, .seg, .cal-arrow, .hc-ghost, .chips li,
     .due-btn, .day-chip, .day-add, .pk-chip, .pk-arrow, .ge-day, .ge-step button, .note-badge, .gw-last, .up-done-btn,
-    .tn-filters button, .aes-btn, .fb-btn, .fb-types button, .am-action,
+    .tn-filters button, .aes-btn, .fb-btn, .fb-types button, .am-action, .step-btn,
     .tn-search, .todo-input input, .del-input, .fb-field, .edit-input, .hc-custom input
 ) {
     -webkit-backdrop-filter: none;
@@ -149,14 +149,14 @@ body.aesthetic {
 /* Hover a little brighter, pressed a little darker; the focus ring is the site's own (:focus-visible) */
 :is(.nav, .btn, .mode-pill, .avatar-btn, .icon-btn, .range-btn, .cal-arrow, .hc-ghost, .home-chip, .aes-sound,
     .due-btn, .day-chip, .pk-chip, .pk-arrow, .ge-day, .ge-step button, .note-badge, .gw-last, .up-done-btn,
-    .tn-filters button, .aes-btn, .fb-btn, .fb-types button, .am-action, .chips li):hover { --glass-over: var(--glass-hover); }
+    .tn-filters button, .aes-btn, .fb-btn, .fb-types button, .am-action, .step-btn, .chips li):hover { --glass-over: var(--glass-hover); }
 :is(.btn, .mode-pill, .avatar-btn, .icon-btn, .range-btn, .cal-arrow, .hc-ghost, .home-chip, .aes-sound,
     .due-btn, .day-chip, .pk-chip, .pk-arrow, .ge-day, .ge-step button, .note-badge, .gw-last, .up-done-btn,
-    .tn-filters button, .aes-btn, .fb-btn, .fb-types button, .am-action):active { --glass-over: var(--glass-press); }
+    .tn-filters button, .aes-btn, .fb-btn, .fb-types button, .am-action, .step-btn):active { --glass-over: var(--glass-press); }
 
 /* Corners: about 20px for panels, pills for buttons (most already are) */
 :is(.set-card, .cal-card, .up-card, .stat-card, .stat-panel, .goal-card, .cal-overdue, .day-pick, .account-menu,
-    .ge-card, .pk, .mv-sheet, .toast, .hc-menu, .aes-sound-pop, .fb-card,
+    .ge-card, .pk, .mv-sheet, .toast, .hc-menu, .aes-sound-pop, .fb-card, .step-field,
     .timer-card, .card, .map-card, .extra-card, .goal-chip, .streak-chip, .pv-short) { border-radius: var(--glass-radius); }
 :is(.btn, .mode-pill, .range-btn, .seg, .hc-ghost, .aes-sound, .due-btn, .day-chip, .pk-chip, .note-badge, .gw-last,
     .up-done-btn, .tn-filters button, .fb-btn, .fb-types button, .am-action, .chips li) { border-radius: 999px; }
@@ -184,7 +184,7 @@ body.aesthetic {
 
 /* Animations off (Settings): the glass changes state at once */
 :root[data-animations="off"] :is(.set-card, .cal-card, .up-card, .stat-card, .stat-panel, .goal-card, .cal-overdue,
-    .day-pick, .account-menu, .ge-card, .pk, .mv-sheet, .toast, .tn-panel, .hc-menu, .home-cap, .home-chip, .fb-card,
+    .day-pick, .account-menu, .ge-card, .pk, .mv-sheet, .toast, .tn-panel, .hc-menu, .home-cap, .home-chip, .fb-card, .step-field,
     .aes-widget, .aes-sound, .aes-sound-pop, .nav, .btn, .mode-pill, .avatar-btn, .icon-btn, .range-btn, .seg,
     .cal-arrow, .hc-ghost, .due-btn, .day-chip, .day-add, .pk-chip, .pk-arrow, .ge-day, .ge-step button, .note-badge,
     .gw-last, .up-done-btn, .tn-filters button, .aes-btn, .fb-btn, .fb-types button, .am-action) { transition: none; }
@@ -192,7 +192,7 @@ body.aesthetic {
 /* ---------- 4. Fallbacks and lighter glass ---------- */
 /* Small screens and weak devices (data-lowpower, set in app.html): less blur */
 @media (max-width: 600px) {
-    :root { --glass-blur: 14px; }
+    :root { --glass-blur: 18px; }   /* phones: lower than the computer (24px), still frosted */
 }
 :root[data-lowpower] { --glass-blur: 14px; }
 
@@ -200,15 +200,15 @@ body.aesthetic {
    own --glass-solid), no blur. Set on the elements themselves, so it wins over every theme's tint. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     :is(.set-card, .cal-card, .up-card, .stat-card, .stat-panel, .goal-card, .cal-overdue, .day-pick, .account-menu,
-        .ge-card, .pk, .mv-sheet, .toast, .tn-panel, .hc-menu, .home-cap, .home-chip, .fb-card, .aes-widget, .aes-sound,
+        .ge-card, .pk, .mv-sheet, .toast, .tn-panel, .hc-menu, .home-cap, .home-chip, .fb-card, .step-field, .aes-widget, .aes-sound,
         .aes-sound-pop, .nav, .btn, .mode-pill, .avatar-btn, .icon-btn, .range-btn, .seg, .cal-arrow, .hc-ghost,
         .timer-card, .card, .map-card, .cta, .extra-card, .goal-chip, .streak-chip, .pv-short, .chips li) {
         background: var(--glass-grain), linear-gradient(var(--glass-over), var(--glass-over)), var(--glass-solid);
     }
 }
-@media (prefers-reduced-transparency: reduce) {
+@media (prefers-reduced-transparency: reduce), (max-width: 600px) and (prefers-reduced-motion: reduce) {
     :is(.set-card, .cal-card, .up-card, .stat-card, .stat-panel, .goal-card, .cal-overdue, .day-pick, .account-menu,
-        .ge-card, .pk, .mv-sheet, .toast, .tn-panel, .hc-menu, .home-cap, .home-chip, .fb-card, .aes-widget, .aes-sound,
+        .ge-card, .pk, .mv-sheet, .toast, .tn-panel, .hc-menu, .home-cap, .home-chip, .fb-card, .step-field, .aes-widget, .aes-sound,
         .aes-sound-pop, .nav, .btn, .mode-pill, .avatar-btn, .icon-btn, .range-btn, .seg, .cal-arrow, .hc-ghost,
         .timer-card, .card, .map-card, .cta, .extra-card, .goal-chip, .streak-chip, .pv-short, .chips li) {
         background: var(--glass-grain), linear-gradient(var(--glass-over), var(--glass-over)), var(--glass-solid);
@@ -219,7 +219,7 @@ body.aesthetic {
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     :root:not([data-theme]) .topbar { background: var(--glass-grain), var(--glass-solid); }
 }
-@media (prefers-reduced-transparency: reduce) {
+@media (prefers-reduced-transparency: reduce), (max-width: 600px) and (prefers-reduced-motion: reduce) {
     :root:not([data-theme]) .topbar { background: var(--glass-grain), var(--glass-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 
@@ -275,7 +275,7 @@ body.aesthetic {
 :root[data-glass="off"] :is(body.aesthetic, body.home-aes) { --glass-tint: #101010; --glass-solid: #101010; --glass-border: #2f2f2f; }
 :root[data-glass="off"] :is(
     .set-card, .cal-card, .up-card, .stat-card, .stat-panel, .goal-card, .cal-overdue, .day-pick, .account-menu,
-    .ge-card, .pk, .mv-sheet, .toast, .tn-panel, .hc-menu, .home-cap, .home-chip, .fb-card, .aes-widget, .aes-sound,
+    .ge-card, .pk, .mv-sheet, .toast, .tn-panel, .hc-menu, .home-cap, .home-chip, .fb-card, .step-field, .aes-widget, .aes-sound,
     .aes-sound-pop, .nav, .btn, .mode-pill, .avatar-btn, .icon-btn, .range-btn, .seg, .cal-arrow, .hc-ghost
 ) {
     -webkit-backdrop-filter: none;

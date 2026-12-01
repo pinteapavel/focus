@@ -128,3 +128,13 @@ function applySettings() {
 
 focusInput.addEventListener('change', applySettings);
 breakInput.addEventListener('change', applySettings);
+
+// Phone: the − and + next to Focus and Break (hidden on a computer). One minute a press, within the field's limits;
+// saved the same way as typing a number.
+document.querySelectorAll('.step-btn').forEach((b) => b.addEventListener('click', () => {
+    const input = $(b.dataset.stepInput);
+    const next = clamp(Number(input.value) + Number(b.dataset.step), Number(input.min), Number(input.max));
+    if (String(next) === input.value) return;
+    input.value = next;
+    input.dispatchEvent(new Event('change'));
+}));
