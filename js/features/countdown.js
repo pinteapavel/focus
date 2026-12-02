@@ -136,7 +136,7 @@ function cdPaint(el, t) {
         el.querySelector('.cd-text').textContent = cdText(left);
     } else if (kind === 'big') {
         el.className = `cd-big ${st}`;
-        el.textContent = cdText(left, true);
+        setDigits(el, cdText(left, true));   // only the changed digit moves, like the clock (digit-motion.js)
     } else if (kind === 'line') {
         // How much of the time between adding the task and its deadline has passed
         const from = Number(t.id) || at;

@@ -431,6 +431,32 @@ body[data-mode="break"] .clock { color: var(--muted); }
 @keyframes dm-hold { from { opacity: 1; } to { opacity: 1; } }
 @keyframes dm-in { from { opacity: 0; filter: blur(0.06em); } to { opacity: 1; filter: blur(0); } }
 @keyframes dm-out { from { opacity: 1; filter: blur(0); } to { opacity: 0; filter: blur(0.06em); } }
+.dm { white-space: pre; }   /* a space in the countdown ("5h 42m") keeps its width inside its own cell */
+
+/* Swipe: a rolling counter, always downward. Each cell is clipped a little above and below the digit (clip-path,
+   so the line keeps its baseline) and never over its neighbours. Old and new move by one digit height with the
+   same ease-out curve, so they stay exactly one digit height apart. 0.2 s. */
+.dm-sw {
+    -webkit-text-fill-color: transparent;
+    clip-path: inset(-0.08em -0.03em);
+    animation: dm-sw-hold 0.2s linear;
+}
+.dm-sw::before,
+.dm-sw::after {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    text-align: center;
+    -webkit-text-fill-color: currentColor;
+    pointer-events: none;
+    will-change: transform, opacity;
+}
+.dm-sw::before { content: attr(data-old); animation: dm-sw-out 0.2s cubic-bezier(0.22, 0.75, 0.3, 1) forwards; }
+.dm-sw::after { content: attr(data-new); animation: dm-sw-in 0.2s cubic-bezier(0.22, 0.75, 0.3, 1) both; }
+@keyframes dm-sw-hold { from { opacity: 1; } to { opacity: 1; } }
+@keyframes dm-sw-in { from { transform: translateY(-100%); opacity: 0.15; filter: blur(0.025em); } to { transform: none; opacity: 1; filter: blur(0); } }
+@keyframes dm-sw-out { from { transform: none; opacity: 1; filter: blur(0); } to { transform: translateY(100%); opacity: 0; filter: blur(0.025em); } }
 
 .rt-ampm {
     margin-left: 0.6em;
@@ -2624,6 +2650,34 @@ body.modal-open { overflow: hidden; }
 .f-dmsans { font-family: 'DM Sans', sans-serif; }
 .f-bricolage { font-family: 'Bricolage Grotesque', sans-serif; }
 
+/* Clock animation (Appearance): three cards, each a digit that changes by itself, a radio, the name and a line */
+.mo-label span { margin-left: 8px; font-size: 0.68rem; letter-spacing: 0; text-transform: none; }
+.set-motion { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.mo-tile {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    padding: 8px 8px 14px;
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--line-strong);
+    border-radius: 14px;
+    text-align: left;
+    font-size: 0.75rem;
+    transition: border-color 0.2s;
+}
+.mo-tile:hover { border-color: var(--muted); }
+.mo-tile.on { border-color: var(--cal-acc); box-shadow: inset 0 0 0 0.5px var(--cal-acc); }
+.mo-prev { display: grid; place-items: center; height: 74px; border-radius: 9px; background: var(--line); }
+.mo-num { color: var(--text); font-size: 2.6rem; font-weight: 200; line-height: 1; font-variant-numeric: tabular-nums; }
+.mo-name { display: flex; align-items: center; gap: 8px; padding: 0 4px; color: var(--text); font-size: 0.85rem; }
+.mo-name .new-badge { margin-left: 2px; padding: 1px 6px; border-color: var(--cal-acc); font-size: 0.56rem; letter-spacing: 0.1em; text-transform: uppercase; }
+.mo-radio { flex: none; width: 14px; height: 14px; border: 1.5px solid var(--muted); border-radius: 50%; }
+.mo-tile.on .mo-radio { border-color: var(--cal-acc); background: radial-gradient(circle, var(--cal-acc) 0 3px, transparent 3.5px); }
+.mo-note { padding: 0 4px; line-height: 1.45; }
+.mo-foot { margin: 10px 0 0; font-size: 0.72rem; color: var(--muted); line-height: 1.5; }
+
 /* 12h / 24h */
 .seg { flex: none; display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 999px; }
 
@@ -2779,6 +2833,14 @@ body.modal-open { overflow: hidden; }
     .set-range { width: 100%; }
     .font-tiles { width: 100%; display: grid; grid-template-columns: 1fr 1fr; }
     .set-keys { grid-template-columns: 1fr; }
+    /* Clock animation: one card per row, the digit on the left */
+    .mo-label span { display: block; margin: 3px 0 0; }
+    .set-motion { grid-template-columns: 1fr; gap: 10px; }
+    .mo-tile { display: grid; grid-template-columns: 64px minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 12px; row-gap: 4px; padding: 8px; }
+    .mo-prev { grid-row: 1 / 3; height: 64px; }
+    .mo-num { font-size: 2.1rem; }
+    .mo-name { padding: 4px 0 0; }
+    .mo-note { padding: 0; }
 }
 
 /* ---------- Top priority (To do) ---------- */

@@ -28,6 +28,8 @@ if (typeof ui.animations !== 'boolean') ui.animations = true;
 const GLOW_LEVELS = ['off', 'soft', 'strong'];
 const GLOW_THEMES = ['dark', 'light', 'graphite', 'paper'];
 if (!GLOW_LEVELS.includes(ui.glow)) ui.glow = 'strong';
+// Clock animation (digit-motion.js): Classic, Blur or Swipe. Blur, the effect the site always had, is the default.
+if (!['classic', 'blur', 'swipe'].includes(ui.clockMotion)) ui.clockMotion = 'blur';
 // Glass (css/glass.css): Off, Soft, Strong, on every theme. Until the person picks one, each device takes its own default:
 // Strong on a computer, Soft on a phone or small screen. A device that asks for less transparency always gets Off.
 const GLASS_LEVELS = ['off', 'soft', 'strong'];
@@ -104,6 +106,7 @@ if (!BACKGROUNDS.includes(ui.bg)) ui.bg = 'solid';
 
 const themeTiles = document.querySelectorAll('[data-theme-choice]');
 const fontTiles = document.querySelectorAll('[data-font-choice]');
+const motionTiles = document.querySelectorAll('[data-motion-choice]');
 const formatBtns = document.querySelectorAll('[data-format-choice]');
 const secondsSwitch = $('seconds-switch');
 const textWeightRange = $('text-weight-range');
@@ -166,6 +169,7 @@ function applyUi() {
     glassRow.classList.toggle('off', lessTransparency.matches);
     glassNote.textContent = lessTransparency.matches ? 'Turned off because your device asks for less transparency.' : GLASS_NOTE;
     press(fontTiles, (b) => b.dataset.fontChoice === ui.font);
+    press(motionTiles, (b) => b.dataset.motionChoice === ui.clockMotion);
     press(formatBtns, (b) => b.dataset.formatChoice === ui.format);
     secondsSwitch.checked = ui.seconds;
     setRange(textWeightRange, TEXT_WEIGHTS.indexOf(ui.textWeight), TEXT_WEIGHTS.length - 1);
@@ -227,6 +231,7 @@ themeTiles.forEach((b) => b.addEventListener('click', () => {
     changeUi('theme', next);
 }));
 fontTiles.forEach((b) => b.addEventListener('click', () => changeUi('font', b.dataset.fontChoice)));
+motionTiles.forEach((b) => b.addEventListener('click', () => changeUi('clockMotion', b.dataset.motionChoice)));
 formatBtns.forEach((b) => b.addEventListener('click', () => changeUi('format', b.dataset.formatChoice)));
 secondsSwitch.addEventListener('change', () => changeUi('seconds', secondsSwitch.checked));
 textWeightRange.addEventListener('input', () => changeUi('textWeight', TEXT_WEIGHTS[Number(textWeightRange.value)]));

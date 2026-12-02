@@ -184,6 +184,7 @@ function applyRemoteSettings(data, opts = {}) {
             if (FONT_WEIGHTS[f].includes(w)) ui.weights[f] = w;
         }
         if (typeof data.ui.animations === 'boolean') ui.animations = data.ui.animations;
+        if (['classic', 'blur', 'swipe'].includes(data.ui.clockMotion)) ui.clockMotion = data.ui.clockMotion;   // Clock animation (digit-motion.js)
         if (GLOW_LEVELS.includes(data.ui.glow)) ui.glow = data.ui.glow;   // Glow (appearance.js)
         if (GLASS_LEVELS.includes(data.ui.glass)) ui.glass = data.ui.glass;   // Glass (appearance.js)
         if (/^#[0-9a-f]{6}$/i.test(data.ui.accent)) ui.accent = data.ui.accent;
