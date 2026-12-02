@@ -26,10 +26,10 @@ function render() {
     bar.style.width = `${Math.max(0, Math.min(100, (remaining / duration()) * 100))}%`;
     statusEl.textContent = label;
     document.body.dataset.mode = mode;
-    startBtn.disabled = running;
-    pauseBtn.disabled = !running;
+    startBtn.textContent = running ? 'Pause' : 'Start';   // one button: Start when stopped or paused, Pause while it runs
     skipBtn.hidden = mode !== 'break';
     if (typeof renderTabTitle === 'function') renderTabTitle();   // tab title and icon: timer-alerts.js
+    if (typeof renderMini === 'function') renderMini();   // the pill and the floating window: miniplayer.js
 }
 
 function startTimer() {
@@ -93,8 +93,7 @@ function update() {
     }
 }
 
-startBtn.addEventListener('click', startTimer);
-pauseBtn.addEventListener('click', pauseTimer);
+startBtn.addEventListener('click', () => (running ? pauseTimer() : startTimer()));
 resetBtn.addEventListener('click', resetTimer);
 
 // Ends the break right away; focus is ready and waits for Start (like a break that ends on its own)

@@ -83,50 +83,85 @@ taNotify.addEventListener('change', () => {
 });
 
 // ---------- Tab icon ----------
+// While a timer runs the tab icon is a progress ring, drawn on a canvas: it fills as the session goes on.
+// Focus in the accent colour, a break in a calm green, a pause in grey; a full ring with a check when time is up.
+// With no timer the site's own icons come back.
 const iconLinks = [...document.querySelectorAll('link[rel="icon"]')];
-const iconDefaults = iconLinks.map((l) => l.getAttribute('href'));
+const iconDefaults = iconLinks.map((l) => [l.getAttribute('href'), l.getAttribute('type')]);
+const iconCanvas = document.createElement('canvas');
+iconCanvas.width = iconCanvas.height = 64;
+const TAB_GREEN = '#3fbf7f';
+const TAB_GREY = '#8a8a8a';
 let iconNow = '';
 
-// The browser's tab strip is light or dark (it follows the system). A very light or very dark accent, like the
-// text colour of the colour themes (Forest's cream, Vanilla's navy), would vanish on it: keep the accent's hue
+// The browser's tab strip is light or dark (it follows the system). A very light or very dark colour, like the
+// text colour of the colour themes (Forest's cream, Vanilla's navy), would vanish on it: keep the colour's hue
 // but lighten or darken it step by step until it stands out (contrast 3:1).
 const tabStripDark = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
 const mixHex = (a, b, k) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - k) + parseInt(b.slice(i, i + 2), 16) * k)
     .toString(16).padStart(2, '0')).join('');
-function tabIconColor() {
+function tabIconColor(base = ui.accent) {
     const dark = !!(tabStripDark && tabStripDark.matches);
     const strip = dark ? '#202124' : '#dee1e6';
     const toward = dark ? '#ffffff' : '#000000';
-    let c = ui.accent;
-    for (let k = 0.1; contrast(c, strip) < 3 && k < 1; k += 0.1) c = mixHex(ui.accent, toward, k);
+    let c = base;
+    for (let k = 0.1; contrast(c, strip) < 3 && k < 1; k += 0.1) c = mixHex(base, toward, k);
     return c;
 }
 
-function iconSvg(kind, frac) {
+// kind: 'focus' | 'break' | 'paused' | 'done' | 'flag'; frac: how much of the session has passed, 0 to 1
+function drawTabIcon(kind, frac) {
+    const g = iconCanvas.getContext('2d');
     const acc = tabIconColor();
-    const tick = contrast('#ffffff', acc) >= contrast('#111111', acc) ? '#ffffff' : '#111111';   // the check stays readable on its disc
-    const svg = (body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">${body}</svg>`;
-    const track = (w, o) => `<circle cx="16" cy="16" r="12" fill="none" stroke="#8a8a8a" stroke-opacity="${o}" stroke-width="${w}"/>`;
-    const arc = (w, o) => `<circle cx="16" cy="16" r="12" fill="none" stroke="${acc}" stroke-opacity="${o}" stroke-width="${w}" stroke-linecap="round"`
-        + ` pathLength="100" stroke-dasharray="${frac} 100" transform="rotate(-90 16 16)"/>`;
-    const check = `<circle cx="16" cy="16" r="14" fill="${acc}"/><path d="M10 16.5l4 4 8-8.5" fill="none" stroke="${tick}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
-    switch (kind) {
-        case 'focus': return svg(track(4, 0.35) + (frac > 0 ? arc(4, 1) : ''));
-        // Softer and shorter, so a break does not look like focus
-        case 'break': return svg(track(3, 0.25) + (frac > 0 ? arc(3, 0.55) : ''));
-        case 'paused': return svg(track(3, 0.6) + '<rect x="11.5" y="10" width="3" height="12" rx="1" fill="#8a8a8a"/><rect x="17.5" y="10" width="3" height="12" rx="1" fill="#8a8a8a"/>');
-        case 'done': return svg(check);
-        case 'flag': return svg(`<path d="M9 28V5" stroke="${acc}" stroke-width="3" stroke-linecap="round"/><path d="M10 5h14l-3.5 5.5L24 16H10z" fill="${acc}"/>`);
-        default: return '';
+    const W = 8;   // the ring's width (of 64)
+    const R = 32 - W / 2 - 2;
+    g.clearRect(0, 0, 64, 64);
+    g.lineCap = 'round';
+    const ring = (color, alpha, part) => {
+        if (part <= 0) return;
+        g.beginPath();
+        g.globalAlpha = alpha;
+        g.strokeStyle = color;
+        g.lineWidth = W;
+        if (part >= 1) g.arc(32, 32, R, 0, Math.PI * 2);
+        else g.arc(32, 32, R, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * part);
+        g.stroke();
+        g.globalAlpha = 1;
+    };
+    if (kind === 'focus' || kind === 'break' || kind === 'paused') {
+        const color = kind === 'focus' ? acc : kind === 'break' ? tabIconColor(TAB_GREEN) : TAB_GREY;
+        ring(TAB_GREY, 0.35, 1);       // the track
+        ring(color, 1, frac);          // the part that has passed
+    } else if (kind === 'done') {
+        ring(acc, 1, 1);
+        g.beginPath();
+        g.strokeStyle = acc;
+        g.lineWidth = 7;
+        g.lineJoin = 'round';
+        g.moveTo(21, 33); g.lineTo(29, 41); g.lineTo(44, 25);
+        g.stroke();
+    } else if (kind === 'flag') {
+        g.fillStyle = acc;
+        g.strokeStyle = acc;
+        g.lineWidth = 6;
+        g.beginPath(); g.moveTo(18, 56); g.lineTo(18, 10); g.stroke();
+        g.beginPath(); g.moveTo(20, 10); g.lineTo(48, 10); g.lineTo(41, 21); g.lineTo(48, 32); g.lineTo(20, 32); g.closePath(); g.fill();
     }
+    return iconCanvas.toDataURL('image/png');
 }
 
 function setTabIcon(kind, frac) {
-    const svg = kind ? iconSvg(kind, frac) : '';
-    if (svg === iconNow) return;
-    iconNow = svg;
-    const href = svg ? `data:image/svg+xml,${encodeURIComponent(svg)}` : null;
-    iconLinks.forEach((l, i) => l.setAttribute('href', href || iconDefaults[i]));
+    const f = Math.round(Math.max(0, Math.min(1, frac)) * 100) / 100;   // redrawn at most once per 1%
+    const key = kind ? `${kind}|${f}|${ui.accent}|${tabStripDark && tabStripDark.matches}` : '';
+    if (key === iconNow) return;
+    iconNow = key;
+    const href = kind ? drawTabIcon(kind, f) : null;
+    iconLinks.forEach((l, i) => {
+        l.setAttribute('href', href || iconDefaults[i][0]);
+        if (href) l.setAttribute('type', 'image/png');
+        else if (iconDefaults[i][1]) l.setAttribute('type', iconDefaults[i][1]);
+        else l.removeAttribute('type');
+    });
 }
 
 // ---------- When a session ends ----------
@@ -224,11 +259,11 @@ function renderTabTitle() {
     const time = format(remaining);
     let title = 'Clockus';
     let icon = null;
-    let frac = Math.round(Math.max(0, Math.min(1, remaining / duration())) * 100);
+    const frac = 1 - Math.max(0, Math.min(1, remaining / duration()));   // the ring fills as the session goes on
 
     if (flashing) {
         const tick = Math.floor(Date.now() / 1000) % 2;
-        title = tick ? 'Back to Clockus' : flashing === 'focus' ? 'Time is up! · Clockus' : 'Break over · Focus?';
+        title = tick ? 'Back to Clockus' : flashing === 'focus' ? "✓ Time's up · Clockus" : 'Break over · Focus?';
         icon = 'done';
     } else if (timerAlerts.title) {
         const reminderTask = reminderVisible() && topTask();
@@ -239,10 +274,10 @@ function renderTabTitle() {
             title = `Daily goal reached · ${fmtGoal(goals.focus)}`;
             icon = 'done';
         } else if (running) {
-            title = mode === 'focus' ? `${time} · Focus` : `Break · ${time}`;
+            title = mode === 'focus' ? `${time} · Focus` : `Break ${time}`;
             icon = mode === 'focus' ? 'focus' : 'break';
         } else if (paused) {
-            title = mode === 'focus' ? `Paused · ${time}` : `Break paused · ${time}`;
+            title = mode === 'focus' ? `⏸ ${time} · Paused` : `⏸ ${time} · Break paused`;
             icon = 'paused';
         } else if (document.body.dataset.tab === 'clock') {
             title = `${rtMain.textContent}${rtAmpm.textContent ? ' ' + rtAmpm.textContent : ''} · Clockus`;

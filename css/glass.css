@@ -97,6 +97,8 @@ body.aesthetic {
     .ge-card, .pk, .mv-sheet, .toast, .tn-panel, .hc-menu, .home-cap, .home-chip, .fb-card, .step-field,
     /* Aesthetic mode */
     .aes-widget, .aes-sound, .aes-sound-pop,
+    /* the timer pill outside Focus (miniplayer.js) */
+    .tpill,
     /* the tab bar and the main buttons */
     .nav, .btn, .mode-pill, .avatar-btn, .icon-btn, .range-btn, .seg, .cal-arrow, .hc-ghost,
     /* landing, Privacy, Terms, 404 */
@@ -164,7 +166,7 @@ body.aesthetic {
 /* Floating panels keep the shadow they had, under the highlight */
 :is(.account-menu, .toast, .hc-menu) { --glass-drop: 0 12px 32px rgb(0 0 0 / 0.35); }
 :is(.pk, .mv-sheet, .tn-panel) { --glass-drop: 0 20px 50px rgb(0 0 0 / 0.45); }
-.aes-widget { --glass-drop: 0 12px 40px rgb(0 0 0 / 0.35); }
+.aes-widget, .tpill { --glass-drop: 0 12px 40px rgb(0 0 0 / 0.35); }
 
 /* Kept as they were: the streak card's accent edge; the flag button stays borderless on a phone */
 .streak-card:not(.out), .streak-chip { border-color: var(--p3); }
@@ -183,7 +185,7 @@ body.aesthetic {
 }
 
 /* Animations off (Settings): the glass changes state at once */
-:root[data-animations="off"] :is(.set-card, .cal-card, .up-card, .stat-card, .stat-panel, .goal-card, .cal-overdue,
+:root[data-animations="off"] :is(.set-card, .tpill, .cal-card, .up-card, .stat-card, .stat-panel, .goal-card, .cal-overdue,
     .day-pick, .account-menu, .ge-card, .pk, .mv-sheet, .toast, .tn-panel, .hc-menu, .home-cap, .home-chip, .fb-card, .step-field,
     .aes-widget, .aes-sound, .aes-sound-pop, .nav, .btn, .mode-pill, .avatar-btn, .icon-btn, .range-btn, .seg,
     .cal-arrow, .hc-ghost, .due-btn, .day-chip, .day-add, .pk-chip, .pk-arrow, .ge-day, .ge-step button, .note-badge,
@@ -202,7 +204,7 @@ body.aesthetic {
     :is(.set-card, .cal-card, .up-card, .stat-card, .stat-panel, .goal-card, .cal-overdue, .day-pick, .account-menu,
         .ge-card, .pk, .mv-sheet, .toast, .tn-panel, .hc-menu, .home-cap, .home-chip, .fb-card, .step-field, .aes-widget, .aes-sound,
         .aes-sound-pop, .nav, .btn, .mode-pill, .avatar-btn, .icon-btn, .range-btn, .seg, .cal-arrow, .hc-ghost,
-        .timer-card, .card, .map-card, .cta, .extra-card, .goal-chip, .streak-chip, .pv-short, .chips li) {
+        .timer-card, .card, .map-card, .cta, .extra-card, .goal-chip, .streak-chip, .pv-short, .chips li, .tpill) {
         background: var(--glass-grain), linear-gradient(var(--glass-over), var(--glass-over)), var(--glass-solid);
     }
 }
@@ -210,7 +212,7 @@ body.aesthetic {
     :is(.set-card, .cal-card, .up-card, .stat-card, .stat-panel, .goal-card, .cal-overdue, .day-pick, .account-menu,
         .ge-card, .pk, .mv-sheet, .toast, .tn-panel, .hc-menu, .home-cap, .home-chip, .fb-card, .step-field, .aes-widget, .aes-sound,
         .aes-sound-pop, .nav, .btn, .mode-pill, .avatar-btn, .icon-btn, .range-btn, .seg, .cal-arrow, .hc-ghost,
-        .timer-card, .card, .map-card, .cta, .extra-card, .goal-chip, .streak-chip, .pv-short, .chips li) {
+        .timer-card, .card, .map-card, .cta, .extra-card, .goal-chip, .streak-chip, .pv-short, .chips li, .tpill) {
         background: var(--glass-grain), linear-gradient(var(--glass-over), var(--glass-over)), var(--glass-solid);
         -webkit-backdrop-filter: none;
         backdrop-filter: none;

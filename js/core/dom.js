@@ -21,7 +21,6 @@ const clockEl = $('clock');
 const bar = $('progress-bar');
 const statusEl = $('status');
 const startBtn = $('start-btn');
-const pauseBtn = $('pause-btn');
 const resetBtn = $('reset-btn');
 const skipBtn = $('skip-btn');
 const focusInput = $('focus-input');
