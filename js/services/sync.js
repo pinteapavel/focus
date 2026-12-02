@@ -175,9 +175,7 @@ function applyRemoteSettings(data, opts = {}) {
         ui.bg = BACKGROUNDS.includes(data.ui.bg) ? data.ui.bg : 'solid';
         ui.format = data.ui.format === '12' ? '12' : '24';
         ui.seconds = data.ui.seconds !== false;
-        // saves from before Sora still carry the old default clock font: treat that as the new default
-        const remoteFont = (data.ui.v !== 2 && data.ui.font === 'mono') ? 'sora' : data.ui.font;
-        ui.font = ['sora', 'mono', 'inter', 'dmsans', 'bricolage'].includes(remoteFont) ? remoteFont : 'sora';
+        ui.font = ['sora', 'dmsans', 'bricolage'].includes(data.ui.font) ? data.ui.font : 'sora';   // a removed font (Inter, Mono) becomes Sora
         if (TEXT_WEIGHTS.includes(Number(data.ui.textWeight))) ui.textWeight = Number(data.ui.textWeight);
         for (const f of Object.keys(FONT_WEIGHTS)) {
             const w = Number(data.ui.weights && data.ui.weights[f]);
@@ -186,6 +184,7 @@ function applyRemoteSettings(data, opts = {}) {
         if (typeof data.ui.animations === 'boolean') ui.animations = data.ui.animations;
         if (['classic', 'blur', 'swipe'].includes(data.ui.clockMotion)) ui.clockMotion = data.ui.clockMotion;   // Clock animation (digit-motion.js)
         if (GLOW_LEVELS.includes(data.ui.glow)) ui.glow = data.ui.glow;   // Glow (appearance.js)
+        if (['off', 'on'].includes(data.ui.clockShadow)) ui.clockShadow = data.ui.clockShadow;   // Clock shadow (appearance.js)
         if (GLASS_LEVELS.includes(data.ui.glass)) ui.glass = data.ui.glass;   // Glass (appearance.js)
         if (/^#[0-9a-f]{6}$/i.test(data.ui.accent)) ui.accent = data.ui.accent;
         if (data.ui.ambient && typeof cleanAmbient === 'function') { ui.ambient = cleanAmbient(data.ui.ambient); renderAmbientSettings(); }   // ambient-sound.js

@@ -5,7 +5,7 @@
 - **Frontend:** HTML, CSS și JavaScript simplu, fără framework și fără pas de build.
 - **Backend:** Supabase (bază de date + autentificare Google), apelat direct din browser.
 - **Găzduire:** GitHub Pages, domeniul clockus.live.
-- **Fonturi:** Google Fonts (Sora, JetBrains Mono, Inter, DM Sans).
+- **Fonturi:** Google Fonts (Sora, DM Sans, Bricolage Grotesque).
 
 ## Cum se încarcă codul aplicației
 

@@ -22,6 +22,7 @@ function render() {
     const time = format(remaining);
     const label = paused ? 'Paused' : mode === 'focus' ? 'Focus Time' : 'Break Time';
     setDigits(clockEl, time);   // only the changed digit moves: digit-motion.js
+    clockEl.classList.toggle('clock-long', time.length > 5);   // 100 minutes or more: a smaller clock on a phone (app.css)
     bar.style.width = `${Math.max(0, Math.min(100, (remaining / duration()) * 100))}%`;
     statusEl.textContent = label;
     document.body.dataset.mode = mode;

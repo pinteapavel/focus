@@ -7,7 +7,7 @@
 // - CSS and JS carry ?v= in their address, so a new version is a new file in the cache.
 // Requests to Supabase and to the Google sign-in never go through the cache.
 
-const CACHE_VERSION = 'v3';
+const CACHE_VERSION = 'v4';   // v4: Inter and JetBrains Mono left the site; the old cache with their files is dropped
 const CACHE = `clockus-${CACHE_VERSION}`;            // the app shell, filled at install
 const RUNTIME = `clockus-runtime-${CACHE_VERSION}`;  // fonts, the Supabase library, files met later
 const APP_PAGE = '/app';

@@ -47,9 +47,7 @@ apare când animațiile sunt oprite, în Settings, pe pagina principală și ca 
 | Fișier | Sursă (link) | Licență | Autor |
 | --- | --- | --- | --- |
 | Sora | https://fonts.google.com/specimen/Sora | SIL Open Font License 1.1 | Jonathan Barnbrook, Julián Moncada |
-| Inter | https://fonts.google.com/specimen/Inter | SIL Open Font License 1.1 | Rasmus Andersson |
 | DM Sans | https://fonts.google.com/specimen/DM+Sans | SIL Open Font License 1.1 | Colophon Foundry, Jonny Pinhorn, Indian Type Foundry |
-| JetBrains Mono | https://fonts.google.com/specimen/JetBrains+Mono | SIL Open Font License 1.1 | JetBrains |
 
 ## În repo, dar nefolosite direct de site
 

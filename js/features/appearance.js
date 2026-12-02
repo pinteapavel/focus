@@ -7,14 +7,12 @@ const WEIGHT_NAMES = { 100: 'Thin', 200: 'ExtraLight', 300: 'Light', 400: 'Regul
 const TEXT_WEIGHTS = [100, 200, 300, 400, 500, 600, 700, 800];
 const FONT_WEIGHTS = {
     sora: [100, 200, 300, 400, 500, 600, 700, 800],
-    inter: [100, 200, 300, 400, 500, 600, 700, 800, 900],
     dmsans: [100, 200, 300, 400, 500, 600, 700, 800, 900, 1000],
     bricolage: [200, 300, 400, 500, 600, 700, 800]
 };
-const DEFAULT_WEIGHTS = { sora: 500, inter: 700, dmsans: 400, bricolage: 400 };
+const DEFAULT_WEIGHTS = { sora: 500, dmsans: 400, bricolage: 400 };
 const savedUi = store.get('ui', {});
-if (savedUi.v !== 2) {                      // Sora is the new main font: the old default clock font moves to it
-    if (savedUi.font === 'mono') savedUi.font = 'sora';
+if (savedUi.v !== 2) {                      // Sora is the main font (a removed clock font becomes Sora below)
     savedUi.v = 2;
 }
 const ui = Object.assign({
@@ -28,6 +26,8 @@ if (typeof ui.animations !== 'boolean') ui.animations = true;
 const GLOW_LEVELS = ['off', 'soft', 'strong'];
 const GLOW_THEMES = ['dark', 'light', 'graphite', 'paper'];
 if (!GLOW_LEVELS.includes(ui.glow)) ui.glow = 'strong';
+// Clock shadow: a soft shadow behind the big clock and the big timer (app.css, data-clock-shadow). Off by default.
+if (!['off', 'on'].includes(ui.clockShadow)) ui.clockShadow = 'off';
 // Clock animation (digit-motion.js): Classic, Blur or Swipe. Blur, the effect the site always had, is the default.
 if (!['classic', 'blur', 'swipe'].includes(ui.clockMotion)) ui.clockMotion = 'blur';
 // Glass (css/glass.css): Off, Soft, Strong, on every theme. Until the person picks one, each device takes its own default:
@@ -37,10 +37,12 @@ if (ui.glass !== undefined && !GLASS_LEVELS.includes(ui.glass)) delete ui.glass;
 const lessTransparency = window.matchMedia ? window.matchMedia('(prefers-reduced-transparency: reduce)') : { matches: false };
 const smallScreen = window.matchMedia ? window.matchMedia('(max-width: 600px)') : { matches: false };
 const glassLevel = () => (lessTransparency.matches ? 'off' : ui.glass || (smallScreen.matches ? 'soft' : 'strong'));
-if (!['sora', 'mono', 'inter', 'dmsans', 'bricolage'].includes(ui.font)) ui.font = 'sora';
+// Inter and Mono left the site: a saved one becomes Sora
+if (!['sora', 'dmsans', 'bricolage'].includes(ui.font)) ui.font = 'sora';
 if (!TEXT_WEIGHTS.includes(Number(ui.textWeight))) ui.textWeight = 300;
 ui.textWeight = Number(ui.textWeight);
 ui.weights = { ...DEFAULT_WEIGHTS, ...(ui.weights || {}) };
+delete ui.weights.inter;   // the weight of a removed font is not kept
 for (const f of Object.keys(FONT_WEIGHTS)) {
     if (!FONT_WEIGHTS[f].includes(Number(ui.weights[f]))) ui.weights[f] = DEFAULT_WEIGHTS[f];
     ui.weights[f] = Number(ui.weights[f]);
@@ -122,6 +124,7 @@ const customSwatch = $('swatch-custom');
 const accentCustom = $('accent-custom');
 const glowRow = $('glow-row');
 const glowBtns = document.querySelectorAll('[data-glow-choice]');
+const clockShadowBtns = document.querySelectorAll('[data-clock-shadow-choice]');
 const glassRow = $('glass-row');
 const glassNote = $('glass-note');
 const glassBtns = document.querySelectorAll('[data-glass-choice]');
@@ -161,6 +164,8 @@ function applyUi() {
     press(glowBtns, (b) => b.dataset.glowChoice === ui.glow);
     glowBtns.forEach((b) => { b.disabled = !glowOk; });
     glowRow.classList.toggle('off', !glowOk);
+    root.dataset.clockShadow = ui.clockShadow;
+    press(clockShadowBtns, (b) => b.dataset.clockShadowChoice === ui.clockShadow);
     // Glass: data-glass picks the level's values in glass.css. Less transparency asked: Off, the row greyed with why
     const glass = glassLevel();
     root.dataset.glass = glass;
@@ -241,6 +246,7 @@ swatchBtns.forEach((b) => b.addEventListener('click', () => changeUi('accent', b
 accentCustom.addEventListener('input', () => { ui.accent = accentCustom.value; applyUi(); }); // live preview
 accentCustom.addEventListener('change', () => changeUi('accent', accentCustom.value));
 glowBtns.forEach((b) => b.addEventListener('click', () => changeUi('glow', b.dataset.glowChoice)));
+clockShadowBtns.forEach((b) => b.addEventListener('click', () => changeUi('clockShadow', b.dataset.clockShadowChoice)));
 glassBtns.forEach((b) => b.addEventListener('click', () => changeUi('glass', b.dataset.glassChoice)));
 // The device setting or the window size changed: the forced Off and the default follow
 [lessTransparency, smallScreen].forEach((mq) => { if (mq.addEventListener) mq.addEventListener('change', applyUi); });

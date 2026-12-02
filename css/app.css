@@ -33,20 +33,6 @@
     color-scheme: light;
 }
 
-:root[data-font="mono"] .clock,
-:root[data-font="mono"] .realtime {
-    font-family: 'JetBrains Mono', 'Courier New', monospace;
-    font-weight: 200;
-    letter-spacing: -0.04em;
-}
-
-:root[data-font="inter"] .clock,
-:root[data-font="inter"] .realtime {
-    font-family: 'Inter', 'Helvetica Neue', Arial, sans-serif;
-    font-weight: var(--clock-weight, 700);
-    letter-spacing: -0.03em;
-}
-
 :root[data-font="dmsans"] .clock,
 :root[data-font="dmsans"] .realtime {
     font-family: 'DM Sans', 'Helvetica Neue', Arial, sans-serif;
@@ -406,6 +392,9 @@ body[data-mode="break"] .clock { color: var(--muted); }
     font-variant-numeric: tabular-nums;
     line-height: 1;
 }
+
+#rt-main,
+.clock { white-space: nowrap; }   /* one cell per digit (digit-motion.js): the digits never break onto a second line */
 
 .rt-seconds { color: var(--muted); }
 
@@ -2645,8 +2634,6 @@ body.modal-open { overflow: hidden; }
 .font-tile.on { color: var(--text); border-color: var(--cal-acc); box-shadow: inset 0 0 0 0.5px var(--cal-acc); }
 .font-prev { color: var(--text); font-size: 1.6rem; font-weight: 300; letter-spacing: -0.02em; }
 .f-sora { font-family: 'Sora', sans-serif; }
-.f-mono { font-family: 'JetBrains Mono', monospace; font-weight: 200; }
-.f-inter { font-family: 'Inter', sans-serif; }
 .f-dmsans { font-family: 'DM Sans', sans-serif; }
 .f-bricolage { font-family: 'Bricolage Grotesque', sans-serif; }
 
@@ -3103,8 +3090,6 @@ body.clean .mode-pills {
     transition: opacity 0.3s;
 }
 
-:root[data-font="mono"] .aes-time { font-family: 'JetBrains Mono', 'Courier New', monospace; font-weight: 200; letter-spacing: -0.04em; }
-:root[data-font="inter"] .aes-time { font-family: 'Inter', 'Helvetica Neue', Arial, sans-serif; font-weight: var(--clock-weight, 700); letter-spacing: -0.03em; }
 :root[data-font="dmsans"] .aes-time { font-family: 'DM Sans', 'Helvetica Neue', Arial, sans-serif; font-weight: var(--clock-weight, 400); letter-spacing: -0.03em; }
 :root[data-font="bricolage"] .aes-time { font-family: 'Bricolage Grotesque', 'Helvetica Neue', Arial, sans-serif; font-weight: var(--clock-weight, 400); letter-spacing: -0.03em; }
 
@@ -4242,8 +4227,9 @@ body { padding-left: max(20px, env(safe-area-inset-left)); padding-right: max(20
     .nav-button.active svg { box-sizing: content-box; padding: 4px 14px; border-radius: 999px; }
     .nav-button.active svg { background: color-mix(in srgb, var(--text) 16%, transparent); }
 
-    /* Home: the clock about 85% of the width, thin; the seconds on a small line under it */
-    body[data-tab="clock"] .realtime { font-size: calc(85vw / 2.62); font-weight: min(var(--clock-weight, 500), 300); }
+    /* Home: the clock about 85% of the width, thin; the seconds on a small line under it.
+       Sora "08:40" is 2.74 em wide (tabular figures, up to weight 300 here): 2.8 keeps it inside a 320px screen */
+    body[data-tab="clock"] .realtime { font-size: calc(85vw / 2.8); font-weight: min(var(--clock-weight, 500), 300); }
     body[data-tab="clock"] .rt-seconds { display: block; margin-top: 4px; font-size: 0.24em; letter-spacing: 0; }
     .rt-date { font-size: 14px; }
     .hc-primary,
@@ -4251,7 +4237,9 @@ body { padding-left: max(20px, env(safe-area-inset-left)); padding-right: max(20
     .home-chip { min-height: 44px; font-size: 13px; }
 
     /* Focus: the same big clock, a wide Start, Pause and Reset under it */
-    body[data-tab="focus"] .clock { font-size: calc(85vw / 2.62); font-weight: min(var(--clock-weight, 500), 300); margin-bottom: 20px; }
+    body[data-tab="focus"] .clock { font-size: calc(85vw / 2.8); font-weight: min(var(--clock-weight, 500), 300); margin-bottom: 20px; }
+    /* a session of 100 minutes or more: "180:00" is 3.37 em wide */
+    body[data-tab="focus"] .clock.clock-long { font-size: calc(85vw / 3.45); }
     /* the controls and cards keep their full height; the clock is centred in the space above them */
     body[data-tab="focus"] { grid-template-rows: auto minmax(0, 1fr) minmax(0, max-content); }
     body[data-tab="focus"] .stage { align-self: center; }
@@ -4628,3 +4616,39 @@ body.pf-shown .avatar-btn { z-index: 31; }
 }
 :root[data-animations="off"] .account-menu:not([hidden]) { animation: none; }
 @media (prefers-reduced-motion: reduce) { .account-menu:not([hidden]) { animation: none; } }
+
+/* ---------- The big clock on Home and the big timer on Focus: bold, white-grey ----------
+   For everyone, with no setting. Light themes keep their own digit colour. The small texts (AM/PM, and on a phone
+   the seconds line) stay as they were. ":root body" is needed to win over the clock font rules. */
+:root body[data-tab="clock"] .realtime,
+:root body[data-tab="focus"] .clock { font-weight: 700; }
+body[data-tab="clock"] #rt-main,
+body[data-tab="focus"] .clock { color: #f4f4f6; }
+body[data-tab="focus"][data-mode="break"] .clock { color: var(--muted); }   /* the break stays grey, as before */
+:root:is([data-theme="light"], [data-theme="paper"], [data-theme="vanilla"], [data-theme="olive"]) body[data-tab="clock"] #rt-main,
+:root:is([data-theme="light"], [data-theme="paper"], [data-theme="vanilla"], [data-theme="olive"]) body[data-tab="focus"]:not([data-mode="break"]) .clock { color: var(--text); }
+@media (max-width: 600px) {
+    /* the seconds are a small line here: unchanged */
+    :root body[data-tab="clock"] .rt-seconds { font-weight: min(var(--clock-weight, 500), 300); }
+}
+
+/* Clock shadow (Settings → Appearance, data-clock-shadow; Off by default): a soft shadow behind the same digits.
+   It is in em, so it grows with the digits. Light themes get a very faint one; on a phone the blur radii are halved. */
+:root[data-clock-shadow="on"] body[data-tab="clock"] .realtime,
+:root[data-clock-shadow="on"] body[data-tab="focus"] .clock { text-shadow: 0 0.043em 0.138em rgba(0, 0, 0, 0.5), 0 0.069em 0.38em rgba(0, 0, 0, 0.28); }
+:root[data-clock-shadow="on"] .rt-ampm { text-shadow: none; }
+:root[data-clock-shadow="on"]:is([data-theme="light"], [data-theme="paper"], [data-theme="vanilla"], [data-theme="olive"]) body[data-tab="clock"] .realtime,
+:root[data-clock-shadow="on"]:is([data-theme="light"], [data-theme="paper"], [data-theme="vanilla"], [data-theme="olive"]) body[data-tab="focus"] .clock { text-shadow: 0 0.043em 0.138em rgba(0, 0, 0, 0.12); }
+/* Swipe clips each digit to its cell while it moves: a little more room around it, so the shadow is not cut */
+:root[data-clock-shadow="on"] body[data-tab="clock"] .realtime .dm-sw,
+:root[data-clock-shadow="on"] body[data-tab="focus"] .clock .dm-sw { clip-path: inset(-0.12em -0.3em -0.24em); }
+
+@media (max-width: 600px) {
+    :root[data-clock-shadow="on"] body[data-tab="clock"] .realtime,
+    :root[data-clock-shadow="on"] body[data-tab="focus"] .clock { text-shadow: 0 0.043em 0.069em rgba(0, 0, 0, 0.5), 0 0.069em 0.19em rgba(0, 0, 0, 0.28); }
+    :root[data-clock-shadow="on"]:is([data-theme="light"], [data-theme="paper"], [data-theme="vanilla"], [data-theme="olive"]) body[data-tab="clock"] .realtime,
+    :root[data-clock-shadow="on"]:is([data-theme="light"], [data-theme="paper"], [data-theme="vanilla"], [data-theme="olive"]) body[data-tab="focus"] .clock { text-shadow: 0 0.043em 0.069em rgba(0, 0, 0, 0.12); }
+    :root[data-clock-shadow="on"] body[data-tab="clock"] .rt-seconds { text-shadow: none; }   /* the small seconds line: unchanged */
+    :root[data-clock-shadow="on"] body[data-tab="clock"] .realtime .dm-sw,
+    :root[data-clock-shadow="on"] body[data-tab="focus"] .clock .dm-sw { clip-path: inset(-0.08em -0.18em -0.14em); }
+}
