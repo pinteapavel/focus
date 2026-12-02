@@ -1,6 +1,6 @@
 // Clockus — the Focus timer outside the Focus tab: the pill inside the site and the floating window (miniplayer).
 // Both only show and control the timer of this tab (timer.js); they never run a timer of their own.
-// - The pill: on every tab except Focus, while a timer runs or is paused. A tap goes to Focus. Glass look (glass.css).
+// - The pill: on every tab except Focus and Home, while a timer runs or is paused. A tap goes to Focus. Glass look (glass.css).
 // - The floating window: Document Picture-in-Picture, opened from the round button in Focus or from the pill.
 //   Only where the browser has it (Chrome, Edge, Opera on a computer); hidden elsewhere (Safari, phones).
 //   It uses the theme, accent colour and fonts of the page, without the animated background and without glass.

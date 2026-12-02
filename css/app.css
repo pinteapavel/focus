@@ -4677,7 +4677,7 @@ body[data-tab="focus"][data-mode="break"] .clock { color: var(--muted); }   /* t
 .mp-open:focus-visible::after { opacity: 1; }
 :root[data-animations="off"] .mp-open::after { transition: none; }
 
-/* The pill: glass (glass.css), at the bottom in the middle; hidden on Focus, in Clean mode and in Aesthetic mode */
+/* The pill: glass (glass.css), at the bottom in the middle; hidden on Focus and Home, in Clean mode and in Aesthetic mode */
 .tpill {
     position: fixed;
     left: 50%;
@@ -4694,6 +4694,7 @@ body[data-tab="focus"][data-mode="break"] .clock { color: var(--muted); }   /* t
 }
 .tpill[hidden],
 body[data-tab="focus"] .tpill,
+body[data-tab="clock"] .tpill,
 body.clean .tpill,
 body.aesthetic .tpill { display: none; }
 .tp-main {
@@ -4747,6 +4748,4 @@ body.tp-on:not([data-tab="clock"]):not([data-tab="focus"]) { padding-bottom: 96p
     .tp-btn { width: 44px; height: 44px; }
     body.tp-on:not([data-tab="clock"]):not([data-tab="focus"]) { padding-bottom: calc(66px + 24px + 66px + env(safe-area-inset-bottom)); }
     .controls .btn.mp-open { grid-column: 1 / -1; justify-self: center; width: 48px; }
-    /* Home: the round Clean mode button moves up above the pill while it shows */
-    body.tp-on .icon-btn.clean-btn { bottom: calc(84px + 64px + env(safe-area-inset-bottom)); }
 }
