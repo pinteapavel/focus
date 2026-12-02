@@ -47,51 +47,13 @@ signoutBtn.addEventListener('click', async () => {
     goals = null;
     store.set('goals', null);
     store.set('goalsOffAt', 0);
+    if (typeof resetProfileData === 'function') resetProfileData();   // profile.js: display name and all-time counters
     renderTasks();
     refreshGoals();
     updateStats();
 });
 
-// ---------- Top bar: the account avatar and its small menu ----------
-// Sign in / out reuse the buttons in Settings › Account and data, so the logic lives in one place.
-const avatarBtn = $('avatar-btn');
-const accountMenu = $('account-menu');
-
-function renderAccountMenu() {
-    const email = user ? (user.email || '') : '';
-    $('avatar-initial').textContent = email ? email[0].toUpperCase() : '';
-    avatarBtn.classList.toggle('signed', !!user);
-    avatarBtn.title = user ? `Account: ${email}` : 'Account: not signed in';
-    avatarBtn.setAttribute('aria-label', avatarBtn.title);
-    $('am-who').textContent = user ? email : 'Not signed in';
-    $('am-note').textContent = accountNote.textContent;
-    $('am-sync').hidden = !user;
-    $('am-status').textContent = syncStatus.textContent;
-    $('am-pill').dataset.state = syncStatus.parentElement.dataset.state || 'off';
-    $('am-when').textContent = $('sync-when').textContent;
-    $('am-signin').hidden = !!user;
-    $('am-signout').hidden = !user;
-}
-
-function setAccountMenu(open) {
-    if (open) renderAccountMenu();
-    accountMenu.hidden = !open;
-    avatarBtn.setAttribute('aria-expanded', String(open));
-    if (open) (user ? $('am-signout') : $('am-signin')).focus();
-}
-
-avatarBtn.addEventListener('click', () => setAccountMenu(accountMenu.hidden));
-$('am-signin').addEventListener('click', () => googleBtn.click());
-$('am-signout').addEventListener('click', () => { setAccountMenu(false); signoutBtn.click(); });
-document.addEventListener('pointerdown', (e) => {
-    if (!accountMenu.hidden && !e.target.closest('.topbar-right')) setAccountMenu(false);
-});
-accountMenu.addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape') return;
-    e.stopPropagation();   // close only the menu, not clean mode or anything else
-    setAccountMenu(false);
-    avatarBtn.focus();
-});
+// ---------- Top bar: the avatar and the profile pop-up live in profile.js ----------
 
 if (sb) {
     sb.auth.onAuthStateChange((event, session) => {

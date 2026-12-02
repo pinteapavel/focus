@@ -193,7 +193,9 @@ function renderPanel() {
     if (!t.done && t.id === topPriorityId) chips.push('Top priority');
     const ms = focusedOn(t);
     if (ms >= 60000) chips.push(`${fmtDuration(ms)} focused`);
-    $('tn-panel-chips').replaceChildren(...chips.map((c) => makeEl('span', 'tn-chip', c)));
+    const chipEls = chips.map((c) => makeEl('span', 'tn-chip', c));
+    if (typeof cdChip === 'function' && !t.done) { const c = cdChip(t); if (c) chipEls.splice(1, 0, c); }   // the countdown (countdown.js)
+    $('tn-panel-chips').replaceChildren(...chipEls);
     syncEditor(tnPanelNote, t);
     tnPanelCount.textContent = `${tnPanelNote.value.length} / ${NOTE_MAX}`;
 }

@@ -4,7 +4,8 @@
 // A task can have a day: t.date = 'YYYY-MM-DD' (no time). To do stays the one list; a day puts a task in the calendar.
 // The day is saved with the task in localStorage, in the `due_date` column of `tasks` and in user_settings.data.plan
 // (the plan carries the time of each change, so the newest change wins between devices).
-// Older versions could also give a task a time and a length (t.time, t.dur): they are kept and synced, but not shown.
+// A task can have a time (t.time): the deadline of its countdown (countdown.js), set in the date picker. The length
+// (t.dur) from older versions is kept and synced, but not shown.
 
 // ---------- Dates as 'YYYY-MM-DD' keys ----------
 const CAL_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -64,8 +65,9 @@ function mergePlan(remotePlan, legacyIds) {
 }
 
 // Gives a task a day, or takes it away (date null). Saved here, in the task's row and in the plan.
-function planTask(t, date) {
-    setPlanFields(t, [date, t.time, t.dur]);
+// time: the deadline time from the date picker (countdown.js); left out, the task keeps its own
+function planTask(t, date, time = t.time) {
+    setPlanFields(t, [date, time, t.dur]);
     t.pAt = Date.now();
     renderTasks();       // saves and redraws the To do list and the calendar
     cloudUpsert(t);

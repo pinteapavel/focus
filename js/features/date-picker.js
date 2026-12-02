@@ -1,7 +1,9 @@
 // Clockus — the date picker: gives a task a day (or takes it away), in one small window
 // Loaded as a classic script (shared global scope). Load order is set in app.html.
 // Used by the To do list: openDatePicker(anchor, date, onPick)
-// onPick('YYYY-MM-DD' | null) is called as soon as a day (or "No date") is chosen. A task has at most a day, no time.
+// onPick('YYYY-MM-DD' | null, time) is called as soon as a day (or "No date") is chosen.
+// opts { time, onTime }: also the optional time of the deadline (countdown.js), with a preview of the countdown.
+// onTime(time | null) saves a new time right away when the task already has a day; otherwise it goes with the day.
 
 const pkBackdrop = makeEl('div', 'pk-backdrop');
 const pk = makeEl('div', 'pk');
@@ -12,7 +14,7 @@ pk.hidden = true;
 pkBackdrop.hidden = true;
 document.body.append(pkBackdrop, pk);
 
-let pkState = null;   // { date, month, onPick, anchor }
+let pkState = null;   // { date, month, onPick, anchor, withTime, time, onTime }
 
 const pickerOpen = () => !pk.hidden;
 
@@ -71,6 +73,32 @@ function renderPicker() {
         grid.append(b);
     }
     pk.append(grid);
+    if (s.withTime) pk.append(pkTimeRow());
+}
+
+// Time (optional), the preview chip and the rule for a day without a time
+function pkTimeRow() {
+    const s = pkState;
+    const wrap = makeEl('div', 'pk-time');
+    const row = makeEl('label', 'pk-time-row');
+    const input = makeEl('input', 'pk-time-input');
+    input.type = 'time';
+    input.value = s.time || '';
+    row.append(makeEl('span', '', 'Time (optional)'), input);
+    const preview = makeEl('div', 'pk-preview');
+    const fill = () => {
+        preview.replaceChildren(makeEl('span', '', 'Preview:'));
+        if (typeof cdPreview === 'function') preview.append(cdPreview(s.date, s.time));
+    };
+    fill();
+    input.addEventListener('input', () => { s.time = isTime(input.value) ? input.value : null; fill(); });
+    input.addEventListener('change', () => {
+        s.time = isTime(input.value) ? input.value : null;
+        fill();
+        if (s.date && s.onTime) s.onTime(s.time);
+    });
+    wrap.append(row, preview, makeEl('p', 'pk-time-note', 'Without a time, the deadline is the end of that day (23:59).'));
+    return wrap;
 }
 
 function placePicker() {
@@ -88,8 +116,9 @@ function placePicker() {
     pk.style.top = `${top}px`;
 }
 
-function openDatePicker(anchor, date, onPick) {
-    pkState = { date: isDayKey(date) ? date : null, month: monthOf(isDayKey(date) ? date : dayKey()), onPick, anchor };
+function openDatePicker(anchor, date, onPick, opts) {
+    pkState = { date: isDayKey(date) ? date : null, month: monthOf(isDayKey(date) ? date : dayKey()), onPick, anchor,
+        withTime: !!opts, time: opts && isTime(opts.time) ? opts.time : null, onTime: opts && opts.onTime };
     renderPicker();
     pk.hidden = false;
     pkBackdrop.hidden = false;
@@ -122,15 +151,16 @@ pk.addEventListener('click', (e) => {
     // A day or a quick choice: saved right away
     const cb = s.onPick;
     const date = b.dataset.val || null;
+    const time = s.withTime ? s.time : undefined;
     closePicker();
-    cb(date);
+    cb(date, time);
 });
 
 pk.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closePicker(); return; }
     // Keep Tab inside the window
     if (e.key === 'Tab') {
-        const items = [...pk.querySelectorAll('button:not(:disabled)')];
+        const items = [...pk.querySelectorAll('button:not(:disabled), input')];
         const i = items.indexOf(document.activeElement);
         if (e.shiftKey && i <= 0) { e.preventDefault(); items[items.length - 1].focus(); }
         else if (!e.shiftKey && i === items.length - 1) { e.preventDefault(); items[0].focus(); }

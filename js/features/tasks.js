@@ -70,6 +70,7 @@ const endedUndated = (t) => !t.done && !t.date
     && dayKey(new Date(Math.max(Number(t.id) || 0, Number(t.pAt) || 0, todoDailySince))) < dayKey();
 
 function renderTasks() {
+    if (typeof lifeNoteDone === 'function') lifeNoteDone();   // profile.js: done tasks counted all-time, before old ones leave
     const yearAgo = dayKey(dateAgo(365));
     const stale = tasks.filter((t) => (hiddenDone(t) && (!t.date || t.date < yearAgo)) || endedUndated(t));
     if (stale.length) {
@@ -97,6 +98,7 @@ function renderTasks() {
         store.set('currentTask', null);
     }
     updateCurrentLine();
+    if (typeof cdRefresh === 'function') cdRefresh();   // countdown.js: Focus and Aesthetic lines, the ticks
     refreshCalendar();
     refreshGoals();
     todoList.replaceChildren();
@@ -163,6 +165,8 @@ function renderTasks() {
         const main = document.createElement('div');
         main.className = 'todo-main';
         main.append(label, due);
+        // The countdown chip ("in 2 d 14 h"): every open task with a day (countdown.js)
+        if (typeof cdChip === 'function' && !t.done) { const c = cdChip(t); if (c) main.append(c); }
         // The note: a small icon and its first line; a click opens the task with its note (task-notes.js)
         if (typeof noteLineEl === 'function') { const nl = noteLineEl(t); if (nl) main.append(nl); }
         if (typeof isTaskOpen === 'function' && isTaskOpen(t.id)) li.classList.add('open');
@@ -260,7 +264,8 @@ todoList.addEventListener('click', (e) => {
     const btn = e.target.closest('.due-btn');
     if (!btn) return;
     const t = tasks.find((x) => x.id === Number(btn.closest('li').dataset.id));
-    if (t) openDatePicker(btn, t.date, (date) => planTask(t, date));
+    // With the optional time of the deadline (countdown.js); without one, the deadline is the end of the day
+    if (t) openDatePicker(btn, t.date, (date, time) => planTask(t, date, time), { time: t.time, onTime: (time) => planTask(t, t.date, time) });
 });
 
 todoList.addEventListener('click', (e) => {

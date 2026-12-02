@@ -8,9 +8,10 @@ const TEXT_WEIGHTS = [100, 200, 300, 400, 500, 600, 700, 800];
 const FONT_WEIGHTS = {
     sora: [100, 200, 300, 400, 500, 600, 700, 800],
     inter: [100, 200, 300, 400, 500, 600, 700, 800, 900],
-    dmsans: [100, 200, 300, 400, 500, 600, 700, 800, 900, 1000]
+    dmsans: [100, 200, 300, 400, 500, 600, 700, 800, 900, 1000],
+    bricolage: [200, 300, 400, 500, 600, 700, 800]
 };
-const DEFAULT_WEIGHTS = { sora: 500, inter: 700, dmsans: 400 };
+const DEFAULT_WEIGHTS = { sora: 500, inter: 700, dmsans: 400, bricolage: 400 };
 const savedUi = store.get('ui', {});
 if (savedUi.v !== 2) {                      // Sora is the new main font: the old default clock font moves to it
     if (savedUi.font === 'mono') savedUi.font = 'sora';
@@ -34,7 +35,7 @@ if (ui.glass !== undefined && !GLASS_LEVELS.includes(ui.glass)) delete ui.glass;
 const lessTransparency = window.matchMedia ? window.matchMedia('(prefers-reduced-transparency: reduce)') : { matches: false };
 const smallScreen = window.matchMedia ? window.matchMedia('(max-width: 600px)') : { matches: false };
 const glassLevel = () => (lessTransparency.matches ? 'off' : ui.glass || (smallScreen.matches ? 'soft' : 'strong'));
-if (!['sora', 'mono', 'inter', 'dmsans'].includes(ui.font)) ui.font = 'sora';
+if (!['sora', 'mono', 'inter', 'dmsans', 'bricolage'].includes(ui.font)) ui.font = 'sora';
 if (!TEXT_WEIGHTS.includes(Number(ui.textWeight))) ui.textWeight = 300;
 ui.textWeight = Number(ui.textWeight);
 ui.weights = { ...DEFAULT_WEIGHTS, ...(ui.weights || {}) };

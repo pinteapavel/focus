@@ -54,6 +54,14 @@
     letter-spacing: -0.03em;
 }
 
+/* Bricolage Grotesque: its figures are tabular (tnum), like the others, so the digits do not jump */
+:root[data-font="bricolage"] .clock,
+:root[data-font="bricolage"] .realtime {
+    font-family: 'Bricolage Grotesque', 'Helvetica Neue', Arial, sans-serif;
+    font-weight: var(--clock-weight, 400);
+    letter-spacing: -0.03em;
+}
+
 * { box-sizing: border-box; }
 
 body {
@@ -2614,6 +2622,7 @@ body.modal-open { overflow: hidden; }
 .f-mono { font-family: 'JetBrains Mono', monospace; font-weight: 200; }
 .f-inter { font-family: 'Inter', sans-serif; }
 .f-dmsans { font-family: 'DM Sans', sans-serif; }
+.f-bricolage { font-family: 'Bricolage Grotesque', sans-serif; }
 
 /* 12h / 24h */
 .seg { flex: none; display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 999px; }
@@ -3035,6 +3044,7 @@ body.clean .mode-pills {
 :root[data-font="mono"] .aes-time { font-family: 'JetBrains Mono', 'Courier New', monospace; font-weight: 200; letter-spacing: -0.04em; }
 :root[data-font="inter"] .aes-time { font-family: 'Inter', 'Helvetica Neue', Arial, sans-serif; font-weight: var(--clock-weight, 700); letter-spacing: -0.03em; }
 :root[data-font="dmsans"] .aes-time { font-family: 'DM Sans', 'Helvetica Neue', Arial, sans-serif; font-weight: var(--clock-weight, 400); letter-spacing: -0.03em; }
+:root[data-font="bricolage"] .aes-time { font-family: 'Bricolage Grotesque', 'Helvetica Neue', Arial, sans-serif; font-weight: var(--clock-weight, 400); letter-spacing: -0.03em; }
 
 .aes-widget[data-state="paused"] .aes-time { opacity: 0.5; }
 
@@ -4265,3 +4275,294 @@ body { padding-left: max(20px, env(safe-area-inset-left)); padding-right: max(20
     #tn-query,
     #day-input { min-height: 44px; }
 }
+
+/* ---------- Countdown for the top task (countdown.js) ----------
+   Five states, each with its own text (never colour alone): far (grey), days (white), hours (pink outline),
+   hour (filled pink and a live dot), over (red). No red or flashing before the task is actually overdue. */
+:root {
+    --cd-pink: var(--home-acc-lt);
+    --cd-fill: #c23b61;
+    --cd-red: #ff6b6b;
+}
+:root:is([data-theme="light"], [data-theme="paper"], [data-theme="vanilla"], [data-theme="olive"]) {
+    --cd-pink: #b8345a;
+    --cd-red: #c4262b;
+}
+
+.cd-chip {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 26px;
+    padding: 0 10px;
+    color: var(--muted);
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+.cd-chip svg { flex: none; width: 12px; height: 12px; }
+.cd-dot { display: none; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.cd-chip.days { color: var(--text); border-color: color-mix(in srgb, var(--text) 55%, transparent); }
+.cd-chip.hours { color: var(--cd-pink); border-color: var(--cd-pink); }
+.cd-chip.hour { color: #fff; background: var(--cd-fill); border-color: var(--cd-fill); }
+.cd-chip.hour svg { display: none; }
+.cd-chip.hour .cd-dot { display: block; animation: cd-live 1.6s ease-in-out infinite; }
+.cd-chip.over { color: var(--cd-red); border-color: var(--cd-red); }
+@keyframes cd-live { 50% { opacity: 0.35; } }
+:root[data-animations="off"] .cd-chip.hour .cd-dot { animation: none; }
+@media (prefers-reduced-motion: reduce) { .cd-chip.hour .cd-dot { animation: none; } }
+
+/* Home: the Up next capsule becomes a card with the time left as the big number */
+.home-cap.cd-card {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    width: min(100%, 460px);
+    padding: 18px 20px;
+    border-radius: 22px;
+}
+.cd-head { display: flex; align-items: center; gap: 12px; }
+.cd-flag { display: inline-flex; align-items: center; gap: 5px; color: var(--cd-pink); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; }
+.cd-flag svg { flex: none; width: 13px; height: 13px; }
+.cd-task { overflow: hidden; font-size: 17px; white-space: nowrap; text-overflow: ellipsis; }
+.cd-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.cd-big { font-size: 44px; font-weight: var(--w-lo, 300); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1; }
+.cd-big.hour { color: var(--cd-pink); }
+.cd-big.over { color: var(--cd-red); }
+.cd-until { font-size: 13px; color: var(--muted); }
+.cd-line { height: 2px; overflow: hidden; background: var(--line); border-radius: 2px; }
+.cd-line i { display: block; height: 100%; background: var(--cd-pink); }
+.cd-line.over i { background: var(--cd-red); }
+.cd-card .hc-actions { margin-top: 4px; }
+
+/* A top priority task without a day: a quiet hint that opens the date picker */
+.cd-hint {
+    align-self: flex-start;
+    padding: 0;
+    background: none;
+    color: var(--muted);
+    border: 0;
+    font: inherit;
+    font-size: 12px;
+    text-align: left;
+    text-decoration: underline dotted;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+.cd-hint:hover { color: var(--text); }
+
+/* Focus: the task and its chip in a small line above the timer */
+.cd-focus { display: flex; align-items: center; justify-content: center; gap: 8px; max-width: 100%; margin: 0 0 4px; font-size: 14px; }
+.cd-focus .cd-flag { color: var(--cd-pink); }
+.cd-focus-task { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+body:not([data-tab="focus"]) .cd-focus,
+body.clean .cd-focus { display: none; }
+
+/* Aesthetic mode (only with its switch on): one line of text under the time */
+.aes-cd { max-width: 100%; overflow: hidden; font-size: 0.75rem; color: rgba(242, 242, 242, 0.78); text-overflow: ellipsis; white-space: nowrap; }
+.aes-widget.ended .aes-cd { display: none; }
+
+/* Date picker: the optional time, the preview and the rule for a day without a time */
+.pk-time { display: grid; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.pk-time-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 0.8rem; color: var(--muted); }
+.pk-time-input { padding: 4px 8px; background: var(--field); color: var(--text); border: 1px solid var(--line-strong); border-radius: 8px; font: inherit; font-size: 0.85rem; }
+.pk-preview { display: flex; align-items: center; gap: 8px; font-size: 0.8rem; color: var(--muted); }
+.pk-time-note { margin: 0; font-size: 0.72rem; color: var(--muted); }
+
+@media (max-width: 600px) {
+    .home-cap.cd-card { width: 100%; padding: 16px; }
+    .cd-until-time { display: none; }   /* narrower: "until Fri 4 Dec"; the number keeps its size */
+    .cd-chip,
+    .pk-time-note { font-size: 11px; }
+    .todo-main .cd-chip { order: 2; margin-left: 32px; }   /* with the date chip, after the note line, lined up under the text */
+    .cd-hint,
+    .pk-time-row,
+    .pk-preview { font-size: 13px; }
+    .cd-hint { min-height: 44px; }
+    .pk-time-input { min-height: 44px; }
+}
+
+/* ---------- Profile pop-up (profile.js, board "Profile pop-up", look A) ----------
+   Opened from the avatar: a card under it on a computer (the page dims a little), a sheet from the bottom on a phone.
+   The banner follows the accent colour; with Glass off it is a flat colour. */
+.avatar-btn { position: relative; overflow: hidden; }
+.avatar-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+.avatar-btn.has-photo #avatar-initial { visibility: hidden; }
+.avatar-signin { display: none; }
+.avatar-btn:not(.signed) { width: auto; padding: 0 16px; border-radius: 999px; color: var(--text); }
+.avatar-btn:not(.signed) .avatar-signin { display: inline; font-size: 0.8125rem; }
+.avatar-btn:not(.signed) .avatar-person { display: none; }
+body.pf-shown .avatar-btn { z-index: 31; }
+
+.pf-dim { position: fixed; inset: 0; z-index: 25; background: rgba(0, 0, 0, 0.28); }
+
+.account-menu { width: 340px; gap: 0; padding: 0 0 14px; overflow: hidden; border-radius: 22px; transform-origin: top right; }
+.account-menu:not([hidden]) { animation: pf-in 160ms ease-out; }
+@keyframes pf-in { from { opacity: 0; transform: scale(0.97); } }
+:root[data-animations="off"] .account-menu:not([hidden]) { animation: none; }
+@media (prefers-reduced-motion: reduce) { .account-menu:not([hidden]) { animation: none; } }
+.pf-grip { display: none; }
+
+/* Signed out */
+.pf-out { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 24px 22px 6px; text-align: center; }
+.pf-out-icon { display: grid; place-items: center; width: 46px; height: 46px; border: 1px solid var(--line-strong); border-radius: 50%; }
+.pf-out-icon svg { width: 22px; height: 22px; }
+.pf-out-title { margin: 4px 0 0; font-size: 1.05rem; font-weight: var(--w-hi); }
+.pf-out-text { margin: 0 0 6px; font-size: 0.8rem; line-height: 1.5; color: var(--muted); }
+.pf-google { display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
+.pf-google svg { flex: none; width: 16px; height: 16px; }
+.pf-out .am-legal { margin: 2px 0 0; }
+
+/* Signed in: the card */
+.pf-banner {
+    height: 96px;
+    margin: 10px 10px 0;
+    border-radius: 16px;
+    background:
+        radial-gradient(circle at 18% 28%, color-mix(in srgb, var(--p4) 35%, #ff86a8) 0, transparent 55%),
+        radial-gradient(circle at 82% 75%, color-mix(in srgb, var(--p4) 70%, #000) 0, transparent 60%),
+        linear-gradient(120deg, color-mix(in srgb, var(--p4) 55%, #e8577a), var(--p4) 55%, color-mix(in srgb, var(--p4) 65%, #12081f));
+}
+:root[data-glass="off"] .pf-banner { background: var(--p4); }
+
+.pf-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "avatar avatar" "id tools";
+    align-items: center;
+    gap: 8px 10px;
+    margin-top: -34px;
+    padding: 0 18px;
+}
+.pf-avatar {
+    grid-area: avatar;
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    overflow: hidden;
+    background: var(--cal-acc);
+    color: var(--on-acc, #fff);
+    border-radius: 50%;
+    box-shadow: 0 0 0 3px var(--bg);
+    font-size: 1.5rem;
+}
+.pf-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.pf-id { grid-area: id; min-width: 0; }
+.pf-name { margin: 0; overflow: hidden; font-size: 1rem; font-weight: var(--w-hi); white-space: nowrap; text-overflow: ellipsis; }
+.pf-email { margin: 2px 0 0; overflow: hidden; font-size: 0.75rem; color: var(--muted); white-space: nowrap; text-overflow: ellipsis; }
+.pf-tools { grid-area: tools; display: flex; align-items: center; gap: 6px; }
+.pf-edit { height: 32px; padding: 0 14px; background: var(--text); color: var(--on-text); border: 0; border-radius: 999px; font: inherit; font-size: 0.78rem; white-space: nowrap; }
+.pf-edit:hover { opacity: 0.88; }
+.pf-gear { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; background: transparent; color: var(--text); border: 1px solid var(--line-strong); border-radius: 50%; }
+.pf-gear svg { width: 16px; height: 16px; }
+
+.pf-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 18px 18px 0; }
+.pf-stat { display: flex; flex-direction: column-reverse; align-items: center; gap: 2px; text-align: center; }
+.pf-stat dd { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+.pf-stat dt { font-size: 0.72rem; color: var(--muted); }
+.pf-icon { display: inline-flex; color: var(--muted); }
+.pf-icon svg { width: 16px; height: 16px; }
+.pf-short { display: none; }
+
+.pf-open {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: calc(100% - 28px);
+    height: 48px;
+    margin: 18px 14px 0;
+    background: var(--text);
+    color: var(--on-text);
+    border: 0;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 0.9rem;
+}
+.pf-open:hover { opacity: 0.9; }
+.pf-open-arrow { position: absolute; left: 6px; display: grid; place-items: center; width: 36px; height: 36px; background: var(--on-text); color: var(--text); border-radius: 50%; }
+.pf-open-arrow svg { width: 16px; height: 16px; }
+.pf-card .am-sync { margin: 12px 14px 0; }
+
+.pf-list { display: flex; flex-direction: column; align-items: center; margin-top: 6px; }
+.pf-list .pf-row-phone { display: none; }
+.pf-row { display: flex; align-items: center; gap: 12px; background: none; color: var(--text); border: 0; font: inherit; text-align: left; cursor: pointer; }
+.pf-row svg { flex: none; width: 18px; height: 18px; }
+.pf-signout { padding: 8px 12px; color: var(--muted); font-size: 0.8rem; }
+.pf-signout svg { display: none; }
+.pf-signout:hover { color: var(--text); }
+
+.account-menu .am-install { margin-top: 6px; }
+.account-menu .am-install-hint { margin: 6px 18px 0; }
+
+/* Edit profile */
+.pf-form { display: flex; flex-direction: column; gap: 10px; padding: 18px; }
+.pf-form-head { display: flex; align-items: center; justify-content: space-between; }
+.pf-form-title { margin: 0; font-size: 1rem; font-weight: var(--w-hi); }
+.pf-x { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; background: none; color: var(--muted); border: 0; border-radius: 50%; font-size: 1.3rem; }
+.pf-x:hover { color: var(--text); background: var(--hover); }
+.pf-pic { display: flex; align-items: center; gap: 14px; margin-bottom: 4px; }
+.pf-pic .pf-avatar { flex: none; width: 48px; height: 48px; box-shadow: none; font-size: 1.1rem; }
+.pf-pic-choice { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.pf-pic-choice .seg button[disabled] { opacity: 0.45; cursor: not-allowed; }
+.pf-field-label { font-size: 0.75rem; color: var(--muted); }
+.pf-input { height: 40px; padding: 0 12px; background: var(--field); color: var(--text); border: 1px solid var(--line-strong); border-radius: 10px; font: inherit; font-size: 0.9rem; }
+.pf-input:focus { outline: none; border-color: var(--text); }
+.pf-help { margin: -4px 0 0; font-size: 0.72rem; line-height: 1.5; color: var(--muted); }
+.pf-switch-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 0.85rem; }
+.pf-form-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+.pf-form-actions .btn { padding: 8px 18px; font-size: 0.85rem; }
+
+/* Phone: a sheet from the bottom, with Settings in it (no banner, a list instead of the big button) */
+@keyframes pf-up { from { opacity: 0; transform: translateY(24px); } }
+@media (max-width: 600px) {
+    .pf-dim { z-index: 79; }
+    .account-menu {
+        position: fixed;
+        top: auto;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 80;
+        width: auto;
+        max-height: 85dvh;
+        padding: 8px 0 calc(12px + env(safe-area-inset-bottom));
+        overflow-y: auto;
+        border-width: 1px 0 0;
+        border-radius: 22px 22px 0 0;
+        transform-origin: bottom center;
+    }
+    .account-menu:not([hidden]) { animation-name: pf-up; }
+    .pf-grip { display: block; width: 36px; height: 4px; margin: 0 auto 10px; background: var(--line-strong); border-radius: 2px; }
+    .pf-banner,
+    .pf-tools,
+    .pf-open { display: none; }
+    .pf-top { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "avatar id"; margin-top: 6px; gap: 12px; }
+    .pf-top .pf-avatar { width: 44px; height: 44px; box-shadow: none; font-size: 1.1rem; }
+    .pf-email,
+    .pf-stat dt,
+    .pf-help { font-size: 13px; }
+    .pf-long { display: none; }
+    .pf-short { display: inline; }
+    .pf-list { align-items: stretch; margin: 14px 18px 0; border-top: 1px solid var(--line); }
+    .pf-list .pf-row-phone { display: flex; }
+    .pf-row,
+    .pf-signout { min-height: 48px; padding: 0 2px; color: var(--text); font-size: 15px; }
+    .pf-signout svg { display: block; }
+    .pf-out { padding-top: 12px; }
+    .pf-out-text,
+    .pf-out .am-legal { font-size: 13px; }
+    .pf-x,
+    .pf-gear { width: 44px; height: 44px; }
+    .pf-input,
+    .pf-form-actions .btn,
+    .pf-pic-choice .seg button { min-height: 44px; }
+    .avatar-btn:not(.signed) { min-width: 44px; }
+}
+:root[data-animations="off"] .account-menu:not([hidden]) { animation: none; }
+@media (prefers-reduced-motion: reduce) { .account-menu:not([hidden]) { animation: none; } }

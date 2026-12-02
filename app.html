@@ -31,9 +31,11 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100;200;300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@100;200;300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@1000&display=swap" rel="stylesheet">
-    <script>try{var u=JSON.parse(localStorage.getItem('ui')||'{}');var r=document.documentElement;var first=true;try{for(var i=0;i<localStorage.length;i++){if(!/^sb-/.test(localStorage.key(i))){first=false;break}}}catch(e){first=false}window.clockusFirstVisit=first;var t=u.theme||(first?'animated':'dark');if(t==='wine')t='blush';if(t==='electric-blue')t='deep-sea';if(t==='system')t='dark';r.dataset.theme=t;r.dataset.bg='solid';var f=['sora','mono','inter','dmsans'].indexOf(u.font)>-1?u.font:'sora';if(u.v!==2&&u.font==='mono')f='sora';r.dataset.font=f;var w=u.weights&&u.weights[f];if(w)r.style.setProperty('--clock-weight',w);if(u.textWeight)r.style.setProperty('--w',u.textWeight);r.dataset.animations=u.animations===false?'off':'on';var mq=function(q){return window.matchMedia&&matchMedia(q).matches};var g=u.glass;if(mq('(prefers-reduced-transparency: reduce)'))g='off';else if(['off','soft','strong'].indexOf(g)<0)g=mq('(max-width: 600px)')?'soft':'strong';r.dataset.glass=g;if((navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=4)r.dataset.lowpower='';}catch(e){}</script>
+    <!-- Bricolage Grotesque (clock font): one variable file for the weights the slider offers, 200 to 800 -->
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@200..800&display=swap" rel="stylesheet">
+    <script>try{var u=JSON.parse(localStorage.getItem('ui')||'{}');var r=document.documentElement;var first=true;try{for(var i=0;i<localStorage.length;i++){if(!/^sb-/.test(localStorage.key(i))){first=false;break}}}catch(e){first=false}window.clockusFirstVisit=first;var t=u.theme||(first?'animated':'dark');if(t==='wine')t='blush';if(t==='electric-blue')t='deep-sea';if(t==='system')t='dark';r.dataset.theme=t;r.dataset.bg='solid';var f=['sora','mono','inter','dmsans','bricolage'].indexOf(u.font)>-1?u.font:'sora';if(u.v!==2&&u.font==='mono')f='sora';r.dataset.font=f;var w=u.weights&&u.weights[f];if(w)r.style.setProperty('--clock-weight',w);if(u.textWeight)r.style.setProperty('--w',u.textWeight);r.dataset.animations=u.animations===false?'off':'on';var mq=function(q){return window.matchMedia&&matchMedia(q).matches};var g=u.glass;if(mq('(prefers-reduced-transparency: reduce)'))g='off';else if(['off','soft','strong'].indexOf(g)<0)g=mq('(max-width: 600px)')?'soft':'strong';r.dataset.glass=g;if((navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=4)r.dataset.lowpower='';}catch(e){}</script>
     <script>window.addEventListener('error',function(e){var el=document.getElementById('build-info');var msg=' \u00b7 Error: '+e.message+' ('+String(e.filename||'').split('/').pop().split('?')[0]+' line '+(e.lineno||'?')+')';if(el&&el.textContent.indexOf(msg)<0){el.textContent+=msg;}});</script>
-    <link rel="stylesheet" href="css/app.css?v=66">
+    <link rel="stylesheet" href="css/app.css?v=68">
     <link rel="stylesheet" href="css/feedback.css?v=2">
     <link rel="stylesheet" href="css/glass.css?v=8">
 </head>
@@ -66,18 +68,84 @@
         <div class="topbar-right">
             <button class="avatar-btn" id="avatar-btn" type="button" title="Account" aria-label="Account" aria-haspopup="dialog" aria-expanded="false" aria-controls="account-menu">
                 <span id="avatar-initial"></span>
+                <img class="avatar-img" id="avatar-img" alt="" referrerpolicy="no-referrer" hidden>
+                <span class="avatar-signin">Sign in</span>
                 <svg class="avatar-person" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c1.2-3.6 3.9-5.5 7-5.5s5.8 1.9 7 5.5"/></svg>
             </button>
+            <!-- The profile pop-up (profile.js): signed out, the profile card, or Edit profile. On phones a bottom sheet. -->
             <div class="account-menu" id="account-menu" role="dialog" aria-label="Account" hidden>
-                <div class="am-who" id="am-who"></div>
-                <p class="am-note" id="am-note"></p>
-                <div class="am-sync" id="am-sync">
-                    <span class="sync-pill" id="am-pill"><i aria-hidden="true"></i><span id="am-status"></span></span>
-                    <span class="am-when" id="am-when"></span>
+                <span class="pf-grip" aria-hidden="true"></span>
+
+                <!-- Before signing in -->
+                <div class="pf-out" id="pf-out">
+                    <span class="pf-out-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span>
+                    <h2 class="pf-out-title">Sign in to Clockus</h2>
+                    <p class="pf-out-text" id="am-note">Keep your progress on every device, join rooms and study groups with friends.</p>
+                    <button class="btn primary am-action pf-google" id="am-signin" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.6 12.3c0-.8-.1-1.5-.2-2.3H12v4.3h5.9a5 5 0 0 1-2.2 3.3v2.8h3.6c2.1-1.9 3.3-4.8 3.3-8.1z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.8c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.9A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.8 14.1a6.6 6.6 0 0 1 0-4.2V7H2.1a11 11 0 0 0 0 10l3.7-2.9z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2A11 11 0 0 0 2.1 7l3.7 2.9C6.7 7.3 9.1 5.4 12 5.4z"/></svg>Continue with Google</button>
+                    <p class="am-legal">By continuing you agree to the <a href="terms.html" target="_blank" rel="noopener">Terms</a> and the <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a>.</p>
                 </div>
-                <button class="btn primary am-action" id="am-signin" type="button">Continue with Google</button>
-                <p class="am-legal">By continuing you agree to the <a href="terms.html" target="_blank" rel="noopener">Terms</a> and the <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a>.</p>
-                <button class="btn am-action" id="am-signout" type="button">Sign out</button>
+
+                <!-- Signed in: the card (look A, a banner in the accent colour) -->
+                <div class="pf-card" id="pf-card" hidden>
+                    <div class="pf-banner" aria-hidden="true"></div>
+                    <div class="pf-top">
+                        <span class="pf-avatar" id="pf-avatar" aria-hidden="true"></span>
+                        <div class="pf-id">
+                            <h2 class="pf-name" id="pf-name"></h2>
+                            <p class="pf-email" id="am-who"></p>
+                        </div>
+                        <div class="pf-tools">
+                            <button class="pf-edit" id="pf-edit" type="button">Edit profile</button>
+                            <button class="pf-gear" id="pf-gear" type="button" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg></button>
+                        </div>
+                    </div>
+                    <dl class="pf-stats">
+                        <div class="pf-stat"><dt><span class="pf-long">Total focus</span><span class="pf-short">Focus</span></dt><dd><span class="pf-icon" data-icon="clock"></span><span id="pf-focus"></span></dd></div>
+                        <div class="pf-stat"><dt><span class="pf-long">Day streak</span><span class="pf-short">Streak</span></dt><dd><span class="pf-icon" data-icon="flame"></span><span id="pf-streak"></span></dd></div>
+                        <div class="pf-stat"><dt><span class="pf-long">Tasks done</span><span class="pf-short">Done</span></dt><dd><span class="pf-icon" data-icon="check"></span><span id="pf-done"></span></dd></div>
+                    </dl>
+                    <button class="pf-open" id="pf-open" type="button"><span class="pf-open-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>Open Stats</button>
+                    <div class="am-sync" id="am-sync">
+                        <span class="sync-pill" id="am-pill"><i aria-hidden="true"></i><span id="am-status"></span></span>
+                        <span class="am-when" id="am-when"></span>
+                    </div>
+                    <!-- Phones: a list (Settings is here too); computers: only Sign out, as a quiet link -->
+                    <div class="pf-list">
+                        <button class="pf-row pf-row-phone" id="pf-settings" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg>Settings</button>
+                        <button class="pf-row pf-row-phone" id="pf-edit-row" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>Edit profile</button>
+                        <button class="pf-row pf-signout" id="am-signout" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 16l-4-4 4-4M6 12h10"/></svg>Sign out</button>
+                    </div>
+                </div>
+
+                <!-- Edit profile, inside the same pop-up -->
+                <form class="pf-form" id="pf-form" hidden>
+                    <div class="pf-form-head">
+                        <h2 class="pf-form-title">Edit profile</h2>
+                        <button class="pf-x" id="pf-x" type="button" aria-label="Close">&times;</button>
+                    </div>
+                    <div class="pf-pic">
+                        <span class="pf-avatar" id="pf-form-avatar" aria-hidden="true"></span>
+                        <div class="pf-pic-choice">
+                            <span class="pf-field-label" id="pf-pic-label">Picture</span>
+                            <div class="seg" role="group" aria-labelledby="pf-pic-label">
+                                <button type="button" data-pf-photo="google">Google photo</button>
+                                <button type="button" data-pf-photo="initial">Initial</button>
+                            </div>
+                        </div>
+                    </div>
+                    <label class="pf-field-label" for="pf-name-input">Display name</label>
+                    <input class="pf-input" id="pf-name-input" type="text" maxlength="40" autocomplete="nickname" aria-describedby="pf-name-help">
+                    <p class="pf-help" id="pf-name-help">Shown in rooms and study groups. Your Google name stays private.</p>
+                    <div class="pf-switch-row">
+                        <label for="pf-hours">Show my focus hours in groups</label>
+                        <input type="checkbox" class="set-toggle" id="pf-hours">
+                    </div>
+                    <div class="pf-form-actions">
+                        <button class="btn" id="pf-cancel" type="button">Cancel</button>
+                        <button class="btn primary" id="pf-save" type="submit">Save</button>
+                    </div>
+                </form>
+
                 <!-- Install as an app (js/pwa.js): only when the browser offers it; on iPhone a hint -->
                 <button class="am-install" id="am-install" type="button" hidden>Install app</button>
                 <p class="am-install-hint" id="am-install-hint" hidden>Install: tap Share, then Add to Home Screen.</p>
@@ -98,6 +166,8 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4l1.6 4.4L16 10l-4.4 1.6L10 16l-1.6-4.4L4 10l4.4-1.6z"/><path d="M18 14l.8 2.2L21 17l-2.2.8L18 20l-.8-2.2L15 17l2.2-.8z"/></svg>Aesthetic mode <kbd>A</kbd>
             </button>
         </div>
+        <!-- Focus: the top priority task and its countdown, above the timer (countdown.js) -->
+        <div class="cd-focus" id="cd-focus" hidden></div>
         <div class="clock" id="clock">25:00</div>
         <div class="progress" id="progress"><div class="progress-bar" id="progress-bar"></div></div>
     </div>
@@ -508,6 +578,7 @@
                                 <button class="font-tile" type="button" data-font-choice="mono"><span class="font-prev f-mono">12:34</span><span>Mono</span></button>
                                 <button class="font-tile" type="button" data-font-choice="inter"><span class="font-prev f-inter">12:34</span><span>Inter</span></button>
                                 <button class="font-tile" type="button" data-font-choice="dmsans"><span class="font-prev f-dmsans">12:34</span><span>DM Sans</span></button>
+                                <button class="font-tile" type="button" data-font-choice="bricolage"><span class="font-prev f-bricolage">12:34</span><span>Bricolage</span></button>
                             </div>
                         </div>
                         <div class="set-row" id="weight-row">
@@ -623,6 +694,20 @@
                         <div class="set-row">
                             <div class="set-row-text"><label for="cu-quiet">Stay quiet when nothing is planned</label><p>Always on, so you never see an empty notification.</p></div>
                             <input type="checkbox" class="set-toggle" id="cu-quiet" checked disabled>
+                        </div>
+
+                        <div class="set-label">Countdown <span class="new-badge">New</span></div>
+                        <div class="set-row">
+                            <div class="set-row-text"><label for="cd-show">Show a countdown for my top task</label><p>On Home, on the Focus tab and in the list.</p></div>
+                            <input type="checkbox" class="set-toggle" id="cd-show">
+                        </div>
+                        <div class="set-row">
+                            <div class="set-row-text"><label for="cd-aes">Show it in Aesthetic mode</label><p>A single line of text under the timer.</p></div>
+                            <input type="checkbox" class="set-toggle" id="cd-aes">
+                        </div>
+                        <div class="set-row">
+                            <div class="set-row-text"><label for="cd-remind">Remind me when time is almost up</label><p>A notification 1 day, 1 hour and 10 minutes before.</p></div>
+                            <input type="checkbox" class="set-toggle" id="cd-remind">
                         </div>
 
                         <div class="set-label">Goal reached <span class="new-badge">New</span></div>
@@ -828,6 +913,7 @@
             <div class="aes-info">
                 <span class="aes-label" id="aes-label-text">Focus</span>
                 <span class="aes-time" id="aes-time" aria-live="off">25:00</span>
+                <span class="aes-cd" id="aes-cd" hidden></span>
             </div>
             <button class="aes-btn" id="aes-skip" type="button" aria-label="Skip break (S)" title="Skip break (S)" hidden>
                 <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.5 6.3v11.4a.8.8 0 0 0 1.2.7l8.3-5.7a.8.8 0 0 0 0-1.4L7.7 5.6a.8.8 0 0 0-1.2.7z"/><rect x="16.5" y="5.5" width="2.4" height="13" rx="1"/></svg>
@@ -859,17 +945,17 @@
     <script src="js/core/helpers.js?v=33"></script>
     <script src="js/core/dom.js?v=33"></script>
     <script src="js/features/navigation.js?v=42"></script>
-    <script src="js/features/appearance.js?v=49"></script>
+    <script src="js/features/appearance.js?v=50"></script>
     <script src="js/core/toast.js?v=1"></script>
     <script src="js/features/digit-motion.js?v=1"></script>
     <script src="js/features/clock.js?v=34"></script>
     <script src="js/features/timer.js?v=35"></script>
     <script src="js/features/focus-log.js?v=33"></script>
     <script src="js/features/stats.js?v=34"></script>
-    <script src="js/features/tasks.js?v=37"></script>
+    <script src="js/features/tasks.js?v=39"></script>
     <script src="js/features/task-reorder.js?v=36"></script>
-    <script src="js/features/calendar.js?v=36"></script>
-    <script src="js/features/date-picker.js?v=33"></script>
+    <script src="js/features/calendar.js?v=37"></script>
+    <script src="js/features/date-picker.js?v=34"></script>
     <script src="js/features/calendar-list.js?v=34"></script>
     <script src="js/features/calendar-move.js?v=35"></script>
     <script src="js/features/goals.js?v=35"></script>
@@ -882,11 +968,13 @@
     <script src="js/features/ambient-sound.js?v=2"></script>
     <script src="js/features/animated-theme.js?v=48"></script>
     <script src="js/features/goal-reached.js?v=35"></script>
-    <script src="js/features/home.js?v=44"></script>
-    <script src="js/features/task-notes.js?v=37"></script>
+    <script src="js/features/home.js?v=45"></script>
+    <script src="js/features/task-notes.js?v=38"></script>
+    <script src="js/features/countdown.js?v=1"></script>
     <script src="js/features/shortcuts.js?v=33"></script>
-    <script src="js/services/sync.js?v=47"></script>
-    <script src="js/services/auth.js?v=34"></script>
+    <script src="js/services/sync.js?v=48"></script>
+    <script src="js/services/auth.js?v=35"></script>
+    <script src="js/features/profile.js?v=1"></script>
     <script src="js/services/delete-account.js?v=1"></script>
     <script src="js/feedback.js?v=1"></script>
     <script src="js/pwa.js?v=2"></script>

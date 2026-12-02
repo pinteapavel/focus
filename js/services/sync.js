@@ -134,7 +134,10 @@ function cloudDelete(ids) {
 
 // ---------- Settings record ----------
 function settingsPayload() {
-    return { timer: settings, ui, order: tasks.map((t) => t.id), focus: focusLog, plan: planMap(), planV: 3, sessions, goals: goalsPayload() };
+    const data = { timer: settings, ui, order: tasks.map((t) => t.id), focus: focusLog, plan: planMap(), planV: 3, sessions, goals: goalsPayload() };
+    // profile.js: the display name and choices of the profile pop-up, and the all-time counters (focus, tasks done)
+    if (typeof profilePayload === 'function') Object.assign(data, profilePayload());
+    return data;
 }
 
 // The other version wins when it is at least as new (records from older versions have no time: 0)
@@ -144,6 +147,7 @@ const isNewer = (remote, local) => (Number(remote && remote.at) || 0) >= (Number
 // quiet: the caller redraws the task list itself.
 function applyRemoteSettings(data, opts = {}) {
     if (data.focus) mergeFocus(data.focus);
+    if (typeof applyRemoteProfile === 'function') applyRemoteProfile(data);   // profile.js
     if (data.sessions) { mergeSessions(data.sessions); refreshCalendar(); }
     if (data.goals) applyRemoteGoals(data.goals);
     if (data.plan && typeof data.plan === 'object') {
@@ -173,7 +177,7 @@ function applyRemoteSettings(data, opts = {}) {
         ui.seconds = data.ui.seconds !== false;
         // saves from before Sora still carry the old default clock font: treat that as the new default
         const remoteFont = (data.ui.v !== 2 && data.ui.font === 'mono') ? 'sora' : data.ui.font;
-        ui.font = ['sora', 'mono', 'inter', 'dmsans'].includes(remoteFont) ? remoteFont : 'sora';
+        ui.font = ['sora', 'mono', 'inter', 'dmsans', 'bricolage'].includes(remoteFont) ? remoteFont : 'sora';
         if (TEXT_WEIGHTS.includes(Number(data.ui.textWeight))) ui.textWeight = Number(data.ui.textWeight);
         for (const f of Object.keys(FONT_WEIGHTS)) {
             const w = Number(data.ui.weights && data.ui.weights[f]);

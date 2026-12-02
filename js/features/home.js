@@ -138,6 +138,8 @@ function homeState() {
             s.kind = 'task';
             s.task = { id: next.id, text: next.text };
             s.focus = settings.focus;
+            // The top priority task with a day: the countdown card; without a day: a quiet hint (countdown.js)
+            s.cd = typeof cdHomeInfo === 'function' ? cdHomeInfo(next.id) : null;
         } else if (tasks.some((t) => t.done && t.doneOn === today())) {
             s.kind = 'done';
             const tomorrow = addDays(todayK, 1);
@@ -265,8 +267,13 @@ function renderCapsule(s) {
             }),
             homeBtn('hc-ghost', null, 'Open Focus', () => showTab('focus'))
         );
+    } else if (s.kind === 'task' && s.cd && s.cd.at) {
+        cdRenderHomeCard(homeCap, s.task.id);
+        homeMenuOpen = false;
+        return;
     } else if (s.kind === 'task') {
         left = homeLeft('Up next', s.task.text);
+        if (s.cd && s.cd.hint) left.append(cdHomeHint(s.task.id));
         right.append(homeBtn('hc-primary', 'play', 'Start', () => homeStart(s.task.id)), homeDurationPicker(s.focus));
     } else if (s.kind === 'done') {
         homeCap.classList.add('calm');
