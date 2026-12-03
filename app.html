@@ -33,9 +33,9 @@
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@200..800&display=swap" rel="stylesheet">
     <script>try{var u=JSON.parse(localStorage.getItem('ui')||'{}');var r=document.documentElement;var first=true;try{for(var i=0;i<localStorage.length;i++){if(!/^sb-/.test(localStorage.key(i))){first=false;break}}}catch(e){first=false}window.clockusFirstVisit=first;var t=u.theme||(first?'animated':'dark');if(t==='wine')t='blush';if(t==='electric-blue')t='deep-sea';if(t==='system')t='dark';r.dataset.theme=t;r.dataset.bg='solid';var f=['sora','dmsans','bricolage'].indexOf(u.font)>-1?u.font:'sora';r.dataset.font=f;var w=u.weights&&u.weights[f];if(w)r.style.setProperty('--clock-weight',w);if(u.textWeight)r.style.setProperty('--w',u.textWeight);r.dataset.animations=u.animations===false?'off':'on';r.dataset.clockShadow=u.clockShadow==='on'?'on':'off';var mq=function(q){return window.matchMedia&&matchMedia(q).matches};var g=u.glass;if(mq('(prefers-reduced-transparency: reduce)'))g='off';else if(['off','soft','strong'].indexOf(g)<0)g=mq('(max-width: 600px)')?'soft':'strong';r.dataset.glass=g;if((navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=4)r.dataset.lowpower='';}catch(e){}</script>
     <script>window.addEventListener('error',function(e){var el=document.getElementById('build-info');var msg=' \u00b7 Error: '+e.message+' ('+String(e.filename||'').split('/').pop().split('?')[0]+' line '+(e.lineno||'?')+')';if(el&&el.textContent.indexOf(msg)<0){el.textContent+=msg;}});</script>
-    <link rel="stylesheet" href="css/app.css?v=76">
+    <link rel="stylesheet" href="css/app.css?v=77">
     <link rel="stylesheet" href="css/feedback.css?v=2">
-    <link rel="stylesheet" href="css/glass.css?v=9">
+    <link rel="stylesheet" href="css/glass.css?v=10">
 </head>
 <body data-mode="focus" data-tab="clock">
     <header class="topbar">
@@ -341,6 +341,7 @@
                 <div class="stats-range">
                     <button class="range-btn active" data-range="week">Week</button>
                     <button class="range-btn" data-range="month">Month</button>
+                    <button class="btn sw-btn" id="sw-open" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/></svg>Share week</button>   <!-- share-week.js -->
                 </div>
             </div>
             <!-- No focus session yet: one line and the way to the first one (stats.js) -->
@@ -811,6 +812,53 @@
         </div>
     </div>
 
+    <!-- Share your week: the week as an image, drawn on a canvas in the browser; nothing is uploaded (share-week.js) -->
+    <div class="goals-modal sw-modal" id="sw-modal" hidden>
+        <div class="ge-card sw-card" role="dialog" aria-modal="true" aria-labelledby="sw-title">
+            <div class="sw-preview"><canvas class="sw-canvas" id="sw-canvas" width="1080" height="1920" role="img" aria-label="Preview of your week"></canvas></div>
+            <div class="sw-side">
+                <div class="sw-head">
+                    <h2 class="ge-title" id="sw-title">Share your week</h2>
+                    <button class="sw-close" id="sw-close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+                </div>
+                <div class="ge-sec" id="sw-format-label">Format</div>
+                <div class="seg" role="group" aria-labelledby="sw-format-label">
+                    <button type="button" data-sw-format="story">Story 9:16</button>
+                    <button type="button" data-sw-format="square">Square 1:1</button>
+                </div>
+                <div class="ge-sec" id="sw-style-label">Style</div>
+                <div class="seg" role="group" aria-labelledby="sw-style-label">
+                    <button type="button" data-sw-style="big">Big number</button>
+                    <button type="button" data-sw-style="map">Focus map</button>
+                </div>
+                <div class="ge-sec">Show on the card</div>
+                <div class="sw-rows">
+                    <label class="sw-row"><span>Streak</span><input type="checkbox" class="set-toggle" id="sw-streak" checked></label>
+                    <label class="sw-row"><span>Change vs last week</span><input type="checkbox" class="set-toggle" id="sw-change" checked></label>
+                    <label class="sw-row" id="sw-name-row"><span>My name</span><input type="checkbox" class="set-toggle" id="sw-name"></label>
+                </div>
+                <div class="sw-actions">
+                    <button class="btn primary" id="sw-download" type="button">Download image</button>
+                    <button class="btn" id="sw-copy" type="button">Copy image</button>
+                    <button class="btn" id="sw-share" type="button" hidden>Share…</button>
+                </div>
+                <p class="sw-note">“Share…” only shows where the device can share files (phones, some computers).</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- A new week: "Your week is ready", a small glass card, once a week (share-week.js) -->
+    <div class="sw-ready" id="sw-ready" role="status" hidden>
+        <div class="sw-ready-top">
+            <div class="sw-ready-badge" id="sw-ready-badge"></div>
+            <div><div class="sw-ready-title">Your week is ready</div><div class="sw-ready-sub" id="sw-ready-sub"></div></div>
+        </div>
+        <div class="sw-ready-actions">
+            <button class="btn primary" id="sw-ready-see" type="button">See my week</button>
+            <button class="btn" id="sw-ready-later" type="button">Later</button>
+        </div>
+    </div>
+
     <!-- Delete account: confirm by typing DELETE (delete-account.js). Same frame as the goals editor. -->
     <div class="goals-modal" id="del-modal" hidden>
         <div class="ge-card del-card" role="dialog" aria-modal="true" aria-labelledby="del-title" aria-describedby="del-text">
@@ -998,6 +1046,7 @@
     <script src="js/services/sync.js?v=51"></script>
     <script src="js/services/auth.js?v=35"></script>
     <script src="js/features/profile.js?v=1"></script>
+    <script src="js/features/share-week.js?v=1"></script>
     <script src="js/services/delete-account.js?v=1"></script>
     <script src="js/feedback.js?v=1"></script>
     <script src="js/pwa.js?v=2"></script>

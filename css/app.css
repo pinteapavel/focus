@@ -4749,3 +4749,84 @@ body.tp-on:not([data-tab="clock"]):not([data-tab="focus"]) { padding-bottom: 96p
     body.tp-on:not([data-tab="clock"]):not([data-tab="focus"]) { padding-bottom: calc(66px + 24px + 66px + env(safe-area-inset-bottom)); }
     .controls .btn.mp-open { grid-column: 1 / -1; justify-self: center; width: 48px; }
 }
+
+/* ---------- Share your week (share-week.js) ---------- */
+/* "Share week" next to the Week / Month switch, the same height as those two */
+.btn.sw-btn { display: inline-flex; align-items: center; gap: 8px; padding: 6px 16px; font-size: 0.8rem; }
+.sw-btn svg { width: 14px; height: 14px; }
+
+/* The window: the preview on the left, the options on the right (one under the other on a phone) */
+.ge-card.sw-card { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 30px; width: min(100%, 820px); }
+.sw-preview { display: grid; place-items: center; }
+.sw-canvas { display: block; width: 281px; height: auto; border: 1px solid #2b2b2b; border-radius: 17px; background: #050507; }
+.sw-modal[data-format="square"] .sw-canvas { width: 312px; }
+.sw-side { display: flex; flex-direction: column; min-width: 0; }
+.sw-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.sw-close {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--line-strong);
+    border-radius: 50%;
+}
+.sw-close:hover { color: var(--text); }
+.sw-close svg { width: 12px; height: 12px; }
+.sw-side .ge-sec { margin: 18px 0 8px; }
+.sw-side .seg { align-self: flex-start; }
+.sw-rows { display: flex; flex-direction: column; }
+.sw-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 0.82rem; cursor: pointer; }
+.sw-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 22px; }
+.sw-actions .btn { padding: 10px 20px; font-size: 0.8rem; }
+.sw-note { margin: 10px 0 0; font-size: 0.72rem; color: var(--muted); line-height: 1.6; }
+
+/* "Your week is ready": a small glass card (glass.css) at the bottom, once a week */
+.sw-ready {
+    position: fixed;
+    left: 50%;
+    bottom: 88px;
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: min(330px, calc(100vw - 32px));
+    padding: 20px 22px;
+    transform: translateX(-50%);
+    border: 1px solid var(--line-strong);
+    border-radius: 18px;
+}
+body.aesthetic .sw-ready { display: none; }
+.sw-ready-top { display: flex; align-items: center; gap: 12px; }
+.sw-ready-badge {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid color-mix(in srgb, var(--cal-acc) 40%, transparent);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--cal-acc) 20%, transparent);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+}
+.sw-ready-title { font-size: 0.875rem; }
+.sw-ready-sub { margin-top: 3px; font-size: 0.72rem; color: var(--muted); }
+.sw-ready-actions { display: flex; gap: 8px; }
+.sw-ready-actions .btn { padding: 10px 22px; font-size: 0.78rem; white-space: nowrap; }
+
+@media (max-width: 700px) {
+    .ge-card.sw-card { grid-template-columns: 1fr; gap: 18px; }
+    .sw-canvas { width: min(200px, 56vw); }
+    .sw-modal[data-format="square"] .sw-canvas { width: min(260px, 70vw); }
+}
+@media (max-width: 600px) {
+    .sw-ready { bottom: calc(66px + 16px + env(safe-area-inset-bottom)); }
+    .sw-row { min-height: 44px; }
+    .sw-actions .btn,
+    .sw-ready-actions .btn { min-height: 44px; }
+    .sw-close { width: 44px; height: 44px; }
+}
