@@ -4634,7 +4634,7 @@ body[data-tab="focus"][data-mode="break"] .clock { color: var(--muted); }   /* t
 /* Clock shadow (Settings → Appearance, data-clock-shadow; Off by default): a soft shadow behind the same digits.
    It is in em, so it grows with the digits. Light themes get a very faint one; on a phone the blur radii are halved. */
 :root[data-clock-shadow="on"] body[data-tab="clock"] .realtime,
-:root[data-clock-shadow="on"] body[data-tab="focus"] .clock { text-shadow: 0 0.043em 0.138em rgba(0, 0, 0, 0.5), 0 0.069em 0.38em rgba(0, 0, 0, 0.28); }
+:root[data-clock-shadow="on"] body[data-tab="focus"] .clock { text-shadow: 0 0.043em 0.138em rgba(0, 0, 0, 0.3), 0 0.069em 0.38em rgba(0, 0, 0, 0.17); }
 :root[data-clock-shadow="on"] .rt-ampm { text-shadow: none; }
 :root[data-clock-shadow="on"]:is([data-theme="light"], [data-theme="paper"], [data-theme="vanilla"], [data-theme="olive"]) body[data-tab="clock"] .realtime,
 :root[data-clock-shadow="on"]:is([data-theme="light"], [data-theme="paper"], [data-theme="vanilla"], [data-theme="olive"]) body[data-tab="focus"] .clock { text-shadow: 0 0.043em 0.138em rgba(0, 0, 0, 0.12); }
@@ -4644,7 +4644,7 @@ body[data-tab="focus"][data-mode="break"] .clock { color: var(--muted); }   /* t
 
 @media (max-width: 600px) {
     :root[data-clock-shadow="on"] body[data-tab="clock"] .realtime,
-    :root[data-clock-shadow="on"] body[data-tab="focus"] .clock { text-shadow: 0 0.043em 0.069em rgba(0, 0, 0, 0.5), 0 0.069em 0.19em rgba(0, 0, 0, 0.28); }
+    :root[data-clock-shadow="on"] body[data-tab="focus"] .clock { text-shadow: 0 0.043em 0.069em rgba(0, 0, 0, 0.3), 0 0.069em 0.19em rgba(0, 0, 0, 0.17); }
     :root[data-clock-shadow="on"]:is([data-theme="light"], [data-theme="paper"], [data-theme="vanilla"], [data-theme="olive"]) body[data-tab="clock"] .realtime,
     :root[data-clock-shadow="on"]:is([data-theme="light"], [data-theme="paper"], [data-theme="vanilla"], [data-theme="olive"]) body[data-tab="focus"] .clock { text-shadow: 0 0.043em 0.069em rgba(0, 0, 0, 0.12); }
     :root[data-clock-shadow="on"] body[data-tab="clock"] .rt-seconds { text-shadow: none; }   /* the small seconds line: unchanged */
