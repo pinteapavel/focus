@@ -58,37 +58,6 @@ function mpStartBreak() {
     }
 }
 
-// ---------- The pill ----------
-const tpill = $('tpill');
-const tpRing = $('tp-ring');
-const tpTime = $('tp-time');
-const tpTask = $('tp-task');
-const tpToggle = $('tp-toggle');
-const tpOpen = $('tp-open');
-tpOpen.hidden = !PIP_OK;
-
-function renderPill(s) {
-    tpill.hidden = !s.active;
-    document.body.classList.toggle('tp-on', s.active);
-    if (!s.active) return;
-    tpill.dataset.kind = s.kind === 'done' ? 'break' : s.kind;
-    tpRing.style.strokeDasharray = `${Math.round(s.frac * 1000) / 10} 100`;
-    if (tpTime.textContent !== s.time) tpTime.textContent = s.time;
-    const text = s.kind === 'break' || s.kind === 'done' ? 'Break' : s.task ? s.task.text : 'Focus';
-    if (tpTask.textContent !== text) tpTask.textContent = text;
-    const icon = running ? 'pause' : 'play';
-    if (tpToggle.dataset.icon !== icon) {
-        tpToggle.dataset.icon = icon;
-        tpToggle.innerHTML = MP_ICONS[icon];   // fixed markup
-        tpToggle.setAttribute('aria-label', running ? 'Pause' : 'Start');
-        tpToggle.title = running ? 'Pause' : 'Start';
-    }
-}
-
-$('tp-main').addEventListener('click', () => showTab('focus'));
-tpToggle.addEventListener('click', mpToggle);
-tpOpen.addEventListener('click', openMiniplayer);
-
 // ---------- The floating window ----------
 const mpOpenBtn = $('mp-open');
 mpOpenBtn.hidden = !PIP_OK;
@@ -243,10 +212,9 @@ async function openMiniplayer() {
     renderMini();
 }
 
-// ---------- Both, every time the timer draws (timer.js) and once a second ----------
+// ---------- Every time the timer draws (timer.js) and once a second ----------
 function renderMini() {
     const s = mpState();
-    renderPill(s);
     renderPip(s);
 }
 

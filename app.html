@@ -33,9 +33,9 @@
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@200..800&display=swap" rel="stylesheet">
     <script>try{var u=JSON.parse(localStorage.getItem('ui')||'{}');var r=document.documentElement;var first=true;try{for(var i=0;i<localStorage.length;i++){if(!/^sb-/.test(localStorage.key(i))){first=false;break}}}catch(e){first=false}window.clockusFirstVisit=first;var t=u.theme||(first?'animated':'dark');if(t==='wine')t='blush';if(t==='electric-blue')t='deep-sea';if(t==='system')t='dark';r.dataset.theme=t;r.dataset.bg='solid';var f=['sora','dmsans','bricolage'].indexOf(u.font)>-1?u.font:'sora';r.dataset.font=f;var w=u.weights&&u.weights[f];if(w)r.style.setProperty('--clock-weight',w);if(u.textWeight)r.style.setProperty('--w',u.textWeight);r.dataset.animations=u.animations===false?'off':'on';r.dataset.clockShadow=u.clockShadow==='on'?'on':'off';var mq=function(q){return window.matchMedia&&matchMedia(q).matches};var g=u.glass;if(mq('(prefers-reduced-transparency: reduce)'))g='off';else if(['off','soft','strong'].indexOf(g)<0)g=mq('(max-width: 600px)')?'soft':'strong';r.dataset.glass=g;if((navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=4)r.dataset.lowpower='';}catch(e){}</script>
     <script>window.addEventListener('error',function(e){var el=document.getElementById('build-info');var msg=' \u00b7 Error: '+e.message+' ('+String(e.filename||'').split('/').pop().split('?')[0]+' line '+(e.lineno||'?')+')';if(el&&el.textContent.indexOf(msg)<0){el.textContent+=msg;}});</script>
-    <link rel="stylesheet" href="css/app.css?v=77">
+    <link rel="stylesheet" href="css/app.css?v=78">
     <link rel="stylesheet" href="css/feedback.css?v=2">
-    <link rel="stylesheet" href="css/glass.css?v=10">
+    <link rel="stylesheet" href="css/glass.css?v=11">
 </head>
 <body data-mode="focus" data-tab="clock">
     <header class="topbar">
@@ -933,16 +933,6 @@
     </aside>
 
     <!-- Clean mode -->
-    <!-- The timer outside Focus: a small glass pill while a timer runs or is paused; a tap goes to Focus (miniplayer.js) -->
-    <div class="tpill" id="tpill" role="group" aria-label="Timer" hidden>
-        <button class="tp-main" id="tp-main" type="button" title="Go to Focus">
-            <svg class="tp-ring-svg" viewBox="0 0 24 24" aria-hidden="true"><circle class="tp-track" cx="12" cy="12" r="9.5" pathLength="100"/><circle class="tp-ring" id="tp-ring" cx="12" cy="12" r="9.5" pathLength="100" transform="rotate(-90 12 12)"/></svg>
-            <span class="tp-time" id="tp-time"></span>
-            <span class="tp-task" id="tp-task"></span>
-        </button>
-        <button class="tp-btn" id="tp-toggle" type="button"></button>
-        <button class="tp-btn tp-open" id="tp-open" type="button" aria-label="Open miniplayer" title="Open miniplayer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><rect x="11.5" y="11.5" width="7" height="5.5" rx="1.2" fill="currentColor" stroke="none"/></svg></button>
-    </div>
     <button class="icon-btn clean-btn" id="clean-btn" aria-label="Clean mode (F)" title="Clean mode (F)" aria-pressed="false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
     </button>
@@ -1033,7 +1023,7 @@
     <script src="js/features/reminders.js?v=35"></script>
     <script src="js/features/coming-up.js?v=35"></script>
     <script src="js/features/timer-alerts.js?v=48"></script>
-    <script src="js/features/miniplayer.js?v=2"></script>
+    <script src="js/features/miniplayer.js?v=3"></script>
     <script src="js/features/clean-mode.js?v=37"></script>
     <script src="js/features/aesthetic-mode.js?v=56"></script>
     <script src="js/features/ambient-sound.js?v=2"></script>

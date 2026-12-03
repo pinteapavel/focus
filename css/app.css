@@ -4677,76 +4677,7 @@ body[data-tab="focus"][data-mode="break"] .clock { color: var(--muted); }   /* t
 .mp-open:focus-visible::after { opacity: 1; }
 :root[data-animations="off"] .mp-open::after { transition: none; }
 
-/* The pill: glass (glass.css), at the bottom in the middle; hidden on Focus and Home, in Clean mode and in Aesthetic mode */
-.tpill {
-    position: fixed;
-    left: 50%;
-    bottom: 24px;
-    z-index: 20;
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    max-width: min(440px, calc(100vw - 32px));
-    padding: 5px;
-    transform: translateX(-50%);
-    border: 1px solid var(--line);
-    border-radius: 999px;
-}
-.tpill[hidden],
-body[data-tab="focus"] .tpill,
-body[data-tab="clock"] .tpill,
-body.clean .tpill,
-body.aesthetic .tpill { display: none; }
-.tp-main {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-width: 0;
-    padding: 5px 12px 5px 6px;
-    background: none;
-    color: var(--text);
-    border: 0;
-    border-radius: 999px;
-    font: inherit;
-    text-align: left;
-}
-.tp-ring-svg { flex: none; width: 24px; height: 24px; }
-.tp-track,
-.tp-ring { fill: none; stroke-width: 2.6; }
-.tp-track { stroke: var(--line-strong); }
-.tp-ring { stroke: var(--cal-acc); stroke-linecap: round; stroke-dasharray: 0 100; }
-.tpill[data-kind="break"] .tp-ring { stroke: #3fbf7f; }   /* a break: calm green, as in the tab icon */
-.tpill[data-kind="paused"] .tp-ring { stroke: var(--muted); }
-.tp-time { flex: none; font-size: 0.95rem; font-weight: max(var(--w), 500); font-variant-numeric: tabular-nums; }
-.tpill[data-kind="paused"] .tp-time { color: var(--muted); }
-.tp-task { min-width: 0; max-width: 200px; overflow: hidden; color: var(--muted); font-size: 0.8rem; white-space: nowrap; text-overflow: ellipsis; }
-.tp-btn {
-    flex: none;
-    display: grid;
-    place-items: center;
-    width: 36px;
-    height: 36px;
-    padding: 0;
-    background: transparent;
-    color: var(--text);
-    border: 1px solid var(--line-strong);
-    border-radius: 50%;
-}
-.tp-btn svg { width: 15px; height: 15px; }
-.tp-btn:hover,
-.tp-main:hover { background: var(--hover); }
-/* "Open miniplayer" only on hover (or keyboard focus), and only where the floating window exists */
-.tp-open { display: none; }
-.tpill:is(:hover, :focus-within) .tp-open:not([hidden]) { display: grid; }
-/* The lists can scroll above the pill */
-body.tp-on:not([data-tab="clock"]):not([data-tab="focus"]) { padding-bottom: 96px; }
-
 @media (max-width: 600px) {
-    .tpill { bottom: calc(66px + 10px + env(safe-area-inset-bottom)); }
-    .tp-main { min-height: 44px; }
-    .tp-task { max-width: 130px; }
-    .tp-btn { width: 44px; height: 44px; }
-    body.tp-on:not([data-tab="clock"]):not([data-tab="focus"]) { padding-bottom: calc(66px + 24px + 66px + env(safe-area-inset-bottom)); }
     .controls .btn.mp-open { grid-column: 1 / -1; justify-self: center; width: 48px; }
 }
 
