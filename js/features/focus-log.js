@@ -32,7 +32,6 @@ function fmtDuration(ms) {
 // Refreshes the Stats tab while it is open (e.g. when the timer is running)
 function updateStats() {
     if (document.body.dataset.tab === 'stats') renderStatsSoon();
-    if (document.body.dataset.tab === 'calendar') renderCalendarSoon();
     refreshGoalLineSoon();
 }
 

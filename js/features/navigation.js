@@ -1,4 +1,4 @@
-// Clockus — tab navigation (Home / Focus / Calendar / Stats / Settings) and tab animations
+// Clockus — tab navigation (Home / Focus / Stats / Settings) and tab animations
 // To do is part of Focus now: its list is the Tasks panel (tasks-panel.js)
 // Loaded as a classic script (shared global scope). Load order is set in app.html.
 
@@ -40,12 +40,11 @@ function fadeIn(root, duration) {
 const tabParts = (tab) => ({
     clock: [realtimeEl, $('rt-date'), $('home-container')],
     focus: [clockEl, progressEl, focusContainer],
-    calendar: [calContainerEl],
     stats: [statsContainer],
     settings: [settingsContainer]
 }[tab] || []);
 
-const TAB_NAMES = { clock: 'Home', focus: 'Focus', calendar: 'Calendar', stats: 'Stats', settings: 'Settings' };
+const TAB_NAMES = { clock: 'Home', focus: 'Focus', stats: 'Stats', settings: 'Settings' };
 
 function showTab(tab) {
     if (tab !== 'clock' && tab !== 'focus') setClean(false);
@@ -62,10 +61,9 @@ function showTab(tab) {
     clockTabBtn.classList.toggle('active', isClock);
     focusBtn.classList.toggle('active', tab === 'focus');
     statsBtn.classList.toggle('active', tab === 'stats');
-    calBtn.classList.toggle('active', tab === 'calendar');
     settingsTabBtn.classList.toggle('active', tab === 'settings');
     // screen readers hear which tab is open (the others show only an icon)
-    [clockTabBtn, focusBtn, statsBtn, calBtn, settingsTabBtn].forEach((b) => {
+    [clockTabBtn, focusBtn, statsBtn, settingsTabBtn].forEach((b) => {
         if (b.classList.contains('active')) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
     settingsContainer.style.display = tab === 'settings' ? 'block' : 'none';
@@ -82,8 +80,6 @@ function showTab(tab) {
         mapTip.hidden = true;
         mapWrap.scrollLeft = mapWrap.scrollWidth; // narrow screens: start at the latest weeks
     }
-    calContainerEl.style.display = tab === 'calendar' ? 'block' : 'none';
-    if (tab === 'calendar') renderCalendar();
     focusContainer.style.display = tab === 'focus' ? 'block' : 'none';
 
     if (fade) tabParts(tab).forEach((el) => fadeIn(el, TAB_FADE_MS));
@@ -91,5 +87,4 @@ function showTab(tab) {
 clockTabBtn.addEventListener('click', () => showTab('clock'));
 focusBtn.addEventListener('click', () => showTab('focus'));
 statsBtn.addEventListener('click', () => showTab('stats'));
-calBtn.addEventListener('click', () => showTab('calendar'));
 settingsTabBtn.addEventListener('click', () => showTab('settings'));

@@ -27,6 +27,8 @@ document.addEventListener('pointermove', (e) => {
     }
     e.preventDefault();
     drag.li.style.transform = `translateY(${dy}px)`;
+    // Over a day in the strip at the top of the Tasks panel: dropped there, the task gets that day (tasks-cal.js)
+    drag.day = typeof tcDragOver === 'function' ? tcDragOver(e.clientX, e.clientY) : null;
 
     const others = [...todoList.querySelectorAll('.todo-item')].filter((x) => x !== drag.li);
     let idx = others.findIndex((x) => {
@@ -48,6 +50,7 @@ function endDrag(cancel) {
     d.li.classList.remove('dragging');
     d.li.style.transform = '';
     todoList.classList.remove('is-dragging');
+    if (typeof tcDragEnd === 'function') tcDragEnd();
     todoList.querySelectorAll('.drop-before, .drop-after')
         .forEach((x) => x.classList.remove('drop-before', 'drop-after'));
     if (!d.active) return;
@@ -56,6 +59,13 @@ function endDrag(cancel) {
     suppressClick = true;
     setTimeout(() => { suppressClick = false; }, 0);
     if (cancel) return;
+
+    if (d.day) {
+        const t = tasks.find((x) => x.id === d.id);
+        if (t && t.date !== d.day) planTask(t, d.day);   // the same task dates as everywhere (calendar.js)
+        return;
+    }
+    if (typeof tcDay !== 'undefined' && tcDay) return;   // one day shown: the list is not the whole order
 
     const from = tasks.findIndex((t) => t.id === d.id);
     if (from < 0) return;

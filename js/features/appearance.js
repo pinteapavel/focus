@@ -49,7 +49,9 @@ for (const f of Object.keys(FONT_WEIGHTS)) {
 }
 if (!/^#[0-9a-f]{6}$/i.test(ui.accent)) ui.accent = DEFAULT_ACCENT;
 // Animated: the chosen video behind the site, with the colours of Dark (animated-theme.js). System left the list.
-const THEMES = ['animated', 'dark', 'light', 'graphite', 'paper', 'blush', 'vanilla', 'olive', 'forest', 'deep-sea'];
+const THEMES = ['animated', 'dark', 'light', 'graphite', 'paper', 'blush', 'vanilla', 'olive', 'forest', 'deep-sea', 'plum', 'slate', 'butter'];
+// More colours: the second row of colour themes, shown with the switch next to "Colors" (or while one is active)
+const MORE_THEMES = ['plum', 'slate', 'butter'];
 
 // Colour themes: [background, text], the same values as --th-*-bg / --th-*-text in app.css. Their default accent is
 // the text or the background colour, whichever stands out more where the accent is drawn: on the theme's own
@@ -59,7 +61,10 @@ const THEME_COLORS = {
     vanilla: ['#f0e7d5', '#212842'],
     olive: ['#d2db76', '#2d371d'],
     forest: ['#00311f', '#fff7e6'],
-    'deep-sea': ['#156874', '#ede6e6']
+    'deep-sea': ['#156874', '#ede6e6'],
+    plum: ['#37192c', '#fff3e5'],
+    slate: ['#40434e', '#f8f4ef'],
+    butter: ['#ffedab', '#301c1b']
 };
 // Vanilla got new colours (Version 33): an accent still on its old default follows the new one
 if (ui.theme === 'vanilla' && ui.accent.toLowerCase() === '#282b4a') ui.accent = THEME_COLORS.vanilla[1];
@@ -107,6 +112,8 @@ if (!THEMES.includes(ui.theme)) ui.theme = 'dark';
 if (!BACKGROUNDS.includes(ui.bg)) ui.bg = 'solid';
 
 const themeTiles = document.querySelectorAll('[data-theme-choice]');
+const themesBox = document.querySelector('.set-themes');
+const moreSwitches = [$('more-colors-switch'), $('more-colors-phone')];
 const fontTiles = document.querySelectorAll('[data-font-choice]');
 const motionTiles = document.querySelectorAll('[data-motion-choice]');
 const formatBtns = document.querySelectorAll('[data-format-choice]');
@@ -191,6 +198,9 @@ function applyUi() {
         root.style.setProperty('--clock-weight', String(w));
     }
     animationsSwitch.checked = ui.animations;
+    themesBox.classList.toggle('more', !!ui.moreColors || MORE_THEMES.includes(ui.theme));
+    moreSwitches.forEach((s) => { s.checked = !!ui.moreColors; });
+    $('more-colors-text').textContent = ui.moreColors ? 'Showing all' : '3 more';
     // How many digits the clock shows decides how large it can be on a narrow screen
     realtimeEl.style.setProperty('--fit', String((ui.seconds ? 5.4 : 3.4) + (ui.format === '12' ? 0.45 : 0)));
     motionNote.hidden = !systemReducesMotion;
@@ -242,6 +252,7 @@ secondsSwitch.addEventListener('change', () => changeUi('seconds', secondsSwitch
 textWeightRange.addEventListener('input', () => changeUi('textWeight', TEXT_WEIGHTS[Number(textWeightRange.value)]));
 weightRange.addEventListener('input', () => changeUi('weights', { ...ui.weights, [ui.font]: FONT_WEIGHTS[ui.font][Number(weightRange.value)] }));
 animationsSwitch.addEventListener('change', () => changeUi('animations', animationsSwitch.checked));
+moreSwitches.forEach((s) => s.addEventListener('change', () => changeUi('moreColors', s.checked)));
 swatchBtns.forEach((b) => b.addEventListener('click', () => changeUi('accent', b.dataset.color)));
 accentCustom.addEventListener('input', () => { ui.accent = accentCustom.value; applyUi(); }); // live preview
 accentCustom.addEventListener('change', () => changeUi('accent', accentCustom.value));

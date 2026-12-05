@@ -148,7 +148,7 @@ const isNewer = (remote, local) => (Number(remote && remote.at) || 0) >= (Number
 function applyRemoteSettings(data, opts = {}) {
     if (data.focus) mergeFocus(data.focus);
     if (typeof applyRemoteProfile === 'function') applyRemoteProfile(data);   // profile.js
-    if (data.sessions) { mergeSessions(data.sessions); refreshCalendar(); }
+    if (data.sessions) mergeSessions(data.sessions);
     if (data.goals) applyRemoteGoals(data.goals);
     if (data.plan && typeof data.plan === 'object') {
         const legacy = !(data.planV >= 3) && Array.isArray(data.order) ? new Set(data.order.map(Number)) : new Set();
@@ -186,6 +186,11 @@ function applyRemoteSettings(data, opts = {}) {
         if (GLOW_LEVELS.includes(data.ui.glow)) ui.glow = data.ui.glow;   // Glow (appearance.js)
         if (['off', 'on'].includes(data.ui.clockShadow)) ui.clockShadow = data.ui.clockShadow;   // Clock shadow (appearance.js)
         if (typeof data.ui.tasksPanel === 'boolean') ui.tasksPanel = data.ui.tasksPanel;   // the Tasks panel on Focus, open or closed (tasks-panel.js)
+        if (typeof data.ui.moreColors === 'boolean') ui.moreColors = data.ui.moreColors;   // More colours in Settings › Appearance (appearance.js)
+        if (['week', 'month'].includes(data.ui.tasksCal) && data.ui.tasksCal !== ui.tasksCal) {   // the calendar in the Tasks panel (tasks-cal.js)
+            ui.tasksCal = data.ui.tasksCal;
+            if (typeof tcSyncMode === 'function') tcSyncMode();
+        }
         if (GLASS_LEVELS.includes(data.ui.glass)) ui.glass = data.ui.glass;   // Glass (appearance.js)
         if (/^#[0-9a-f]{6}$/i.test(data.ui.accent)) ui.accent = data.ui.accent;
         if (data.ui.ambient && typeof cleanAmbient === 'function') { ui.ambient = cleanAmbient(data.ui.ambient); renderAmbientSettings(); }   // ambient-sound.js
@@ -337,12 +342,10 @@ window.addEventListener('storage', (e) => {
             break;
         case 'sessions':
             mergeSessions(store.get('sessions', []));
-            refreshCalendar();
             break;
         case 'goals':
             goals = cleanGoals(store.get('goals', null));
             refreshGoals();
-            refreshCalendar();
             break;
         case 'ui':
         case 'settings':

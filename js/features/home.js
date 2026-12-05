@@ -321,7 +321,7 @@ function renderChips(s) {
     if (s.left > 0) chips.push(homeChip('check', `${s.left} ${s.left === 1 ? 'task' : 'tasks'} left`, () => openTasks()));
     if (s.coming) {
         const k = s.coming.date;
-        const c = homeChip('cal', '', () => { selectDay(k); showTab('calendar'); });
+        const c = homeChip('cal', '', () => openTasksDay(k));   // Focus, the Tasks panel open on that day (tasks-cal.js)
         c.lastChild.append(makeEl('span', 'hc-chip-task', s.coming.text), `, ${s.coming.label}`);
         c.title = `${s.coming.text}, ${dueLabel({ date: k })}`;
         chips.push(c);

@@ -29,10 +29,9 @@ const OB_STEPS = [
     },
     {
         tab: 'focus',
-        tasks: true,          // the Tasks panel open (tasks-panel.js), for the tour only
         title: 'Plan your day',
-        text: 'Add tasks here and drag them onto days in Calendar. Today’s tasks show up on Home.',
-        ring: () => [document.querySelector('.todo-input')]
+        text: 'Open Tasks to add what you want to do and drag tasks onto days in the week at the top. Today’s tasks show up on Home.',
+        ring: () => [tasksBtn]
     },
     {
         tab: 'stats',

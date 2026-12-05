@@ -33,9 +33,9 @@
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@200..800&display=swap" rel="stylesheet">
     <script>try{var u=JSON.parse(localStorage.getItem('ui')||'{}');var r=document.documentElement;var first=true;try{for(var i=0;i<localStorage.length;i++){if(!/^sb-/.test(localStorage.key(i))){first=false;break}}}catch(e){first=false}window.clockusFirstVisit=first;var t=u.theme||(first?'animated':'dark');if(t==='wine')t='blush';if(t==='electric-blue')t='deep-sea';if(t==='system')t='dark';r.dataset.theme=t;r.dataset.bg='solid';var f=['sora','dmsans','bricolage'].indexOf(u.font)>-1?u.font:'sora';r.dataset.font=f;var w=u.weights&&u.weights[f];if(w)r.style.setProperty('--clock-weight',w);if(u.textWeight)r.style.setProperty('--w',u.textWeight);r.dataset.animations=u.animations===false?'off':'on';r.dataset.clockShadow=u.clockShadow==='on'?'on':'off';var mq=function(q){return window.matchMedia&&matchMedia(q).matches};var g=u.glass;if(mq('(prefers-reduced-transparency: reduce)'))g='off';else if(['off','soft','strong'].indexOf(g)<0)g=mq('(max-width: 600px)')?'soft':'strong';r.dataset.glass=g;if((navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=4)r.dataset.lowpower='';}catch(e){}</script>
     <script>window.addEventListener('error',function(e){var el=document.getElementById('build-info');var msg=' \u00b7 Error: '+e.message+' ('+String(e.filename||'').split('/').pop().split('?')[0]+' line '+(e.lineno||'?')+')';if(el&&el.textContent.indexOf(msg)<0){el.textContent+=msg;}});</script>
-    <link rel="stylesheet" href="css/app.css?v=83">
+    <link rel="stylesheet" href="css/app.css?v=87">
     <link rel="stylesheet" href="css/feedback.css?v=2">
-    <link rel="stylesheet" href="css/glass.css?v=14">
+    <link rel="stylesheet" href="css/glass.css?v=16">
 </head>
 <body data-mode="focus" data-tab="clock">
     <header class="topbar">
@@ -49,9 +49,6 @@
             </button>
             <button class="nav-button" id="focus-btn" type="button" title="Focus" aria-label="Focus">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8" fill="currentColor"/></svg><span class="nav-label">Focus</span>
-            </button>
-            <button class="nav-button" id="cal-btn" type="button" title="Calendar" aria-label="Calendar">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span class="nav-label">Calendar</span>
             </button>
             <button class="nav-button" id="stats-btn" type="button" title="Stats" aria-label="Stats">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V11M12 20V5M19 20v-7"/></svg><span class="nav-label">Stats</span>
@@ -216,77 +213,6 @@
             </div>
         </div>
 
-        <div class="cal-container" id="cal-container">
-            <div class="cal-card">
-                <section class="cal-month" aria-label="Month">
-                    <div class="cal-head">
-                        <h2 class="cal-title" id="cal-title" aria-live="polite">Calendar</h2>
-                        <div class="cal-nav">
-                            <div class="seg cal-views" role="group" aria-label="Calendar view"><button type="button" data-cal-view="month">Month</button><button type="button" data-cal-view="list">List</button></div>
-                            <button class="range-btn cal-today" id="cal-today" type="button">Today</button>
-                            <button class="cal-arrow" id="cal-prev" type="button" aria-label="Previous month">&lsaquo;</button>
-                            <button class="cal-arrow" id="cal-next" type="button" aria-label="Next month">&rsaquo;</button>
-                        </div>
-                    </div>
-                    <div class="cal-dow" aria-hidden="true"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
-                    <div class="cal-grid" id="cal-grid"></div>
-                </section>
-
-                <section class="cal-day" aria-labelledby="day-title">
-                    <div class="day-head">
-                        <h3 class="day-title" id="day-title">Today</h3>
-                        <span class="day-date" id="day-date"></span>
-                    </div>
-
-                    <div class="cal-overdue" id="cal-overdue" hidden>
-                        <div class="cal-overdue-head">
-                            <span id="cal-overdue-text"></span>
-                            <button class="cal-link" id="cal-overdue-btn" type="button">Move to today</button>
-                        </div>
-                        <ul class="day-tasks" id="cal-overdue-list"></ul>
-                    </div>
-
-                    <p class="day-empty" id="day-empty" hidden></p>
-                    <ul class="day-tasks" id="day-tasks"></ul>
-
-                    <form class="day-add" id="day-add">
-                        <span class="day-add-plus" aria-hidden="true">+</span>
-                        <input type="text" id="day-input" placeholder="Add a task for this day" maxlength="120" aria-label="New task for this day">
-                    </form>
-
-                    <button class="day-pick-btn" id="day-pick-btn" type="button" aria-expanded="false" aria-controls="day-pick">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg>
-                        Pick from your To do list
-                    </button>
-                    <div class="day-pick" id="day-pick" hidden>
-                        <div class="day-pick-title">Pick from your To do list</div>
-                        <ul class="day-tasks" id="day-pick-list"></ul>
-                        <p class="day-pick-hint">Tap one to put it on this day</p>
-                    </div>
-
-                    <div class="day-spacer" aria-hidden="true"></div>
-                    <p class="day-focus" id="day-focus" hidden></p>
-                </section>
-            </div>
-
-            <!-- List view: the tasks grouped by date (Overdue, Today, Tomorrow, then each day that has tasks) -->
-            <section class="up-card" id="cal-list" aria-labelledby="up-title">
-                <div class="cal-head">
-                    <h2 class="cal-title" id="up-title">Upcoming</h2>
-                    <div class="cal-nav">
-                        <div class="seg cal-views" role="group" aria-label="Calendar view"><button type="button" data-cal-view="month">Month</button><button type="button" data-cal-view="list">List</button></div>
-                        <button class="up-done-btn" id="up-done" type="button" aria-pressed="false">Show done</button>
-                    </div>
-                </div>
-                <form class="day-add up-add" id="up-add">
-                    <span class="day-add-plus" aria-hidden="true">+</span>
-                    <input type="text" id="up-input" placeholder="Add a task… try “Email Ana friday”" maxlength="120" aria-label="New task. A day in the words, like tomorrow or friday, becomes its date">
-                    <span class="up-hint" aria-hidden="true">date is picked up from the words</span>
-                </form>
-                <div class="up-groups" id="up-groups"></div>
-            </section>
-        </div>
-
         <div class="stats-container" id="stats-container">
             <section class="goals" aria-labelledby="goals-title">
                 <div class="goals-head">
@@ -437,12 +363,19 @@
                             <button class="set-tile" type="button" data-theme-choice="light"><span class="set-prev prev-light"><span class="prev-time">12:34</span><span class="prev-line"></span></span><span class="set-tile-row"><span class="set-tile-name">Light</span><span class="set-dots" aria-hidden="true"><i></i><i></i></span></span></button>
                             <button class="set-tile" type="button" data-theme-choice="graphite"><span class="set-prev prev-graphite"><span class="prev-time">12:34</span><span class="prev-line"></span></span><span class="set-tile-row"><span class="set-tile-name">Graphite</span><span class="set-dots" aria-hidden="true"><i></i><i></i></span></span></button>
                             <button class="set-tile" type="button" data-theme-choice="paper"><span class="set-prev prev-paper"><span class="prev-time">12:34</span><span class="prev-line"></span></span><span class="set-tile-row"><span class="set-tile-name">Paper</span><span class="set-dots" aria-hidden="true"><i></i><i></i></span></span></button>
-                            <div class="set-sublabel">Colors</div>
+                            <div class="set-sublabel">Colors<label class="set-more"><input type="checkbox" class="set-toggle sm" id="more-colors-switch" aria-label="More colors"><span id="more-colors-text">3 more</span></label></div>
+                            <!-- On a phone, where the sublabels are hidden -->
+                            <label class="set-more-row" for="more-colors-phone">More colors<input type="checkbox" class="set-toggle sm" id="more-colors-phone"></label>
                             <button class="set-tile" type="button" data-theme-choice="blush"><span class="set-prev prev-blush"><span class="prev-time">12:34</span><span class="prev-line"></span></span><span class="set-tile-row"><span class="set-tile-name">Blush</span><span class="set-dots" aria-hidden="true"><i></i><i></i></span></span></button>
                             <button class="set-tile" type="button" data-theme-choice="vanilla"><span class="set-prev prev-vanilla"><span class="prev-time">12:34</span><span class="prev-line"></span></span><span class="set-tile-row"><span class="set-tile-name">Vanilla</span><span class="set-dots" aria-hidden="true"><i></i><i></i></span></span></button>
                             <button class="set-tile" type="button" data-theme-choice="olive"><span class="set-prev prev-olive"><span class="prev-time">12:34</span><span class="prev-line"></span></span><span class="set-tile-row"><span class="set-tile-name">Olive</span><span class="set-dots" aria-hidden="true"><i></i><i></i></span></span></button>
                             <button class="set-tile" type="button" data-theme-choice="forest"><span class="set-prev prev-forest"><span class="prev-time">12:34</span><span class="prev-line"></span></span><span class="set-tile-row"><span class="set-tile-name">Forest</span><span class="set-dots" aria-hidden="true"><i></i><i></i></span></span></button>
                             <button class="set-tile" type="button" data-theme-choice="deep-sea"><span class="set-prev prev-deep-sea"><span class="prev-time">12:34</span><span class="prev-line"></span></span><span class="set-tile-row"><span class="set-tile-name">Deep Sea</span><span class="set-dots" aria-hidden="true"><i></i><i></i></span></span></button>
+                            <button class="set-tile set-more-tile" type="button" data-theme-choice="plum"><span class="set-prev prev-plum"><span class="prev-time">12:34</span><span class="prev-line"></span></span><span class="set-tile-row"><span class="set-tile-name">Plum</span><span class="set-new">New</span><span class="set-dots" aria-hidden="true"><i></i><i></i></span></span></button>
+                            <button class="set-tile set-more-tile" type="button" data-theme-choice="slate"><span class="set-prev prev-slate"><span class="prev-time">12:34</span><span class="prev-line"></span></span><span class="set-tile-row"><span class="set-tile-name">Slate</span><span class="set-new">New</span><span class="set-dots" aria-hidden="true"><i></i><i></i></span></span></button>
+                            <button class="set-tile set-more-tile" type="button" data-theme-choice="butter"><span class="set-prev prev-butter"><span class="prev-time">12:34</span><span class="prev-line"></span></span><span class="set-tile-row"><span class="set-tile-name">Butter</span><span class="set-new">New</span><span class="set-dots" aria-hidden="true"><i></i><i></i></span></span></button>
+                            <div class="set-tile set-soon set-more-tile" aria-hidden="true"><span class="set-prev">Coming soon</span><span class="set-tile-row">&nbsp;</span></div>
+                            <div class="set-tile set-soon set-more-tile" aria-hidden="true"><span class="set-prev">Coming soon</span><span class="set-tile-row">&nbsp;</span></div>
                         </div>
 
                         <!-- The Animated theme's video: the same choice as Aesthetic mode (animated-theme.js). Dimmed with another theme; a tap switches to Animated -->
@@ -882,7 +815,7 @@
                 </span>
             </div>
             <div class="ge-row">
-                <span>Tasks per day<small>tasks you tick off, from To do or Calendar</small></span>
+                <span>Tasks per day<small>tasks you tick off</small></span>
                 <span class="ge-step">
                     <button type="button" data-step="tasks" data-d="-1" aria-label="One task less">&minus;</button>
                     <output id="ge-tasks" aria-live="polite"></output>
@@ -918,6 +851,21 @@
             <button class="tp-close" id="tp-close" type="button" aria-label="Close tasks" title="Close (Esc)">&times;</button>
         </div>
             <div class="todo-container" id="todo-container">
+                <!-- A quiet calendar: the week (or the month) with a dot per task; a tap shows one day (tasks-cal.js) -->
+                <div class="tc" id="tc">
+                    <div class="tc-head">
+                        <button class="tc-arrow" id="tc-prev" type="button" aria-label="Previous week">&lsaquo;</button>
+                        <span class="tc-title" id="tc-title"></span>
+                        <button class="tc-arrow" id="tc-next" type="button" aria-label="Next week">&rsaquo;</button>
+                        <button class="tc-mode" id="tc-mode" type="button" aria-expanded="false">Month</button>
+                    </div>
+                    <div class="tc-grid" id="tc-grid" role="group" aria-label="Days"></div>
+                    <p class="tc-hint" id="tc-hint" hidden></p>
+                    <div class="tc-day" id="tc-day" hidden>
+                        <span class="tc-day-name" id="tc-day-name"></span>
+                        <button class="tc-all" id="tc-all" type="button">Show all</button>
+                    </div>
+                </div>
                 <div class="todo-input">
                     <input type="text" id="task-input" placeholder="Add a task..." maxlength="120" aria-label="New task">
                     <button class="btn primary" id="add-btn">Add</button>
@@ -943,6 +891,7 @@
                 </div>
                 <div class="tn-count" id="tn-count" aria-live="polite" hidden></div>
                 <ul class="todo-list" id="todo-list"></ul>
+                <p class="tc-sum" id="tc-sum" hidden></p>
                 <p class="tn-hint" id="tn-hint" hidden>Matches in the title or in the note. Enter opens the first one.</p>
             </div>
     </aside>
@@ -1031,25 +980,23 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
     <!-- App code, split by feature. Classic scripts sharing one global scope: the ORDER matters. -->
     <script src="js/core/helpers.js?v=33"></script>
-    <script src="js/core/dom.js?v=35"></script>
-    <script src="js/features/navigation.js?v=43"></script>
-    <script src="js/features/appearance.js?v=53"></script>
+    <script src="js/core/dom.js?v=36"></script>
+    <script src="js/features/navigation.js?v=44"></script>
+    <script src="js/features/appearance.js?v=54"></script>
     <script src="js/core/toast.js?v=1"></script>
     <script src="js/features/digit-motion.js?v=2"></script>
     <script src="js/features/clock.js?v=34"></script>
     <script src="js/features/timer.js?v=38"></script>
-    <script src="js/features/focus-log.js?v=33"></script>
+    <script src="js/features/focus-log.js?v=34"></script>
     <script src="js/features/stats.js?v=36"></script>
-    <script src="js/features/tasks.js?v=42"></script>
-    <script src="js/features/task-reorder.js?v=36"></script>
-    <script src="js/features/calendar.js?v=37"></script>
+    <script src="js/features/tasks.js?v=44"></script>
+    <script src="js/features/task-reorder.js?v=38"></script>
+    <script src="js/features/calendar.js?v=38"></script>
     <script src="js/features/date-picker.js?v=34"></script>
-    <script src="js/features/calendar-list.js?v=34"></script>
-    <script src="js/features/calendar-move.js?v=35"></script>
-    <script src="js/features/goals.js?v=35"></script>
+    <script src="js/features/goals.js?v=36"></script>
     <script src="js/features/settings.js?v=34"></script>
     <script src="js/features/reminders.js?v=36"></script>
-    <script src="js/features/coming-up.js?v=35"></script>
+    <script src="js/features/coming-up.js?v=36"></script>
     <script src="js/features/timer-alerts.js?v=48"></script>
     <script src="js/features/miniplayer.js?v=3"></script>
     <script src="js/features/clean-mode.js?v=37"></script>
@@ -1057,16 +1004,17 @@
     <script src="js/features/ambient-sound.js?v=2"></script>
     <script src="js/features/animated-theme.js?v=48"></script>
     <script src="js/features/goal-reached.js?v=35"></script>
-    <script src="js/features/home.js?v=48"></script>
+    <script src="js/features/home.js?v=49"></script>
     <script src="js/features/task-notes.js?v=39"></script>
     <script src="js/features/tasks-panel.js?v=1"></script>
+    <script src="js/features/tasks-cal.js?v=2"></script>
     <script src="js/features/countdown.js?v=3"></script>
-    <script src="js/features/shortcuts.js?v=34"></script>
-    <script src="js/services/sync.js?v=53"></script>
+    <script src="js/features/shortcuts.js?v=35"></script>
+    <script src="js/services/sync.js?v=56"></script>
     <script src="js/services/auth.js?v=35"></script>
     <script src="js/features/profile.js?v=1"></script>
     <script src="js/features/share-week.js?v=1"></script>
-    <script src="js/features/onboarding.js?v=3"></script>
+    <script src="js/features/onboarding.js?v=4"></script>
     <script src="js/services/delete-account.js?v=1"></script>
     <script src="js/feedback.js?v=1"></script>
     <script src="js/pwa.js?v=2"></script>

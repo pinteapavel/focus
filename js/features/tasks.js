@@ -82,13 +82,14 @@ function renderTasks() {
         topPriorityId = null;
         store.set('topPriority', null);
     }
-    // The list: the top priority task, then open, then done; then the hidden done ones
-    // (list positions match the array, so drag-to-reorder keeps working)
+    // The list, grouped by when (Today, This week, Later, No date: tasks-cal.js); in each group the top priority
+    // task, then open, then done; then the hidden done ones
+    // (list positions match the array, so drag-to-reorder keeps working; the sort keeps the order inside a group)
     const isTop = (t) => t.id === topPriorityId;
+    const group = typeof tcGroup === 'function' ? tcGroup : () => 0;
+    const rank = (t) => group(t) * 3 + (t.done ? 2 : isTop(t) ? 0 : 1);
     tasks = [
-        ...tasks.filter((t) => onTodoList(t) && !t.done && isTop(t)),
-        ...tasks.filter((t) => onTodoList(t) && !t.done && !isTop(t)),
-        ...tasks.filter((t) => onTodoList(t) && t.done),
+        ...tasks.filter(onTodoList).sort((a, b) => rank(a) - rank(b)),
         ...tasks.filter((t) => !onTodoList(t))
     ];
     saveTasks();
@@ -99,13 +100,14 @@ function renderTasks() {
     }
     updateCurrentLine();
     if (typeof cdRefresh === 'function') cdRefresh();   // countdown.js: Focus and Aesthetic lines, the ticks
-    refreshCalendar();
     refreshGoals();
+    if (typeof renderTasksCal === 'function') renderTasksCal();   // the strip at the top of the Tasks panel (tasks-cal.js)
     todoList.replaceChildren();
 
     // Search and filters (task-notes.js): only the matching tasks, the matches highlighted
     const all = tasks.filter(onTodoList);
-    const visible = typeof filterTodo === 'function' ? filterTodo(all) : all;
+    let visible = typeof filterTodo === 'function' ? filterTodo(all) : all;
+    if (typeof tcFilter === 'function') visible = tcFilter(visible);   // a day tapped in the strip: only that day
     // No task at all: the dashed box under the add field, without search and filters (and no empty line in the list)
     $('todo-start').hidden = all.length > 0;
     $('todo-container').classList.toggle('todo-none', !all.length);
@@ -115,12 +117,15 @@ function renderTasks() {
         if (!all.length) return;
         const li = document.createElement('li');
         li.className = 'todo-empty';
-        li.textContent = all.length && typeof todoEmptyText === 'function' ? todoEmptyText() : 'Nothing here yet. Add your first task and start a focus session.';
+        // A day tapped in the strip with nothing on it (tasks-cal.js); searching or filtering keeps its own text
+        const dayEmpty = !todoList.classList.contains('filtered') && typeof tcEmptyText === 'function' ? tcEmptyText() : null;
+        li.textContent = dayEmpty || (all.length && typeof todoEmptyText === 'function' ? todoEmptyText() : 'Nothing here yet. Add your first task and start a focus session.');
         todoList.append(li);
         return;
     }
 
     visible.forEach((t) => {
+        if (typeof tcHead === 'function') { const h = tcHead(t, visible); if (h) todoList.append(h); }   // the group's title
         const li = document.createElement('li');
         li.className = 'todo-item' + (t.done ? ' done' : '') + (t.id === currentTaskId ? ' current' : '') + (isTop(t) ? ' top' : '');
         li.dataset.id = t.id;
@@ -237,6 +242,7 @@ function addTask() {
     const text = taskInput.value.trim();
     if (!text) return;
     const task = { id: Date.now(), text, done: false, doneOn: null, pAt: Date.now() };   // no date until you set one
+    if (typeof tcDay !== 'undefined' && tcDay) setPlanFields(task, [tcDay]);   // a day tapped in the strip: the task gets it
     tasks.push(task);
     taskInput.value = '';
     renderTasks();

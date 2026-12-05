@@ -10,7 +10,6 @@ document.addEventListener('keydown', (e) => {
         else if (document.body.classList.contains('clean')) setClean(false);
         else if (settingsContainer.dataset.open) closeSettingsSection();   // phone: back to the Settings list
         else if (document.activeElement === taskInput) taskInput.blur();
-        else if (document.activeElement === $('day-input')) $('day-input').blur();
         return;
     }
     if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
@@ -35,11 +34,12 @@ document.addEventListener('keydown', (e) => {
         skipBreak();
     } else if (key === 'f' && ['clock', 'focus'].includes(document.body.dataset.tab)) {
         setClean(!document.body.classList.contains('clean'));
-    } else if (document.body.dataset.tab === 'calendar' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+    } else if (tasksShown() && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+        // The Tasks panel open: the week (or the month) of its calendar (tasks-cal.js)
         e.preventDefault();
-        calStep(e.key === 'ArrowLeft' ? -1 : 1);
-    } else if (key === 't' && document.body.dataset.tab === 'calendar') {
-        calToday();
+        tcStep(e.key === 'ArrowLeft' ? -1 : 1);
+    } else if (key === 't' && tasksShown()) {
+        tcToday();
     } else if (key === 'n') {
         e.preventDefault();
         openTasks('add');   // Focus with the Tasks panel open, the cursor in "Add a task" (tasks-panel.js)

@@ -50,17 +50,17 @@ let cuToast = null;   // the toast on screen, if any
 const comingUpVisible = () => !!(cuToast && cuToast.isOpen());
 
 // "Coming up · Today · 3 tasks today", then the task names. Shown as long as the reminder (Settings: 5, 8 or 12 s).
-// A click opens that day in the Calendar.
+// A click opens Focus with the Tasks panel open on that day (tasks-cal.js).
 function showComingUp(c) {
     if (cuToast) cuToast.close();
-    const open = () => { showTab('calendar'); if (c.day) selectDay(c.day); };
+    const open = () => openTasksDay(c.day);
     cuToast = showToast({
         type: 'info',
         id: 'coming-up',
         title: `${c.label} · ${c.title}`,
         text: c.sub,
         duration: reminders.show * 1000,
-        label: `${c.label}: ${c.title}. ${c.sub}. Open Calendar`,
+        label: `${c.label}: ${c.title}. ${c.sub}. Open tasks`,
         onClick: open,
         action: { label: 'Open', run: open }
     });
@@ -81,7 +81,7 @@ function comingUpContent(kind) {
     }
     const late = tasks.filter(isOverdue);
     if (!late.length) return null;
-    return { label: 'Coming up · Earlier', title: `${count(late.length)} from earlier days`, sub: 'They wait in your Calendar', day: todayK };
+    return { label: 'Coming up · Earlier', title: `${count(late.length)} from earlier days`, sub: 'They wait in your tasks', day: null };   // no day selected: the Overdue group shows
 }
 
 // Is the kind due now? (its time has come, and it was not shown yet today)

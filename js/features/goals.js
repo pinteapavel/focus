@@ -326,7 +326,6 @@ function saveGoals(next) {
     store.set('goalsOffAt', next ? 0 : Date.now());
     pushSettings();
     refreshGoals();
-    refreshCalendar();
 }
 
 goalsModal.addEventListener('click', (e) => {
@@ -381,7 +380,6 @@ function applyRemoteGoals(remote) {
     }
     store.set('goals', goals);
     refreshGoals();
-    refreshCalendar();
 }
 
 // A new day while the page is open
