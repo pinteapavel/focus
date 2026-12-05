@@ -139,9 +139,9 @@ function showReminder() {
         title: 'Top priority',
         text: t.text,
         duration: reminders.show * 1000,
-        label: `Top priority: ${t.text}. Open To do`,
-        onClick: () => showTab('todo'),
-        action: { label: 'Open', run: () => showTab('todo') }
+        label: `Top priority: ${t.text}. Open tasks`,
+        onClick: () => openTasks(),
+        action: { label: 'Open', run: () => openTasks() }
     });
     chime();
 }

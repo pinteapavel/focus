@@ -18,7 +18,7 @@ document.addEventListener('keydown', (e) => {
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target.isContentEditable) return;
 
     const key = e.key.toLowerCase();
-    const onTimerTab = ['focus', 'todo'].includes(document.body.dataset.tab);
+    const onTimerTab = document.body.dataset.tab === 'focus';
     // Aesthetic mode: only the timer keys work; A leaves it
     if (aesOpen && !(e.key === ' ' || ['r', 's', 'a'].includes(key))) return;
 
@@ -31,7 +31,7 @@ document.addEventListener('keydown', (e) => {
         else startTimer();
     } else if (key === 'r' && onTimerTab) {
         resetTimer();
-    } else if (key === 's' && ['clock', 'focus', 'todo'].includes(document.body.dataset.tab) && mode === 'break') {
+    } else if (key === 's' && ['clock', 'focus'].includes(document.body.dataset.tab) && mode === 'break') {
         skipBreak();
     } else if (key === 'f' && ['clock', 'focus'].includes(document.body.dataset.tab)) {
         setClean(!document.body.classList.contains('clean'));
@@ -42,8 +42,7 @@ document.addEventListener('keydown', (e) => {
         calToday();
     } else if (key === 'n') {
         e.preventDefault();
-        showTab('todo');
-        taskInput.focus();
+        openTasks('add');   // Focus with the Tasks panel open, the cursor in "Add a task" (tasks-panel.js)
     }
 });
 

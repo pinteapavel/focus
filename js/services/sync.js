@@ -185,6 +185,7 @@ function applyRemoteSettings(data, opts = {}) {
         if (['classic', 'blur', 'swipe'].includes(data.ui.clockMotion)) ui.clockMotion = data.ui.clockMotion;   // Clock animation (digit-motion.js)
         if (GLOW_LEVELS.includes(data.ui.glow)) ui.glow = data.ui.glow;   // Glow (appearance.js)
         if (['off', 'on'].includes(data.ui.clockShadow)) ui.clockShadow = data.ui.clockShadow;   // Clock shadow (appearance.js)
+        if (typeof data.ui.tasksPanel === 'boolean') ui.tasksPanel = data.ui.tasksPanel;   // the Tasks panel on Focus, open or closed (tasks-panel.js)
         if (GLASS_LEVELS.includes(data.ui.glass)) ui.glass = data.ui.glass;   // Glass (appearance.js)
         if (/^#[0-9a-f]{6}$/i.test(data.ui.accent)) ui.accent = data.ui.accent;
         if (data.ui.ambient && typeof cleanAmbient === 'function') { ui.ambient = cleanAmbient(data.ui.ambient); renderAmbientSettings(); }   // ambient-sound.js
@@ -193,6 +194,11 @@ function applyRemoteSettings(data, opts = {}) {
         ui.at = Number(data.ui.at) || 0;
         store.set('ui', ui);
         applyUi();
+    }
+    // The first-visit tour (onboarding.js): seen on one device means seen on all, whichever look is newer
+    if (data.ui && data.ui.onboarded === true && !ui.onboarded) {
+        ui.onboarded = true;
+        store.set('ui', ui);
     }
 }
 

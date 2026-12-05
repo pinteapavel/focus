@@ -33,9 +33,9 @@
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@200..800&display=swap" rel="stylesheet">
     <script>try{var u=JSON.parse(localStorage.getItem('ui')||'{}');var r=document.documentElement;var first=true;try{for(var i=0;i<localStorage.length;i++){if(!/^sb-/.test(localStorage.key(i))){first=false;break}}}catch(e){first=false}window.clockusFirstVisit=first;var t=u.theme||(first?'animated':'dark');if(t==='wine')t='blush';if(t==='electric-blue')t='deep-sea';if(t==='system')t='dark';r.dataset.theme=t;r.dataset.bg='solid';var f=['sora','dmsans','bricolage'].indexOf(u.font)>-1?u.font:'sora';r.dataset.font=f;var w=u.weights&&u.weights[f];if(w)r.style.setProperty('--clock-weight',w);if(u.textWeight)r.style.setProperty('--w',u.textWeight);r.dataset.animations=u.animations===false?'off':'on';r.dataset.clockShadow=u.clockShadow==='on'?'on':'off';var mq=function(q){return window.matchMedia&&matchMedia(q).matches};var g=u.glass;if(mq('(prefers-reduced-transparency: reduce)'))g='off';else if(['off','soft','strong'].indexOf(g)<0)g=mq('(max-width: 600px)')?'soft':'strong';r.dataset.glass=g;if((navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=4)r.dataset.lowpower='';}catch(e){}</script>
     <script>window.addEventListener('error',function(e){var el=document.getElementById('build-info');var msg=' \u00b7 Error: '+e.message+' ('+String(e.filename||'').split('/').pop().split('?')[0]+' line '+(e.lineno||'?')+')';if(el&&el.textContent.indexOf(msg)<0){el.textContent+=msg;}});</script>
-    <link rel="stylesheet" href="css/app.css?v=78">
+    <link rel="stylesheet" href="css/app.css?v=83">
     <link rel="stylesheet" href="css/feedback.css?v=2">
-    <link rel="stylesheet" href="css/glass.css?v=11">
+    <link rel="stylesheet" href="css/glass.css?v=14">
 </head>
 <body data-mode="focus" data-tab="clock">
     <header class="topbar">
@@ -49,9 +49,6 @@
             </button>
             <button class="nav-button" id="focus-btn" type="button" title="Focus" aria-label="Focus">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8" fill="currentColor"/></svg><span class="nav-label">Focus</span>
-            </button>
-            <button class="nav-button" id="todo-btn" type="button" title="To do" aria-label="To do">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.5 1.5L7 5M3.5 12l1.5 1.5L7 11M3.5 18l1.5 1.5L7 17"/></svg><span class="nav-label">To do</span>
             </button>
             <button class="nav-button" id="cal-btn" type="button" title="Calendar" aria-label="Calendar">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span class="nav-label">Calendar</span>
@@ -174,6 +171,7 @@
         <!-- Home: Up next and the chips (home.js) -->
         <div class="home-container" id="home-container">
             <div class="home-cap" id="home-cap" role="group" aria-label="Up next"></div>
+            <div class="home-sub" id="home-sub" hidden></div>   <!-- under the capsule: the first-visit line or "+ Add a task" (home.js) -->
             <div class="home-chips" id="home-chips"></div>
         </div>
 
@@ -191,6 +189,7 @@
                 <button class="btn primary" id="start-btn">Start</button>   <!-- Start and Pause in one button (timer.js) -->
                 <button class="btn" id="reset-btn">Reset</button>
                 <button class="btn mp-open" id="mp-open" type="button" aria-label="Open miniplayer" data-tip="Open miniplayer" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><rect x="11.5" y="11.5" width="7" height="5.5" rx="1.2" fill="currentColor" stroke="none"/></svg></button>   <!-- the floating window, where the browser has it (miniplayer.js) -->
+                <button class="btn tasks-btn" id="tasks-btn" type="button" aria-controls="tasks-panel" aria-expanded="false" title="Tasks (N)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg>Tasks <span class="tasks-btn-count" id="tasks-btn-count"></span></button>   <!-- opens the task list (tasks-panel.js) -->
                 <button class="btn" id="skip-btn" hidden>Skip break</button>
             </div>
 
@@ -215,29 +214,6 @@
                     </div>
                 </div>
             </div>
-        </div>
-
-        <div class="todo-container" id="todo-container">
-            <div class="todo-input">
-                <input type="text" id="task-input" placeholder="Add a task..." maxlength="120" aria-label="New task">
-                <button class="btn primary" id="add-btn">Add</button>
-            </div>
-            <!-- Search titles and notes, and the filters (task-notes.js) -->
-            <div class="tn-search" id="tn-search">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
-                <input type="search" id="tn-query" placeholder="Search tasks and notes" maxlength="80" autocomplete="off" aria-label="Search tasks and notes">
-                <kbd class="tn-key" aria-hidden="true">/</kbd>
-                <button class="tn-clear" id="tn-clear" type="button" aria-label="Clear the search" hidden>&times;</button>
-            </div>
-            <div class="tn-filters" role="group" aria-label="Show">
-                <button type="button" data-tn-filter="all">All</button>
-                <button type="button" data-tn-filter="open">Open</button>
-                <button type="button" data-tn-filter="done">Done</button>
-                <button type="button" data-tn-filter="notes">With notes</button>
-            </div>
-            <div class="tn-count" id="tn-count" aria-live="polite" hidden></div>
-            <ul class="todo-list" id="todo-list"></ul>
-            <p class="tn-hint" id="tn-hint" hidden>Matches in the title or in the note. Enter opens the first one.</p>
         </div>
 
         <div class="cal-container" id="cal-container">
@@ -344,11 +320,6 @@
                     <button class="btn sw-btn" id="sw-open" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/></svg>Share week</button>   <!-- share-week.js -->
                 </div>
             </div>
-            <!-- No focus session yet: one line and the way to the first one (stats.js) -->
-            <div class="stat-panel stats-first" id="stats-first" hidden>
-                <p>Your first focus session starts your streak.</p>
-                <button class="btn" id="stats-start" type="button">Start a session</button>
-            </div>
             <div class="stat-cards">
                 <div class="stat-card">
                     <div class="stat-label">Today</div>
@@ -422,6 +393,12 @@
                         <div class="map-grid" id="map-grid" role="img" aria-label="Focus map for the last 12 months"></div>
                     </div>
                     <div class="map-tip" id="map-tip" hidden></div>
+                    <!-- No session yet: the numbers and the map faded, this card over them (stats.js) -->
+                    <div class="map-empty" id="map-empty" hidden>
+                        <div class="map-empty-title">Your first session will show up here</div>
+                        <p>Each day you focus fills a square.</p>
+                        <button class="btn" id="stats-start" type="button">Start focusing</button>
+                    </div>
                 </div>
                 <div class="map-legend"><i class="s-key"></i><span class="s-label">Current streak</span><span>0h</span><i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i><span>4h+</span></div>
             </div>
@@ -848,6 +825,20 @@
     </div>
 
     <!-- A new week: "Your week is ready", a small glass card, once a week (share-week.js) -->
+    <!-- The first-visit tour: three small cards that point at the real buttons (onboarding.js) -->
+    <div class="ob-block" id="ob-block" hidden></div>   <!-- the rest of the page: dimmed, not clickable -->
+    <div class="ob-hole" id="ob-hole" hidden></div>     <!-- the ring round the real element; its shadow is the dim -->
+    <div class="ob-tour" id="ob-tour" role="dialog" aria-modal="true" aria-labelledby="ob-title" aria-describedby="ob-text" hidden>
+        <span class="ob-arrow" id="ob-arrow" aria-hidden="true"></span>
+        <div class="ob-top"><div class="ob-step" id="ob-step"></div><div class="ob-dots" id="ob-dots" aria-hidden="true"><i></i><i></i><i></i></div></div>
+        <h2 class="ob-title" id="ob-title"></h2>
+        <p class="ob-text" id="ob-text"></p>
+        <div class="ob-actions">
+            <button class="ob-skip" id="ob-skip" type="button">Skip tour</button>
+            <button class="btn primary" id="ob-next" type="button">Next</button>
+        </div>
+    </div>
+
     <div class="sw-ready" id="sw-ready" role="status" hidden>
         <div class="sw-ready-top">
             <div class="sw-ready-badge" id="sw-ready-badge"></div>
@@ -918,6 +909,43 @@
         </div>
     </div>
 
+
+    <!-- Focus: the task list in a frosted panel on the right (phone: a sheet from the bottom) (tasks-panel.js) -->
+    <aside class="tasks-panel" id="tasks-panel" aria-labelledby="tp-title">
+        <div class="tp-grip" aria-hidden="true"></div>
+        <div class="tp-head">
+            <h2 class="tp-title" id="tp-title">Tasks <span class="tp-count" id="tp-count"></span></h2>
+            <button class="tp-close" id="tp-close" type="button" aria-label="Close tasks" title="Close (Esc)">&times;</button>
+        </div>
+            <div class="todo-container" id="todo-container">
+                <div class="todo-input">
+                    <input type="text" id="task-input" placeholder="Add a task..." maxlength="120" aria-label="New task">
+                    <button class="btn primary" id="add-btn">Add</button>
+                </div>
+                <!-- No task at all: a dashed box under the add field (tasks.js) -->
+                <div class="todo-start" id="todo-start" hidden>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 12.2l2.4 2.4 4.6-5"/></svg>
+                    <div class="todo-start-title">No tasks yet</div>
+                    <p>Write what you want to get done today. Try “Read chapter 4” or “Email Ana friday”.</p>
+                </div>
+                <!-- Search titles and notes, and the filters (task-notes.js) -->
+                <div class="tn-search" id="tn-search">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+                    <input type="search" id="tn-query" placeholder="Search tasks and notes" maxlength="80" autocomplete="off" aria-label="Search tasks and notes">
+                    <kbd class="tn-key" aria-hidden="true">/</kbd>
+                    <button class="tn-clear" id="tn-clear" type="button" aria-label="Clear the search" hidden>&times;</button>
+                </div>
+                <div class="tn-filters" role="group" aria-label="Show">
+                    <button type="button" data-tn-filter="all">All</button>
+                    <button type="button" data-tn-filter="open">Open</button>
+                    <button type="button" data-tn-filter="done">Done</button>
+                    <button type="button" data-tn-filter="notes">With notes</button>
+                </div>
+                <div class="tn-count" id="tn-count" aria-live="polite" hidden></div>
+                <ul class="todo-list" id="todo-list"></ul>
+                <p class="tn-hint" id="tn-hint" hidden>Matches in the title or in the note. Enter opens the first one.</p>
+            </div>
+    </aside>
 
     <!-- A task with its note: side panel (phone: full screen) (task-notes.js) -->
     <aside class="tn-panel" id="tn-panel" role="dialog" aria-labelledby="tn-panel-title" hidden>
@@ -1003,16 +1031,16 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
     <!-- App code, split by feature. Classic scripts sharing one global scope: the ORDER matters. -->
     <script src="js/core/helpers.js?v=33"></script>
-    <script src="js/core/dom.js?v=34"></script>
-    <script src="js/features/navigation.js?v=42"></script>
+    <script src="js/core/dom.js?v=35"></script>
+    <script src="js/features/navigation.js?v=43"></script>
     <script src="js/features/appearance.js?v=53"></script>
     <script src="js/core/toast.js?v=1"></script>
     <script src="js/features/digit-motion.js?v=2"></script>
     <script src="js/features/clock.js?v=34"></script>
     <script src="js/features/timer.js?v=38"></script>
     <script src="js/features/focus-log.js?v=33"></script>
-    <script src="js/features/stats.js?v=34"></script>
-    <script src="js/features/tasks.js?v=39"></script>
+    <script src="js/features/stats.js?v=36"></script>
+    <script src="js/features/tasks.js?v=42"></script>
     <script src="js/features/task-reorder.js?v=36"></script>
     <script src="js/features/calendar.js?v=37"></script>
     <script src="js/features/date-picker.js?v=34"></script>
@@ -1020,7 +1048,7 @@
     <script src="js/features/calendar-move.js?v=35"></script>
     <script src="js/features/goals.js?v=35"></script>
     <script src="js/features/settings.js?v=34"></script>
-    <script src="js/features/reminders.js?v=35"></script>
+    <script src="js/features/reminders.js?v=36"></script>
     <script src="js/features/coming-up.js?v=35"></script>
     <script src="js/features/timer-alerts.js?v=48"></script>
     <script src="js/features/miniplayer.js?v=3"></script>
@@ -1029,14 +1057,16 @@
     <script src="js/features/ambient-sound.js?v=2"></script>
     <script src="js/features/animated-theme.js?v=48"></script>
     <script src="js/features/goal-reached.js?v=35"></script>
-    <script src="js/features/home.js?v=45"></script>
-    <script src="js/features/task-notes.js?v=38"></script>
-    <script src="js/features/countdown.js?v=2"></script>
-    <script src="js/features/shortcuts.js?v=33"></script>
-    <script src="js/services/sync.js?v=51"></script>
+    <script src="js/features/home.js?v=48"></script>
+    <script src="js/features/task-notes.js?v=39"></script>
+    <script src="js/features/tasks-panel.js?v=1"></script>
+    <script src="js/features/countdown.js?v=3"></script>
+    <script src="js/features/shortcuts.js?v=34"></script>
+    <script src="js/services/sync.js?v=53"></script>
     <script src="js/services/auth.js?v=35"></script>
     <script src="js/features/profile.js?v=1"></script>
     <script src="js/features/share-week.js?v=1"></script>
+    <script src="js/features/onboarding.js?v=3"></script>
     <script src="js/services/delete-account.js?v=1"></script>
     <script src="js/feedback.js?v=1"></script>
     <script src="js/pwa.js?v=2"></script>

@@ -94,8 +94,10 @@ function renderStreak(ms) {
 function renderStats() {
     renderGoals();
     const totals = totalsByDay();
-    // No focus session yet: a line above the zero figures, and a button to the Focus tab
-    $('stats-first').hidden = sessions.length > 0 || Object.values(totals).some((v) => v > 0);
+    // No focus session yet: the numbers and the Focus map faded, one card over the map with a button to start
+    const noFocus = !(sessions.length > 0 || Object.values(totals).some((v) => v > 0));
+    $('map-empty').hidden = !noFocus;
+    $('stats-container').classList.toggle('stats-empty', noFocus);
     const ms = (d) => totals[dayKey(d)] || 0;
     const now = dateAgo(0);
     const month = statsRange === 'month';
@@ -386,5 +388,5 @@ rangeBtns.forEach((b) => b.addEventListener('click', () => {
     renderStats();
 }));
 
-// "Start a session": to the Focus tab, where Start begins the first one
-$('stats-start').addEventListener('click', () => showTab('focus'));
+// "Start focusing": starts a focus session with the Focus length, on the Focus tab (home.js)
+$('stats-start').addEventListener('click', () => homeStart(null));

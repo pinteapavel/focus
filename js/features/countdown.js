@@ -175,7 +175,7 @@ function cdFlagEl(text) {
 }
 
 function cdOpenTask(id) {
-    showTab('todo');
+    openTasks();   // Focus with the Tasks panel open (tasks-panel.js)
     if (typeof openTask === 'function') openTask(id);
 }
 

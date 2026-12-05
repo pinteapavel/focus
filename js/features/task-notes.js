@@ -157,15 +157,14 @@ tnFilterBtns.forEach((b) => b.addEventListener('click', () => {
     renderTasks();
 }));
 
-// "/" focuses the search on the To do tab
+// "/" focuses the search on Focus, opening the Tasks panel (tasks-panel.js)
 document.addEventListener('keydown', (e) => {
     if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || aesOpen) return;
-    if (document.body.dataset.tab !== 'todo') return;
+    if (document.body.dataset.tab !== 'focus') return;
     const tag = e.target.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target.isContentEditable) return;
     e.preventDefault();
-    tnQuery.focus();
-    tnQuery.select();
+    openTasks('search');
 });
 
 // ---------- Side panel: the task and its full note ----------
@@ -231,9 +230,9 @@ tnPanelNote.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeTask(); }
 });
 $('tn-panel-close').addEventListener('click', closeTask);
-// Esc anywhere on the To do tab closes the panel (inputs handle their own Esc first)
+// Esc anywhere on Focus closes the note panel first (inputs handle their own Esc first)
 document.addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape' || tnOpenId === null || document.body.dataset.tab !== 'todo') return;
+    if (e.key !== 'Escape' || tnOpenId === null || document.body.dataset.tab !== 'focus') return;
     if (e.target.closest && e.target.closest('input, textarea, .pk, .mv-sheet')) return;
     closeTask();
 });

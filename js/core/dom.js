@@ -3,7 +3,6 @@
 
 // ---------- DOM ----------
 const focusBtn = $('focus-btn');
-const todoBtn = $('todo-btn');
 const clockTabBtn = $('clock-btn');
 const statsBtn = $('stats-btn');
 const calBtn = $('cal-btn');

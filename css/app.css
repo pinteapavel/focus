@@ -604,15 +604,8 @@ body[data-tab="focus"] .stage { width: auto; max-width: 100%; }
     margin: 0;
 }
 
-/* ---------- To do ---------- */
-.todo-container {
-    display: none;
-    width: min(100%, 680px);   /* room for the date chip and "Set as top priority" on one line */
-    margin-top: 36px;
-}
-
-/* To do tab: the focus line above the list is as wide as the list */
-body[data-tab="todo"] .progress { width: min(100%, 680px); }
+/* ---------- To do (the list in the Tasks panel on Focus, tasks-panel.js) ---------- */
+.todo-container { width: 100%; }
 
 .todo-input {
     display: flex;
@@ -629,8 +622,11 @@ body[data-tab="todo"] .progress { width: min(100%, 680px); }
     border: 1px solid var(--line-strong);
     border-radius: 999px;
     font: inherit;
+    transition: border-color 0.2s;
 }
 
+/* Focus: like the search field below it, no ring (it would be cut by the Tasks panel), only the accent border */
+.todo-input input:focus { outline: none; border-color: var(--cal-acc); }
 .todo-input input::placeholder { color: var(--muted); }
 
 .todo-list {
@@ -974,10 +970,6 @@ kbd {
 .stat-card { flex: 1 1 150px; min-width: 0; }
 .stat-panel { margin-bottom: 20px; }
 /* No focus session yet (stats.js): one quiet line and a button, above the zero figures */
-.stats-first { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; padding: 14px 16px 14px 20px; }
-.stats-first[hidden] { display: none; }
-.stats-first p { margin: 0; font-size: 0.85rem; color: var(--muted); text-align: left; }
-.stats-first .btn { flex: none; padding: 8px 18px; font-size: 0.8rem; }
 
 .stat-label,
 .stat-sub,
@@ -3599,7 +3591,7 @@ body.mv-dragging * { cursor: grabbing !important; }
     text-align: left;
 }
 
-body:not([data-tab="todo"]) .tn-panel { display: none; }
+body:not([data-tab="focus"]) .tn-panel { display: none; }
 .tn-panel-head { display: flex; justify-content: space-between; align-items: center; }
 .tn-panel-kicker { font-size: 0.65rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--cal-acc); }
 
@@ -3643,14 +3635,6 @@ body:not([data-tab="todo"]) .tn-panel { display: none; }
 .tn-panel-note::placeholder,
 .focus-note textarea::placeholder { color: var(--muted); }
 .tn-panel-foot { display: flex; justify-content: space-between; margin-top: 10px; font-size: 0.72rem; color: var(--muted); font-variant-numeric: tabular-nums; }
-
-/* Wide screens: the list moves aside to make room for the panel */
-@media (min-width: 1180px) {
-    .todo-container,
-    body[data-tab="todo"] .progress { transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
-    body.tn-open[data-tab="todo"] .todo-container,
-    body.tn-open[data-tab="todo"] .progress { transform: translateX(-200px); }
-}
 
 /* Phone: the panel opens full screen */
 @media (max-width: 600px) {
@@ -4760,4 +4744,358 @@ body.aesthetic .sw-ready { display: none; }
     .sw-actions .btn,
     .sw-ready-actions .btn { min-height: 44px; }
     .sw-close { width: 44px; height: 44px; }
+}
+
+/* ---------- Onboarding (onboarding.js) ---------- */
+/* The tour: the page dimmed and not clickable; a ring round the real element (its shadow is the dim) */
+.ob-block { position: fixed; inset: 0; z-index: 79; }
+.ob-hole {
+    position: fixed;
+    z-index: 80;
+    border: 2px solid var(--cal-acc);
+    box-shadow: 0 0 0 9999px rgb(0 0 0 / 0.55), 0 0 18px color-mix(in srgb, var(--cal-acc) 45%, transparent);
+    pointer-events: none;
+    transition: border-radius 0.3s ease;
+}
+.ob-hole.none { left: 50% !important; top: 50% !important; width: 0 !important; height: 0 !important; border: 0; }
+:root[data-animations="off"] .ob-hole { transition: none; }
+
+/* The card: frosted glass (glass.css), placed by onboarding.js next to the element */
+.ob-tour {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 81;
+    width: min(320px, calc(100vw - 24px));
+    padding: 18px 20px 16px;
+    border: 1px solid var(--line-strong);
+    border-radius: 18px;
+    color: var(--text);
+    text-align: left;
+}
+.ob-arrow {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    background: var(--cal-acc);
+    transform: translateX(-50%) rotate(45deg);
+}
+.ob-tour[data-side="below"] .ob-arrow { top: -6px; }
+.ob-tour[data-side="above"] .ob-arrow { bottom: -6px; }
+.ob-tour:is([data-side="none"], [data-side="phone"]) .ob-arrow { display: none; }
+.ob-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ob-step { font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); font-variant-numeric: tabular-nums; }
+.ob-dots { display: flex; align-items: center; gap: 4px; }
+.ob-dots i { width: 5px; height: 5px; border-radius: 3px; background: color-mix(in srgb, var(--text) 30%, transparent); transition: width 0.25s ease, background 0.25s ease; }
+.ob-dots i.on { width: 16px; background: var(--cal-acc); }
+:root[data-animations="off"] .ob-dots i { transition: none; }
+.ob-title { margin: 8px 0 0; font-size: 1rem; font-weight: max(var(--w), 500); letter-spacing: -0.01em; }
+.ob-text { margin: 6px 0 0; font-size: 0.8rem; line-height: 1.5; color: var(--muted); }
+.ob-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 16px; }
+.ob-skip {
+    padding: 8px 4px;
+    background: none;
+    color: var(--muted);
+    border: 0;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 0.78rem;
+}
+.ob-skip:hover { color: var(--text); }
+.ob-actions .btn { margin-left: auto; padding: 9px 22px; font-size: 0.78rem; }
+
+/* Home: under the Up next capsule, the first-visit line or "+ Add a task" */
+.home-sub { display: flex; justify-content: center; margin-top: -4px; }
+.hs-note { margin: 0; font-size: 0.75rem; color: var(--muted); text-align: center; }
+.hs-add {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    background: none;
+    color: var(--muted);
+    border: 0;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 0.78rem;
+}
+.hs-add svg { width: 13px; height: 13px; }
+.hs-add:hover { color: var(--text); background: var(--hover); }
+
+/* To do with no task at all: a dashed box under the add field (search and filters wait for the first task) */
+.todo-start {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 36px 24px;
+    border: 1px dashed var(--line-strong);
+    border-radius: 18px;
+    text-align: center;
+}
+.todo-start svg { width: 26px; height: 26px; color: var(--cal-acc); }
+.todo-start-title { font-size: 1rem; }
+.todo-start p { max-width: 340px; margin: 0; font-size: 0.82rem; line-height: 1.5; color: var(--muted); }
+.todo-none :is(.tn-search, .tn-filters) { display: none; }
+
+/* Stats with no session: the numbers and the map faded, one frosted card over the map */
+.stats-empty :is(.stat-cards, .records-grid, .chart, .map-legend, #map-total) { opacity: 0.35; }
+.stats-empty .map-wrap { opacity: 0.22; filter: blur(1.5px); pointer-events: none; }
+.stats-empty .map-box { min-height: 150px; }
+.map-empty {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    width: max-content;
+    max-width: calc(100% - 24px);
+    padding: 18px 26px;
+    transform: translate(-50%, -50%);
+    border: 1px solid var(--line-strong);
+    border-radius: 16px;
+    text-align: center;
+}
+.map-empty-title { font-size: 0.95rem; }
+.map-empty p { margin: 0; font-size: 0.78rem; color: var(--muted); }
+.map-empty .btn { margin-top: 8px; padding: 8px 20px; font-size: 0.8rem; }
+
+@media (max-width: 600px) {
+    /* The card full width above the bottom bar */
+    .ob-tour[data-side="phone"] {
+        left: 12px !important;
+        right: 12px;
+        top: auto !important;
+        bottom: calc(66px + 12px + env(safe-area-inset-bottom));
+        width: auto;
+    }
+    .ob-actions .btn,
+    .ob-skip,
+    .map-empty .btn { min-height: 44px; }
+    .hs-add { min-height: 44px; }
+    .todo-start { padding: 28px 18px; }
+}
+
+/* ---------- Focus and To do, one tab: the Tasks panel (tasks-panel.js) ---------- */
+:root {
+    --tp-w: min(400px, 38vw);
+    --tp-r: calc(max(0px, (100vw - 1280px) / 2) + 20px);   /* the panel's right edge lines up with the top bar */
+    --tp-ease: cubic-bezier(0.22, 0.75, 0.3, 1);
+}
+
+/* The Tasks button next to Pause, Reset and the miniplayer; lit while the panel is open */
+.btn.tasks-btn { display: inline-flex; align-items: center; gap: 8px; }
+.tasks-btn svg { width: 15px; height: 15px; }
+.tasks-btn-count { min-width: 1ch; color: var(--muted); font-variant-numeric: tabular-nums; }
+.tasks-btn-count:empty { display: none; }
+.btn.tasks-btn.on {
+    background: color-mix(in srgb, var(--cal-acc) 22%, transparent);
+    border-color: color-mix(in srgb, var(--cal-acc) 55%, transparent);
+}
+.btn.tasks-btn.on .tasks-btn-count { color: var(--text); }
+
+/* The panel: frosted (glass.css), on the right, below the top bar */
+.tasks-panel {
+    position: fixed;
+    top: 96px;
+    right: var(--tp-r);
+    bottom: 88px;            /* the round Clean mode button stays free below it */
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    width: var(--tp-w);
+    box-sizing: border-box;
+    padding: 18px 18px 0;
+    color: var(--text);
+    border: 1px solid var(--line-strong);
+    border-radius: 22px;
+    text-align: left;
+    /* closed: out of sight to the right */
+    visibility: hidden;
+    opacity: 0;
+    transform: translateX(32px);
+    pointer-events: none;
+    transition: opacity 0.35s var(--tp-ease), transform 0.35s var(--tp-ease), visibility 0s 0.35s;
+}
+body:not([data-tab="focus"]) .tasks-panel,
+body.aesthetic .tasks-panel { display: none; }
+body[data-tab="focus"].tasks-open:not(.clean):not(.aesthetic) .tasks-panel {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+    transition: opacity 0.35s var(--tp-ease), transform 0.35s var(--tp-ease), visibility 0s;
+}
+.tp-grip { display: none; }
+.tp-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.tp-title { margin: 0; font-size: 1.05rem; font-weight: max(var(--w), 500); letter-spacing: -0.01em; }
+.tp-count { margin-left: 6px; font-size: 0.75rem; font-weight: var(--w); color: var(--muted); font-variant-numeric: tabular-nums; }
+.tp-close {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--line-strong);
+    border-radius: 50%;
+    font-size: 1.1rem;
+    line-height: 1;
+}
+.tp-close:hover { color: var(--text); background: var(--hover); }
+/* The list scrolls inside the panel */
+.tasks-panel .todo-container { flex: 1; min-height: 0; overflow-y: auto; padding: 2px 4px 18px; margin: 0 -4px; }
+.tasks-panel .todo-input { margin-bottom: 14px; }
+.tasks-panel .todo-input .btn { padding: 8px 18px; }
+
+/* The note of a task opens over the panel, in the same place */
+@media (min-width: 901px) {
+    body[data-tab="focus"] .tn-panel { top: 96px; right: var(--tp-r); bottom: 88px; width: var(--tp-w); max-height: none; z-index: 31; }
+
+    /* Open: the timer glides to the middle of the space left of the panel, a little smaller if it has to */
+    body[data-tab="focus"] .stage > :not(.mode-pills),
+    body[data-tab="focus"]:not(.clean) .below { transition: opacity 0.35s ease, transform 0.35s var(--tp-ease); }
+    body[data-tab="focus"] .stage > .clock { transition: color 0.4s, transform 0.35s var(--tp-ease), font-size 0.35s var(--tp-ease); }
+    /* (the stage's parts, not the stage: a moved parent would carry the Clean mode pills, placed from the top) */
+    body[data-tab="focus"].tasks-open:not(.clean):not(.aesthetic) :is(.stage > :not(.mode-pills), .below) {
+        transform: translateX(calc((var(--tp-w) + var(--tp-r) + 24px) / -2));
+    }
+    body[data-tab="focus"].tasks-open:not(.clean):not(.aesthetic) .clock {
+        font-size: min(clamp(5rem, 24vw, 14rem), calc((100vw - var(--tp-w) - var(--tp-r) - 120px) / 2.9));
+    }
+    body[data-tab="focus"].tasks-open:not(.clean):not(.aesthetic) .clock.clock-long {
+        font-size: min(clamp(5rem, 24vw, 14rem), calc((100vw - var(--tp-w) - var(--tp-r) - 120px) / 3.5));
+    }
+}
+
+/* Narrow screens and phones: a sheet from the bottom, over the timer */
+@media (max-width: 900px) {
+    .tasks-panel {
+        top: auto;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        width: auto;
+        height: min(72vh, 620px);
+        height: min(72dvh, 620px);
+        padding: 8px 16px 0;
+        border-width: 1px 0 0;
+        border-radius: 22px 22px 0 0;
+        transform: translateY(100%);
+        opacity: 1;
+    }
+    .tp-grip { display: block; width: 38px; height: 4px; margin: 0 auto 10px; border-radius: 2px; background: var(--line-strong); }
+}
+@media (max-width: 600px) {
+    .tasks-panel { bottom: calc(66px + env(safe-area-inset-bottom)); height: min(64vh, 560px); height: min(64dvh, 560px); }
+    .controls .btn.tasks-btn { grid-column: 1 / -1; justify-self: center; min-height: 44px; padding: 0 22px; }
+    .tp-close { width: 44px; height: 44px; }
+}
+
+/* Animations off: no motion */
+:root[data-animations="off"] :is(.tasks-panel, body[data-tab="focus"] .stage > *, body[data-tab="focus"] .below, body[data-tab="focus"] .clock) { transition: none !important; }
+/* Phone: the rows in the sheet, as they were. The box, the task and its Focus button on one line; the date and note
+   under the text. Flag, Note, Edit and Delete on a second line, on hover or keyboard focus (always on touch screens). */
+@media (max-width: 600px) {
+    .tasks-panel .todo-item { flex-wrap: wrap; gap: 4px 8px; padding: 10px 0; }
+    .tasks-panel .todo-main { flex: 1 1 calc(100% - 64px); }
+    .tasks-panel .todo-main label { flex-basis: 100%; gap: 12px; }
+    .tasks-panel .cur-btn { order: 1; }
+    .tasks-panel :is(.prio-btn, .note-btn, .edit-btn, .delete-btn) { order: 2; }
+    .tasks-panel .prio-btn { margin-left: 28px; }
+    .tasks-panel .prio-btn .prio-text { display: none; }
+    .tasks-panel .todo-main { padding-left: 30px; }              /* the date and note line up under the text */
+    .tasks-panel .todo-main > * { margin-left: 0 !important; }
+    .tasks-panel .todo-main > label { margin-left: -30px !important; }
+}
+@media (max-width: 600px) and (hover: hover) {
+    .tasks-panel .todo-item:not(:hover):not(:focus-within):not(.open) :is(.prio-btn:not(.on), .note-btn, .edit-btn, .delete-btn) { display: none; }
+}
+
+/* ---------- Focus on desktop: full width (everything wider than the phone layout) ---------- */
+@media (min-width: 601px) {
+    /* The top bar uses the whole width: the logo 24 px from the left edge, Sign in or the avatar 24 px from the right,
+       the tab pill in the middle (body has 20 px of padding on each side) */
+    .topbar {
+        width: calc(100% + 40px);
+        max-width: none;
+        margin-left: -20px;
+        margin-right: -20px;
+        padding: 0 24px;
+    }
+
+    /* A task row. Line 1: grip, check, title (one line, … if too long), then on the right the priority flag
+       and NOW on the current task; on hover (or keyboard focus) Note, Edit and Delete too.
+       Line 2: the date and countdown chips and the first line of the note, only when the task has any of them. */
+    .tasks-panel .todo-container { overflow-x: hidden; margin: 0; padding: 2px 0 18px; }
+    .tasks-panel .todo-list { margin: 0; }
+    .tasks-panel .todo-item {
+        flex-wrap: nowrap;
+        align-items: flex-start;
+        gap: 6px;
+        padding: 10px 10px 10px 4px;
+        border: 0;
+        border-radius: 14px;
+    }
+    .tasks-panel .todo-item + .todo-item { margin-top: 2px; }
+    .tasks-panel .todo-item:hover,
+    .tasks-panel .todo-item:focus-within,
+    .tasks-panel .todo-item.open { background: color-mix(in srgb, var(--text) 5%, transparent); box-shadow: none; }
+    .tasks-panel .todo-item.current { background: color-mix(in srgb, var(--cal-acc) 16%, transparent); box-shadow: inset 2px 0 0 var(--cal-acc); }
+    .tasks-panel .drag-handle { padding: 4px 0; line-height: 18px; }
+    .tasks-panel .todo-main { flex: 1 1 auto; min-width: 0; gap: 6px 6px; }
+    .tasks-panel .todo-main label { flex: 1 1 100%; min-width: 0; gap: 12px; overflow-wrap: normal; }
+    .tasks-panel .todo-main label span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    /* line 2 starts under the title */
+    .tasks-panel .todo-main { padding-left: 30px; }
+    .tasks-panel .todo-main > * { margin: 0 !important; }
+    .tasks-panel .todo-main > label { margin-left: -30px !important; }
+    .tasks-panel .todo-main .todo-note { flex: 1 1 120px; margin-left: 2px !important; }
+    /* "+ Set date" only on hover: a task with no date, countdown or note has one line */
+    .tasks-panel .todo-item:not(:hover):not(:focus-within) .due-btn.add { display: none; }
+
+    /* On the right, on line 1 */
+    .tasks-panel :is(.prio-btn, .cur-btn, .note-btn, .edit-btn, .delete-btn) { flex: none; height: 24px; }
+    .tasks-panel .prio-btn { order: 1; padding: 0 6px; border-color: transparent; }
+    .tasks-panel .prio-btn .prio-text { display: none; }
+    .tasks-panel .note-btn { order: 2; }
+    .tasks-panel .edit-btn { order: 3; }
+    .tasks-panel .delete-btn { order: 4; }
+    .tasks-panel :is(.note-btn, .edit-btn, .delete-btn) { padding: 0 6px; font-size: 0.75rem; }
+    .tasks-panel .todo-item:not(:hover):not(:focus-within):not(.open) :is(.prio-btn:not(.on), .note-btn, .edit-btn, .delete-btn) { display: none; }
+    /* The Focus button: NOW on the current task (a click stops it); the others: a click on the title starts them */
+    .tasks-panel .cur-btn { order: 5; display: none; width: auto; padding: 0 4px; }
+    .tasks-panel .todo-item.current .cur-btn { display: grid; }
+    .tasks-panel .todo-item.current .cur-btn svg { display: none; }
+    .tasks-panel .todo-item.current .cur-btn::after { content: 'NOW'; font-size: 0.65rem; letter-spacing: 0.12em; color: var(--text); }
+    .tasks-panel .todo-item.top .drag-handle { display: block; visibility: hidden; }
+    /* the top priority task keeps its accent outline, inside the list (no negative margins: nothing is cut) */
+    .tasks-panel .todo-item.top { margin: 2px 0; padding: 9px 9px 9px 3px; border: 1px solid color-mix(in srgb, var(--cal-acc) 60%, transparent); }
+}
+
+/* The Tasks panel docked to the right edge: 24 px from the right and the bottom, under the top bar, wider */
+@media (min-width: 901px) {
+    :root {
+        --tp-w: clamp(420px, 30vw, 560px);
+        --tp-r: 24px;
+    }
+    .tasks-panel,
+    body[data-tab="focus"] .tn-panel { bottom: 24px; }
+    /* Open: the timer in the middle of the space left of the panel */
+    body[data-tab="focus"].tasks-open:not(.clean):not(.aesthetic) :is(.stage > :not(.mode-pills), .below) {
+        transform: translateX(calc((var(--tp-w) + var(--tp-r)) / -2));
+    }
+    body[data-tab="focus"].tasks-open:not(.clean):not(.aesthetic) .clock {
+        font-size: min(clamp(5rem, 24vw, 14rem), calc((100vw - var(--tp-w) - var(--tp-r) - 96px) / 2.9));
+    }
+    body[data-tab="focus"].tasks-open:not(.clean):not(.aesthetic) .clock.clock-long {
+        font-size: min(clamp(5rem, 24vw, 14rem), calc((100vw - var(--tp-w) - var(--tp-r) - 96px) / 3.5));
+    }
+    body[data-tab="focus"].tasks-open:not(.clean):not(.aesthetic) .progress { width: min(520px, 100vw - var(--tp-w) - var(--tp-r) - 64px); }
 }

@@ -106,8 +106,13 @@ function renderTasks() {
     // Search and filters (task-notes.js): only the matching tasks, the matches highlighted
     const all = tasks.filter(onTodoList);
     const visible = typeof filterTodo === 'function' ? filterTodo(all) : all;
+    // No task at all: the dashed box under the add field, without search and filters (and no empty line in the list)
+    $('todo-start').hidden = all.length > 0;
+    $('todo-container').classList.toggle('todo-none', !all.length);
+    if (typeof renderTasksCount === 'function') renderTasksCount();   // the Tasks button and panel title (tasks-panel.js)
     if (typeof afterTodoFilter === 'function') afterTodoFilter(visible.length);
     if (!visible.length) {
+        if (!all.length) return;
         const li = document.createElement('li');
         li.className = 'todo-empty';
         li.textContent = all.length && typeof todoEmptyText === 'function' ? todoEmptyText() : 'Nothing here yet. Add your first task and start a focus session.';
@@ -294,7 +299,7 @@ todoList.addEventListener('click', (e) => {
     cloudDelete([id]);
 });
 
-currentLine.addEventListener('click', () => showTab('todo'));
+currentLine.addEventListener('click', () => toggleTasks());   // "Working on": opens or closes the Tasks panel (tasks-panel.js)
 addBtn.addEventListener('click', addTask);
 taskInput.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') addTask();

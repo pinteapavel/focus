@@ -8,6 +8,7 @@
 
 const homeContainer = $('home-container');
 const homeCap = $('home-cap');
+const homeSub = $('home-sub');
 const homeChips = $('home-chips');
 const homeDate = $('rt-date');
 const homeBg = $('home-bg');
@@ -147,7 +148,10 @@ function homeState() {
                 || tasks.find((x) => !x.done && x.date === tomorrow);
             s.tomorrow = t ? t.text : '';
         } else {
-            s.kind = 'empty';
+            // Nothing for today: the capsule still offers a focus with the Focus length.
+            // On the first visit it is the first session (onboarding.js).
+            s.kind = typeof obFirstSession === 'function' && obFirstSession() ? 'first' : 'nothing';
+            s.focus = settings.focus;
         }
     }
 
@@ -255,6 +259,8 @@ function renderCapsule(s) {
     let left;
     homeTimeEl = null;
     homeCap.className = 'home-cap';
+    homeSub.replaceChildren();   // under the capsule: filled below for the first session and for "nothing planned"
+    homeSub.hidden = true;
 
     if (s.active) {
         homeCap.classList.add('live');
@@ -284,13 +290,16 @@ function renderCapsule(s) {
             t.append(makeEl('span', '', `Tomorrow: ${s.tomorrow}`));
             right.append(t);
         }
+    } else if (s.kind === 'first') {
+        left = homeLeft('Your first session', `Focus for ${s.focus} min`);
+        right.append(homeBtn('hc-primary', 'play', 'Try it now', () => homeStart(null)));
+        homeSub.append(makeEl('p', 'hs-note', 'No account needed. Everything stays in your browser.'));
     } else {
-        left = homeLeft('Up next', 'No task yet');
-        right.append(
-            homeBtn('hc-ghost', 'plus', 'Add a task', () => { showTab('todo'); taskInput.focus(); }),
-            homeBtn('hc-primary', 'play', 'Free session', () => homeStart(null))
-        );
+        left = homeLeft('Up next', `Nothing planned · Focus for ${s.focus} min`);
+        right.append(homeBtn('hc-primary', 'play', 'Start', () => homeStart(null)));
+        homeSub.append(homeBtn('hs-add', 'plus', 'Add a task', () => openTasks('add')));
     }
+    homeSub.hidden = !homeSub.childElementCount;
     homeCap.replaceChildren(left);
     if (right.childElementCount) homeCap.append(right);
     homeMenuOpen = false;
@@ -309,7 +318,7 @@ function renderChips(s) {
     else if (s.goal.rest) chips.push(homeChip('clock', `${s.goal.done} today · rest day`, () => showTab('stats')));
     else chips.push(homeChip('clock', `${s.goal.done} of ${s.goal.of} today`, () => showTab('stats')));
     if (s.streak > 0) chips.push(homeChip('flame', `${s.streak} day streak`, () => showTab('stats')));
-    if (s.left > 0) chips.push(homeChip('check', `${s.left} ${s.left === 1 ? 'task' : 'tasks'} left`, () => showTab('todo')));
+    if (s.left > 0) chips.push(homeChip('check', `${s.left} ${s.left === 1 ? 'task' : 'tasks'} left`, () => openTasks()));
     if (s.coming) {
         const k = s.coming.date;
         const c = homeChip('cal', '', () => { selectDay(k); showTab('calendar'); });
