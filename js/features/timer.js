@@ -1,4 +1,4 @@
-// Clockus — Pomodoro timer and custom focus/break durations
+// Clockus — Pomodoro timer (its lengths come from the active timer profile: profiles.js)
 // Loaded as a classic script (shared global scope). Load order is set in app.html.
 
 // ---------- Timer ----------
@@ -9,7 +9,19 @@ let paused = false;
 let endTime = null;
 let tick = null;
 
-const duration = () => (mode === 'focus' ? settings.focus : settings.brk) * 60000;
+// Long break: after every N focus sessions (the profile's "after N sessions"), counted on this device
+let rounds = Number(store.get('rounds', 0)) || 0;
+let longBrk = false;           // the break now running (or next) is the long one
+const breakMin = () => (longBrk ? settings.long || settings.brk : settings.brk);
+const duration = () => (mode === 'focus' ? settings.focus : breakMin()) * 60000;
+
+// A focus session finished: decides whether the break after it is the long one
+function countRound() {
+    rounds += 1;
+    longBrk = rounds >= (settings.every || 4);
+    if (longBrk) rounds = 0;
+    store.set('rounds', rounds);
+}
 let remaining = duration();
 
 function format(ms) {
@@ -30,6 +42,7 @@ function render() {
     skipBtn.hidden = mode !== 'break';
     if (typeof renderTabTitle === 'function') renderTabTitle();   // tab title and icon: timer-alerts.js
     if (typeof renderMini === 'function') renderMini();   // the pill and the floating window: miniplayer.js
+    if (typeof tpBusy === 'function') tpBusy();   // the profiles row is dimmed while a session runs (profiles.js)
 }
 
 function startTimer() {
@@ -72,6 +85,7 @@ function update() {
     remaining = endTime - Date.now();
     if (remaining > 0) return render();
 
+    if (mode === 'focus') countRound();   // before the alerts, so they name the right break
     if (typeof onSessionEnd === 'function') onSessionEnd(mode);   // chime, flashing title, notification: timer-alerts.js
     if (mode === 'focus') {
         // Focus done: break starts automatically
@@ -84,6 +98,7 @@ function update() {
     } else {
         // Break done: back to focus, waiting for Start
         mode = 'focus';
+        longBrk = false;
         clearInterval(tick);
         running = false;
         paused = false;
@@ -103,38 +118,10 @@ function skipBreak() {
     running = false;
     paused = false;
     mode = 'focus';
+    longBrk = false;
     remaining = duration();
     saveTimer();
     render();
 }
 skipBtn.addEventListener('click', skipBreak);
 
-// ---------- Custom duration ----------
-function applySettings() {
-    settings.focus = clamp(focusInput.value, 1, 180);
-    settings.brk = clamp(breakInput.value, 1, 60);
-    focusInput.value = settings.focus;
-    breakInput.value = settings.brk;
-    settings.at = Date.now();   // when it changed: the newest durations win between devices
-    store.set('settings', settings);
-    pushSettings();
-    // If the timer is running, new values apply after the next Reset
-    if (!running) {
-        paused = false;
-        remaining = duration();
-    }
-    render();
-}
-
-focusInput.addEventListener('change', applySettings);
-breakInput.addEventListener('change', applySettings);
-
-// Phone: the − and + next to Focus and Break (hidden on a computer). One minute a press, within the field's limits;
-// saved the same way as typing a number.
-document.querySelectorAll('.step-btn').forEach((b) => b.addEventListener('click', () => {
-    const input = $(b.dataset.stepInput);
-    const next = clamp(Number(input.value) + Number(b.dataset.step), Number(input.min), Number(input.max));
-    if (String(next) === input.value) return;
-    input.value = next;
-    input.dispatchEvent(new Event('change'));
-}));

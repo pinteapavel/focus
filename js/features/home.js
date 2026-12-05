@@ -127,6 +127,7 @@ function homeState() {
     const totals = totalsByDay();
     const active = running || paused || mode === 'break';
     const s = { todayK, active };
+    s.profile = tpActive().name;   // the active timer profile, a small label in Up next (profiles.js)
 
     if (active) {
         const t = tasks.find((x) => x.id === currentTaskId && !x.done);
@@ -200,8 +201,7 @@ function homeStart(taskId) {
 }
 
 function homeSetFocus(min) {
-    focusInput.value = String(min);
-    applySettings();          // timer.js: saved and synced like the Focus field, so it is remembered
+    tpSetFocus(min);          // profiles.js: the active profile's Focus, saved and synced, so it is remembered
     renderHome(true);
 }
 
@@ -299,6 +299,8 @@ function renderCapsule(s) {
         right.append(homeBtn('hc-primary', 'play', 'Start', () => homeStart(null)));
         homeSub.append(homeBtn('hs-add', 'plus', 'Add a task', () => openTasks('add')));
     }
+    // The active timer profile next to "Up next" (and the other labels that start a session)
+    if (s.kind !== 'done') left.querySelector('.hc-label').append(makeEl('span', 'hc-prof', s.profile));
     homeSub.hidden = !homeSub.childElementCount;
     homeCap.replaceChildren(left);
     if (right.childElementCount) homeCap.append(right);

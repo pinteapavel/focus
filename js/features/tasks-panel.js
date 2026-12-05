@@ -82,7 +82,7 @@ document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape' || !tasksShown()) return;
     if (typeof tnOpenId !== 'undefined' && tnOpenId !== null) return;
     if (typeof obIndex !== 'undefined' && obIndex >= 0) return;
-    if (e.target.closest && e.target.closest('.pk, .mv-sheet, .edit-input')) return;
+    if (e.target.closest && e.target.closest('.pk, .mv-sheet, .edit-input, .tp-card, .tp-menu, .tp-row')) return;
     if (document.querySelector('.goals-modal:not([hidden]), .pk:not([hidden]), .mv-sheet:not([hidden])')) return;
     closeTasks();
 }, true);
@@ -90,7 +90,7 @@ document.addEventListener('keydown', (e) => {
 // A click on the empty space around the timer closes it (buttons, fields and the panels keep it open)
 document.addEventListener('click', (e) => {
     if (!tasksShown() || !e.target.closest) return;
-    if (e.target.closest('.tasks-panel, .tn-panel, .pk, .mv-sheet, .goals-modal, .toast, .topbar, .ob-tour, .ob-block, button, a, input, textarea, select, label, [role="dialog"]')) return;
+    if (e.target.closest('.tasks-panel, .tn-panel, .pk, .mv-sheet, .goals-modal, .toast, .topbar, .ob-tour, .ob-block, .tp-card, .tp-menu, .cmdk-back, button, a, input, textarea, select, label, [role="dialog"]')) return;
     if (!document.body.contains(e.target)) return;   // redrawn while clicked
     closeTasks();
 });

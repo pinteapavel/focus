@@ -2,8 +2,6 @@
 // Loaded as a classic script (shared global scope). Load order is set in app.html.
 
 // ---------- Init ----------
-focusInput.value = settings.focus;
-breakInput.value = settings.brk;
 pruneFocus();
 restoreTimer();
 render();

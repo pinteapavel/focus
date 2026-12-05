@@ -94,7 +94,7 @@ body.aesthetic {
 :is(
     /* app panels, menus, dialogs, toasts */
     .set-card, .cal-card, .up-card, .stat-card, .stat-panel, .goal-card, .cal-overdue, .day-pick, .account-menu,
-    .ge-card, .pk, .mv-sheet, .toast, .tn-panel, .tasks-panel, .hc-menu, .home-cap, .home-chip, .fb-card, .step-field,
+    .ge-card, .pk, .mv-sheet, .toast, .tn-panel, .tasks-panel, .hc-menu, .tp-card, .tp-menu, .tp-list, .cmdk, .home-cap, .home-chip, .fb-card, .step-field,
     /* Aesthetic mode */
     .aes-widget, .aes-sound, .aes-sound-pop,
     /* "Your week is ready" (share-week.js) */
@@ -137,7 +137,7 @@ body.aesthetic {
 /* Inside a glass panel: only a tint, never blur on blur */
 :where(
     .set-card, .cal-card, .up-card, .stat-card, .stat-panel, .goal-card, .cal-overdue, .day-pick, .account-menu,
-    .ge-card, .pk, .mv-sheet, .toast, .tn-panel, .tasks-panel, .hc-menu, .home-cap, .home-chip, .fb-card, .step-field, .aes-widget, .aes-sound-pop,
+    .ge-card, .pk, .mv-sheet, .toast, .tn-panel, .tasks-panel, .hc-menu, .tp-card, .tp-menu, .tp-list, .cmdk, .home-cap, .home-chip, .fb-card, .step-field, .aes-widget, .aes-sound-pop,
     .sw-ready, .ob-tour, .map-empty,
     .nav, .timer-card, .card, .map-card, .cta, .extra-card
 ) :is(
@@ -161,16 +161,16 @@ body.aesthetic {
 
 /* Corners: about 20px for panels, pills for buttons (most already are) */
 :is(.set-card, .cal-card, .up-card, .stat-card, .stat-panel, .goal-card, .cal-overdue, .day-pick, .account-menu,
-    .ge-card, .pk, .mv-sheet, .toast, .hc-menu, .aes-sound-pop, .fb-card, .step-field,
+    .ge-card, .pk, .mv-sheet, .toast, .hc-menu, .tp-card, .tp-menu, .tp-list, .cmdk, .aes-sound-pop, .fb-card, .step-field,
     .timer-card, .card, .map-card, .extra-card, .goal-chip, .streak-chip, .pv-short) { border-radius: var(--glass-radius); }
 :is(.btn, .mode-pill, .range-btn, .seg, .hc-ghost, .aes-sound, .due-btn, .day-chip, .pk-chip, .note-badge, .gw-last,
     .up-done-btn, .tn-filters button, .fb-btn, .fb-types button, .am-action, .chips li) { border-radius: 999px; }
 
 /* Floating panels keep the shadow they had, under the highlight. Only the panel itself: what is inside it (the Add
    button in Tasks, for one) gets no drop shadow. Before the panels' own lines, so a panel inside a panel keeps its own. */
-:is(.account-menu, .toast, .hc-menu, .pk, .mv-sheet, .tn-panel, .tasks-panel, .aes-widget, .sw-ready, .ob-tour, .map-empty) * { --glass-drop: 0 0 #0000; }
-:is(.account-menu, .toast, .hc-menu) { --glass-drop: 0 12px 32px rgb(0 0 0 / 0.35); }
-:is(.pk, .mv-sheet, .tn-panel, .tasks-panel) { --glass-drop: 0 20px 50px rgb(0 0 0 / 0.45); }
+:is(.account-menu, .toast, .hc-menu, .tp-card, .tp-menu, .tp-list, .cmdk, .pk, .mv-sheet, .tn-panel, .tasks-panel, .aes-widget, .sw-ready, .ob-tour, .map-empty) * { --glass-drop: 0 0 #0000; }
+:is(.account-menu, .toast, .hc-menu, .tp-menu, .tp-list) { --glass-drop: 0 12px 32px rgb(0 0 0 / 0.35); }
+:is(.pk, .mv-sheet, .tn-panel, .tasks-panel, .cmdk) { --glass-drop: 0 20px 50px rgb(0 0 0 / 0.45); }
 .aes-widget, .sw-ready, .ob-tour, .map-empty { --glass-drop: 0 12px 40px rgb(0 0 0 / 0.35); }
 
 /* Kept as they were: the streak card's accent edge; the flag button stays borderless on a phone */
@@ -191,7 +191,7 @@ body.aesthetic {
 
 /* Animations off (Settings): the glass changes state at once */
 :root[data-animations="off"] :is(.set-card, .sw-ready, .ob-tour, .map-empty, .cal-card, .up-card, .stat-card, .stat-panel, .goal-card, .cal-overdue,
-    .day-pick, .account-menu, .ge-card, .pk, .mv-sheet, .toast, .tn-panel, .tasks-panel, .hc-menu, .home-cap, .home-chip, .fb-card, .step-field,
+    .day-pick, .account-menu, .ge-card, .pk, .mv-sheet, .toast, .tn-panel, .tasks-panel, .hc-menu, .tp-card, .tp-menu, .tp-list, .cmdk, .home-cap, .home-chip, .fb-card, .step-field,
     .aes-widget, .aes-sound, .aes-sound-pop, .nav, .btn, .mode-pill, .avatar-btn, .icon-btn, .range-btn, .seg,
     .cal-arrow, .hc-ghost, .due-btn, .day-chip, .day-add, .pk-chip, .pk-arrow, .ge-day, .ge-step button, .note-badge,
     .gw-last, .up-done-btn, .tn-filters button, .aes-btn, .fb-btn, .fb-types button, .am-action) { transition: none; }
@@ -207,7 +207,7 @@ body.aesthetic {
    own --glass-solid), no blur. Set on the elements themselves, so it wins over every theme's tint. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     :is(.set-card, .cal-card, .up-card, .stat-card, .stat-panel, .goal-card, .cal-overdue, .day-pick, .account-menu,
-        .ge-card, .pk, .mv-sheet, .toast, .tn-panel, .tasks-panel, .hc-menu, .home-cap, .home-chip, .fb-card, .step-field, .aes-widget, .aes-sound,
+        .ge-card, .pk, .mv-sheet, .toast, .tn-panel, .tasks-panel, .hc-menu, .tp-card, .tp-menu, .tp-list, .cmdk, .home-cap, .home-chip, .fb-card, .step-field, .aes-widget, .aes-sound,
         .aes-sound-pop, .nav, .btn, .mode-pill, .avatar-btn, .icon-btn, .range-btn, .seg, .cal-arrow, .hc-ghost,
         .timer-card, .card, .map-card, .cta, .extra-card, .goal-chip, .streak-chip, .pv-short, .chips li, .sw-ready, .ob-tour, .map-empty) {
         background: var(--glass-grain), linear-gradient(var(--glass-over), var(--glass-over)), var(--glass-solid);
@@ -215,7 +215,7 @@ body.aesthetic {
 }
 @media (prefers-reduced-transparency: reduce), (max-width: 600px) and (prefers-reduced-motion: reduce) {
     :is(.set-card, .cal-card, .up-card, .stat-card, .stat-panel, .goal-card, .cal-overdue, .day-pick, .account-menu,
-        .ge-card, .pk, .mv-sheet, .toast, .tn-panel, .tasks-panel, .hc-menu, .home-cap, .home-chip, .fb-card, .step-field, .aes-widget, .aes-sound,
+        .ge-card, .pk, .mv-sheet, .toast, .tn-panel, .tasks-panel, .hc-menu, .tp-card, .tp-menu, .tp-list, .cmdk, .home-cap, .home-chip, .fb-card, .step-field, .aes-widget, .aes-sound,
         .aes-sound-pop, .nav, .btn, .mode-pill, .avatar-btn, .icon-btn, .range-btn, .seg, .cal-arrow, .hc-ghost,
         .timer-card, .card, .map-card, .cta, .extra-card, .goal-chip, .streak-chip, .pv-short, .chips li, .sw-ready, .ob-tour, .map-empty) {
         background: var(--glass-grain), linear-gradient(var(--glass-over), var(--glass-over)), var(--glass-solid);
@@ -282,7 +282,7 @@ body.aesthetic {
 :root[data-glass="off"] :is(body.aesthetic, body.home-aes) { --glass-tint: #101010; --glass-solid: #101010; --glass-border: #2f2f2f; }
 :root[data-glass="off"] :is(
     .set-card, .cal-card, .up-card, .stat-card, .stat-panel, .goal-card, .cal-overdue, .day-pick, .account-menu,
-    .ge-card, .pk, .mv-sheet, .toast, .tn-panel, .tasks-panel, .hc-menu, .home-cap, .home-chip, .fb-card, .step-field, .aes-widget, .aes-sound,
+    .ge-card, .pk, .mv-sheet, .toast, .tn-panel, .tasks-panel, .hc-menu, .tp-card, .tp-menu, .tp-list, .cmdk, .home-cap, .home-chip, .fb-card, .step-field, .aes-widget, .aes-sound,
     .aes-sound-pop, .nav, .btn, .mode-pill, .avatar-btn, .icon-btn, .range-btn, .seg, .cal-arrow, .hc-ghost
 ) {
     -webkit-backdrop-filter: none;

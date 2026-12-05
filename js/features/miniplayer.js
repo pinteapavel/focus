@@ -38,7 +38,7 @@ function mpState() {
     else if (kind === 'paused') label = 'Paused';
     else if (kind === 'break') label = 'Break · stretch your legs';
     else label = task ? task.text : 'Focus';
-    return { kind, time: format(remaining), frac, label, task, active: running || paused };
+    return { kind, time: format(remaining), frac, label, task, active: running || paused, profile: tpActive().name };
 }
 
 // The one Start/Pause button
@@ -73,6 +73,7 @@ html,body{margin:0;height:100%}
 body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px 18px;overflow:hidden;
   background:var(--bg);color:var(--text);font-family:var(--font);font-weight:var(--w);-webkit-user-select:none;user-select:none}
 .mp-label{max-width:100%;overflow:hidden;font-size:12px;color:var(--muted);white-space:nowrap;text-overflow:ellipsis;text-align:center}
+.mp-prof{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
 .mp-time{font-family:var(--clock-font);font-weight:var(--clock-w);font-size:min(25vw,40vh);line-height:1;letter-spacing:-0.045em;
   font-variant-numeric:tabular-nums;white-space:nowrap}
 .mp-line{width:min(100%,320px);height:3px;border-radius:3px;background:var(--line);overflow:hidden}
@@ -101,6 +102,7 @@ body.compact .mp-label{grid-column:1;grid-row:2;text-align:left}
 body.compact .mp-btns{grid-column:2;grid-row:1/3;align-self:center}
 body.compact .mp-line{grid-column:1/-1;grid-row:3;width:100%;margin-top:6px}
 body.compact .mp-full{display:none}
+body.compact .mp-prof{display:none}
 body.compact .mp-only-compact{display:grid}
 `;
 
@@ -127,6 +129,7 @@ function buildPip(win) {
     d.documentElement.style.colorScheme = getComputedStyle(document.documentElement).colorScheme || 'dark';
     const el = (tag, cls, html) => { const x = d.createElement(tag); if (cls) x.className = cls; if (html) x.innerHTML = html; return x; };
     const p = {
+        prof: el('div', 'mp-prof'),
         label: el('div', 'mp-label'),
         time: el('div', 'mp-time'),
         line: el('div', 'mp-line'),
@@ -142,7 +145,7 @@ function buildPip(win) {
     p.skip.title = 'Skip break';
     p.line.append(p.fill);
     p.btns.append(p.toggle, p.reset, p.skip, p.mini);
-    d.body.append(p.label, p.time, p.line, p.btns);
+    d.body.append(p.prof, p.label, p.time, p.line, p.btns);
     // In the "Done" state the main button starts the break; otherwise it is Start or Pause
     const main = () => (mpDone ? mpStartBreak() : mpToggle());
     p.toggle.addEventListener('click', main);
@@ -166,6 +169,7 @@ function renderPip(s) {
     const time = s.kind === 'done' ? 'Done' : s.time;
     if (pip.time.textContent !== time) pip.time.textContent = time;
     if (pip.label.textContent !== s.label) pip.label.textContent = s.label;
+    if (pip.prof.textContent !== s.profile) pip.prof.textContent = s.profile;   // the active timer profile (profiles.js)
     pip.fill.style.width = `${Math.round(s.frac * 1000) / 10}%`;
     const text = s.kind === 'done' ? 'Start break' : running ? 'Pause' : 'Start';
     if (pip.toggle.textContent !== text) pip.toggle.textContent = text;

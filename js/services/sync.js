@@ -157,19 +157,7 @@ function applyRemoteSettings(data, opts = {}) {
         // redraw only when something changed, so a task being edited right now is not interrupted
         if (!opts.quiet && JSON.stringify(planMap()) !== before) renderTasks();
     }
-    if (data.timer && isNewer(data.timer, settings)) {
-        const newFocus = clamp(data.timer.focus, 1, 180);
-        const newBreak = clamp(data.timer.brk, 1, 60);
-        const changed = newFocus !== settings.focus || newBreak !== settings.brk;
-        settings.focus = newFocus;
-        settings.brk = newBreak;
-        settings.at = Number(data.timer.at) || 0;
-        store.set('settings', settings);
-        focusInput.value = settings.focus;
-        breakInput.value = settings.brk;
-        if (changed && !running && !paused) remaining = duration();
-        render();
-    }
+    if (data.timer && isNewer(data.timer, settings)) tpFromRemote(data.timer);   // the timer profiles (profiles.js)
     if (data.ui && isNewer(data.ui, ui)) {
         ui.theme = data.ui.theme;   // checked below, after an old theme name (Wine, Electric Blue) is moved to the new one
         ui.bg = BACKGROUNDS.includes(data.ui.bg) ? data.ui.bg : 'solid';

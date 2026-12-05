@@ -572,38 +572,6 @@ body[data-tab="focus"] .stage { width: auto; max-width: 100%; }
     border-color: var(--text);
 }
 
-.custom {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 8px 24px;
-}
-
-.custom label {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.custom input {
-    width: 60px;
-    padding: 4px 0;
-    background: transparent;
-    color: var(--text);
-    border: 0;
-    border-bottom: 1px solid var(--line-strong);
-    border-radius: 0;
-    text-align: center;
-    font: inherit;
-    -moz-appearance: textfield;
-}
-
-.custom input::-webkit-outer-spin-button,
-.custom input::-webkit-inner-spin-button {
-    -webkit-appearance: none;
-    margin: 0;
-}
-
 /* ---------- To do (the list in the Tasks panel on Focus, tasks-panel.js) ---------- */
 .todo-container { width: 100%; }
 
@@ -3695,9 +3663,6 @@ body { padding-left: max(20px, env(safe-area-inset-left)); padding-right: max(20
 @media (max-width: 600px), (hover: none) {
     .aes-widget { bottom: calc(16px + env(safe-area-inset-bottom)); }
 }
-/* Focus and Break: on a computer the wrappers vanish and the − / + buttons are hidden (the fields look as before) */
-.step-field { display: contents; }
-.step-btn { display: none; }
 
 @media (max-width: 600px) {
     /* Pages end above the bottom bar; the top keeps clear of the notch */
@@ -3737,39 +3702,8 @@ body { padding-left: max(20px, env(safe-area-inset-left)); padding-right: max(20
     .controls .btn { min-height: 48px; padding: 0 16px; font-size: 1rem; }
     #skip-btn { grid-column: 1 / -1; }
 
-    /* Focus and Break: two cards with − and + instead of small number boxes */
-    .settings { align-items: stretch; width: min(100%, 420px); margin: 24px auto 0; }
-    .custom { flex-direction: column; flex-wrap: nowrap; gap: 10px; }
-    .step-field { display: flex; align-items: center; gap: 8px; padding: 10px 10px 10px 16px; border: 1px solid var(--glass-border); }
-    .step-field label {
-        flex: 1;
-        display: grid;
-        grid-template-columns: auto 1fr;
-        grid-template-areas: "name name" "value unit";
-        column-gap: 6px;
-        align-items: baseline;
-        justify-items: start;
-        text-align: left;
-    }
-    .step-name { grid-area: name; font-size: 13px; color: var(--muted); }
-    .step-field input { grid-area: value; width: 3ch; padding: 0; border: 0; font-size: 1.5rem; text-align: left; }
-    /* where the browser can, the box is only as wide as the number, so "min" sits right after it */
-    @supports (field-sizing: content) { .step-field input { width: auto; min-width: 1ch; field-sizing: content; } }
-    .step-unit { grid-area: unit; font-size: 13px; color: var(--muted); }
-    .step-btn {
-        display: grid;
-        place-content: center;
-        flex: none;
-        width: 44px;
-        height: 44px;
-        padding: 0;
-        border: 1px solid var(--glass-border);
-        border-radius: 50%;
-        color: var(--text);
-        font: inherit;
-        font-size: 1.3rem;
-        line-height: 1;
-    }
+    /* Timer profiles: the row wraps under the controls */
+    .settings { width: min(100%, 420px); margin: 24px auto 0; }
 }
 
 /* Phone polish: no text under 11px, text people read at least 13px, touch targets at least 44 x 44 */
@@ -4693,3 +4627,170 @@ body[data-tab="focus"].tasks-open:not(.clean):not(.aesthetic) .tasks-panel {
     cursor: pointer;
 }
 .tc-move:hover { border-color: var(--cal-acc); background: color-mix(in srgb, var(--cal-acc) 8%, transparent); }
+
+/* ---------- Timer profiles: the row under the timer (profiles.js) ---------- */
+.tp-row { position: relative; display: flex; justify-content: center; }
+.tp-chip { display: inline-flex; align-items: center; gap: 6px; }
+.tp-chip svg { width: 14px; height: 14px; color: var(--muted); transition: transform 0.2s; }
+/* Open: the arrow turns up (▴) */
+.tp-chip[aria-expanded="true"] svg { transform: rotate(180deg); }
+:root[data-animations="off"] .tp-chip svg { transition: none; }
+.tp-len { font-size: 0.72rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+/* The list: a small glass menu by the chip, placed by profiles.js (.up: above it, otherwise below; a max height
+   and its own scroll when it fits on neither side) */
+.tp-list {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 50%;
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    width: 220px;
+    padding: 6px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    transform: translateX(-50%);
+    text-align: left;
+}
+.tp-list.up { top: auto; bottom: calc(100% + 8px); }
+.tp-list[hidden] { display: none; }
+.tp-item { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.tp-item.on { background: var(--hover); }
+.tp-new { margin-top: 4px; padding-top: 10px; border-top: 1px solid var(--line); border-radius: 0 0 10px 10px; color: var(--muted); }
+/* While a session runs: the chip and the profiles dimmed, not clickable (the Edit / Delete menu still opens) */
+.tp-row.busy .tp-chip, .tp-row.busy .tp-item { opacity: 0.45; }
+.tp-row.busy .tp-item { cursor: default; }
+
+.tp-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: min(100%, 340px);
+    padding: 16px;
+    border: 1px solid var(--line-strong);
+    border-radius: 18px;
+    color: var(--text);
+    text-align: left;
+}
+.tp-card[hidden] { display: none; }
+.tp-card-title { font-size: 0.9rem; font-weight: var(--w-hi); }
+.tp-card input {
+    padding: 6px 8px;
+    background: var(--field);
+    color: var(--text);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    font: inherit;
+    font-size: 0.9rem;
+    -moz-appearance: textfield;
+}
+.tp-card input::-webkit-outer-spin-button,
+.tp-card input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.tp-card input:focus { outline: none; border-color: var(--cal-acc); }
+.tp-name { width: 100%; }
+.tp-nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.tp-num {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    font-size: 0.72rem;
+    color: var(--muted);
+}
+.tp-num input, .tp-every input { width: 3.2em; padding: 2px 4px; text-align: center; }
+.tp-num input { font-size: 1.1rem; }
+.tp-every { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.8rem; color: var(--muted); }
+.tp-btns { display: flex; justify-content: flex-end; gap: 8px; }
+
+.tp-menu {
+    position: fixed;
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    width: 160px;
+    padding: 6px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+}
+.tp-menu[hidden] { display: none; }
+.tp-menu .hc-opt:disabled { opacity: 0.4; cursor: default; }
+
+/* Home: the active profile next to "Up next" */
+.hc-prof { margin-left: 6px; padding-left: 6px; border-left: 1px solid var(--line-strong); }
+
+/* ---------- Ctrl+K: the command palette (palette.js) ---------- */
+.cmdk-back {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    display: grid;
+    justify-items: center;
+    align-items: start;
+    padding: 14vh 16px 16px;
+    background: rgb(0 0 0 / 0.5);
+}
+.cmdk-back[hidden] { display: none; }
+.cmdk {
+    display: flex;
+    flex-direction: column;
+    width: min(100%, 560px);
+    max-height: min(520px, 76vh);
+    overflow: hidden;
+    border: 1px solid var(--line-strong);
+    border-radius: 18px;
+    color: var(--text);
+    text-align: left;
+}
+.cmdk-head { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+.cmdk-head svg { flex: none; width: 18px; height: 18px; color: var(--muted); }
+.cmdk-head input { flex: 1; min-width: 0; padding: 4px 0; background: transparent; color: var(--text); border: 0; font: inherit; font-size: 1rem; }
+.cmdk-head input:focus { outline: none; }
+.cmdk kbd { padding: 0 6px; font-size: 0.68rem; line-height: 1.6; border-radius: 5px; }
+.cmdk-list { flex: 1; min-height: 0; overflow-y: auto; padding: 6px; overscroll-behavior: contain; }
+.cmdk-group { padding: 10px 10px 4px; font-size: 9.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+.cmdk-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 38px;
+    padding: 6px 10px;
+    border-radius: 10px;
+    font-size: 0.88rem;
+    cursor: pointer;
+}
+.cmdk-item.on { background: var(--hover); }
+.cmdk-item.off { opacity: 0.45; cursor: default; }
+.cmdk-label { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.cmdk-note { flex: none; font-size: 0.75rem; color: var(--muted); }
+.cmdk-item kbd { margin-left: auto; }
+.cmdk-sw {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 26px;
+    height: 26px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background-size: cover !important;
+    font-size: 11px;
+    font-weight: var(--w-hi);
+}
+.cmdk-empty { padding: 18px 10px; font-size: 0.85rem; color: var(--muted); text-align: center; }
+.cmdk-foot { display: flex; gap: 16px; padding: 8px 14px; border-top: 1px solid var(--line); font-size: 0.72rem; color: var(--muted); }
+.cmdk-foot kbd + kbd { margin-left: 3px; }
+.cmdk-any { margin-left: auto; }
+@media (max-width: 600px) {
+    .cmdk-back { padding-top: calc(12px + env(safe-area-inset-top)); }
+    .cmdk-foot { display: none; }
+}
+
+/* The row or task Ctrl+K opened, marked for a moment */
+.cmdk-flash { animation: cmdk-flash 1.6s ease; }
+@keyframes cmdk-flash { 0%, 40% { box-shadow: 0 0 0 2px var(--cal-acc); } 100% { box-shadow: 0 0 0 2px transparent; } }
+:root[data-animations="off"] .cmdk-flash { animation: none; }

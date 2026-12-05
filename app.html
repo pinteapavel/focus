@@ -33,9 +33,9 @@
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@200..800&display=swap" rel="stylesheet">
     <script>try{var u=JSON.parse(localStorage.getItem('ui')||'{}');var r=document.documentElement;var first=true;try{for(var i=0;i<localStorage.length;i++){if(!/^sb-/.test(localStorage.key(i))){first=false;break}}}catch(e){first=false}window.clockusFirstVisit=first;var t=u.theme||(first?'animated':'dark');if(t==='wine')t='blush';if(t==='electric-blue')t='deep-sea';if(t==='system')t='dark';r.dataset.theme=t;r.dataset.bg='solid';var f=['sora','dmsans','bricolage'].indexOf(u.font)>-1?u.font:'sora';r.dataset.font=f;var w=u.weights&&u.weights[f];if(w)r.style.setProperty('--clock-weight',w);if(u.textWeight)r.style.setProperty('--w',u.textWeight);r.dataset.animations=u.animations===false?'off':'on';r.dataset.clockShadow=u.clockShadow==='on'?'on':'off';var mq=function(q){return window.matchMedia&&matchMedia(q).matches};var g=u.glass;if(mq('(prefers-reduced-transparency: reduce)'))g='off';else if(['off','soft','strong'].indexOf(g)<0)g=mq('(max-width: 600px)')?'soft':'strong';r.dataset.glass=g;if((navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=4)r.dataset.lowpower='';}catch(e){}</script>
     <script>window.addEventListener('error',function(e){var el=document.getElementById('build-info');var msg=' \u00b7 Error: '+e.message+' ('+String(e.filename||'').split('/').pop().split('?')[0]+' line '+(e.lineno||'?')+')';if(el&&el.textContent.indexOf(msg)<0){el.textContent+=msg;}});</script>
-    <link rel="stylesheet" href="css/app.css?v=87">
+    <link rel="stylesheet" href="css/app.css?v=90">
     <link rel="stylesheet" href="css/feedback.css?v=2">
-    <link rel="stylesheet" href="css/glass.css?v=16">
+    <link rel="stylesheet" href="css/glass.css?v=18">
 </head>
 <body data-mode="focus" data-tab="clock">
     <header class="topbar">
@@ -197,18 +197,27 @@
             </button>
 
             <div class="settings">
-                <div class="custom">
-                    <!-- Phone: each field is a card with − and + (timer.js). Desktop: the wrappers vanish (display: contents) and the buttons are hidden -->
-                    <div class="step-field">
-                        <label><span class="step-name">Focus</span> <input type="number" id="focus-input" min="1" max="180" value="25"> <span class="step-unit">min</span></label>
-                        <button class="step-btn" type="button" data-step-input="focus-input" data-step="-1" aria-label="One minute less focus">&minus;</button>
-                        <button class="step-btn" type="button" data-step-input="focus-input" data-step="1" aria-label="One minute more focus">+</button>
+                <!-- Timer profiles: one chip with the active one; a click opens the list (+ New profile at the bottom); right-click or long-press on one: Edit, Make default, Move left, Delete (profiles.js) -->
+                <div class="tp-row" id="tp-row" role="group" aria-label="Timer profiles"></div>
+                <form class="tp-card" id="tp-card" hidden>
+                    <div class="tp-card-title" id="tp-card-title">New profile</div>
+                    <input class="tp-name" id="tp-name" type="text" maxlength="24" placeholder="Name" aria-label="Profile name" autocomplete="off" required>
+                    <div class="tp-nums">
+                        <label class="tp-num"><span>Focus</span><span><input type="number" id="tp-focus" min="1" max="180" required> min</span></label>
+                        <label class="tp-num"><span>Break</span><span><input type="number" id="tp-break" min="1" max="60" required> min</span></label>
+                        <label class="tp-num"><span>Long break</span><span><input type="number" id="tp-long" min="1" max="60" required> min</span></label>
                     </div>
-                    <div class="step-field">
-                        <label><span class="step-name">Break</span> <input type="number" id="break-input" min="1" max="60" value="5"> <span class="step-unit">min</span></label>
-                        <button class="step-btn" type="button" data-step-input="break-input" data-step="-1" aria-label="One minute less break">&minus;</button>
-                        <button class="step-btn" type="button" data-step-input="break-input" data-step="1" aria-label="One minute more break">+</button>
+                    <label class="tp-every">Long break after <span><input type="number" id="tp-every" min="2" max="12" required> sessions</span></label>
+                    <div class="tp-btns">
+                        <button class="btn" type="button" id="tp-cancel">Cancel</button>
+                        <button class="btn primary" type="submit">Save</button>
                     </div>
+                </form>
+                <div class="tp-menu" id="tp-menu" role="menu" aria-label="Profile" hidden>
+                    <button class="hc-opt" type="button" role="menuitem" data-tp-act="edit">Edit</button>
+                    <button class="hc-opt" type="button" role="menuitem" data-tp-act="default">Make default</button>
+                    <button class="hc-opt" type="button" role="menuitem" data-tp-act="left">Move left</button>
+                    <button class="hc-opt" type="button" role="menuitem" data-tp-act="delete">Delete</button>
                 </div>
             </div>
         </div>
@@ -659,6 +668,7 @@
                             <div><dt>Reset</dt><dd><kbd>R</kbd></dd></div>
                             <div><dt>Close</dt><dd><kbd>Esc</kbd></dd></div>
                             <div><dt>New task</dt><dd><kbd>N</kbd></dd></div>
+                            <div><dt>Command palette</dt><dd><kbd>Ctrl</kbd> <kbd>K</kbd></dd></div>
                             <div><dt>Skip pause</dt><dd><kbd>S</kbd></dd></div>
                         </dl>
                     </section>
@@ -977,19 +987,33 @@
         </div>
     </div>
 
+    <!-- Ctrl+K: the command palette (palette.js) -->
+    <div class="cmdk-back" id="cmdk" hidden>
+        <div class="cmdk" role="dialog" aria-modal="true" aria-label="Command palette">
+            <div class="cmdk-head">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
+                <input id="cmdk-input" type="text" placeholder="Type a command or search…" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="cmdk-list" aria-autocomplete="list" aria-label="Command or search">
+                <kbd>Esc</kbd>
+            </div>
+            <div class="cmdk-list" id="cmdk-list" role="listbox" aria-label="Commands"></div>
+            <div class="cmdk-foot"><span><kbd>↑</kbd><kbd>↓</kbd> move</span><span><kbd>Enter</kbd> run</span><span class="cmdk-any"><kbd id="cmdk-mod">Ctrl</kbd><kbd>K</kbd> open anywhere</span></div>
+        </div>
+    </div>
+
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
     <!-- App code, split by feature. Classic scripts sharing one global scope: the ORDER matters. -->
     <script src="js/core/helpers.js?v=33"></script>
-    <script src="js/core/dom.js?v=36"></script>
+    <script src="js/core/dom.js?v=37"></script>
     <script src="js/features/navigation.js?v=44"></script>
     <script src="js/features/appearance.js?v=54"></script>
     <script src="js/core/toast.js?v=1"></script>
     <script src="js/features/digit-motion.js?v=2"></script>
     <script src="js/features/clock.js?v=34"></script>
-    <script src="js/features/timer.js?v=38"></script>
-    <script src="js/features/focus-log.js?v=34"></script>
+    <script src="js/features/timer.js?v=39"></script>
+    <script src="js/features/focus-log.js?v=35"></script>
     <script src="js/features/stats.js?v=36"></script>
-    <script src="js/features/tasks.js?v=44"></script>
+    <script src="js/features/profiles.js?v=3"></script>
+    <script src="js/features/tasks.js?v=45"></script>
     <script src="js/features/task-reorder.js?v=38"></script>
     <script src="js/features/calendar.js?v=38"></script>
     <script src="js/features/date-picker.js?v=34"></script>
@@ -997,27 +1021,28 @@
     <script src="js/features/settings.js?v=34"></script>
     <script src="js/features/reminders.js?v=36"></script>
     <script src="js/features/coming-up.js?v=36"></script>
-    <script src="js/features/timer-alerts.js?v=48"></script>
-    <script src="js/features/miniplayer.js?v=3"></script>
+    <script src="js/features/timer-alerts.js?v=49"></script>
+    <script src="js/features/miniplayer.js?v=4"></script>
     <script src="js/features/clean-mode.js?v=37"></script>
     <script src="js/features/aesthetic-mode.js?v=56"></script>
     <script src="js/features/ambient-sound.js?v=2"></script>
     <script src="js/features/animated-theme.js?v=48"></script>
     <script src="js/features/goal-reached.js?v=35"></script>
-    <script src="js/features/home.js?v=49"></script>
+    <script src="js/features/home.js?v=50"></script>
     <script src="js/features/task-notes.js?v=39"></script>
-    <script src="js/features/tasks-panel.js?v=1"></script>
+    <script src="js/features/tasks-panel.js?v=3"></script>
     <script src="js/features/tasks-cal.js?v=2"></script>
     <script src="js/features/countdown.js?v=3"></script>
     <script src="js/features/shortcuts.js?v=35"></script>
-    <script src="js/services/sync.js?v=56"></script>
+    <script src="js/services/sync.js?v=57"></script>
     <script src="js/services/auth.js?v=35"></script>
     <script src="js/features/profile.js?v=1"></script>
     <script src="js/features/share-week.js?v=1"></script>
     <script src="js/features/onboarding.js?v=4"></script>
+    <script src="js/features/palette.js?v=1"></script>
     <script src="js/services/delete-account.js?v=1"></script>
     <script src="js/feedback.js?v=1"></script>
     <script src="js/pwa.js?v=2"></script>
-    <script src="js/main.js?v=37"></script>
+    <script src="js/main.js?v=38"></script>
 </body>
 </html>

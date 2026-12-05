@@ -183,7 +183,7 @@ function onSessionEnd(finished) {
     const looking = lookingAtPage();
     flashing = timerAlerts.flash && !looking ? finished : null;
 
-    const brk = settings.brk;
+    const brk = breakMin();   // the long break after every N sessions (timer.js)
     if (finished === 'focus') {
         const n = Math.max(1, pomodorosOn(dayKey()));
         timerEnd = { kind: 'focus', label: `Session ${n} complete`, text: `Take ${brk} minute${brk === 1 ? '' : 's'}` };

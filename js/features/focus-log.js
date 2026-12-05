@@ -142,7 +142,7 @@ function accrueFocus() {
 // The running or paused timer survives a reload, a closed tab or a discarded background tab
 function saveTimer() {
     store.set('timer', running || paused
-        ? { mode, running, paused, endTime, remaining, tickAt: lastTickAt }
+        ? { mode, running, paused, endTime, remaining, tickAt: lastTickAt, long: longBrk }
         : null);
 }
 
@@ -150,6 +150,7 @@ function restoreTimer() {
     const s = store.get('timer', null);
     if (!s || typeof s !== 'object' || (s.mode !== 'focus' && s.mode !== 'break')) return;
     mode = s.mode;
+    longBrk = s.mode === 'break' && !!s.long;
 
     if (!s.running) {
         if (s.paused) {
@@ -170,11 +171,13 @@ function restoreTimer() {
     while (end <= now) {
         if (mode === 'focus') {
             if (from && end > from) addFocusMs(end - from, end);   // focus time up to the end of the session
+            countRound();
             mode = 'break';                                         // the break started on its own
             from = null;
-            end += settings.brk * 60000;
+            end += breakMin() * 60000;
         } else {
             mode = 'focus';                                         // break over: ready for the next session
+            longBrk = false;
             remaining = duration();
             saveTimer();
             updateStats();

@@ -238,13 +238,18 @@ function startEdit(li, t) {
     input.addEventListener('blur', () => finish(true));
 }
 
-function addTask() {
-    const text = taskInput.value.trim();
+// text and day: from Ctrl+K (palette.js); without them, the add field and the day tapped in the strip
+function addTask(text, day) {
+    const own = typeof text !== 'string';
+    if (own) {
+        text = taskInput.value.trim();
+        day = typeof tcDay !== 'undefined' ? tcDay : null;
+    }
     if (!text) return;
     const task = { id: Date.now(), text, done: false, doneOn: null, pAt: Date.now() };   // no date until you set one
-    if (typeof tcDay !== 'undefined' && tcDay) setPlanFields(task, [tcDay]);   // a day tapped in the strip: the task gets it
+    if (day) setPlanFields(task, [day]);   // the task gets that day
     tasks.push(task);
-    taskInput.value = '';
+    if (own) taskInput.value = '';
     renderTasks();
     cloudUpsert(task);
     pushSettings();
