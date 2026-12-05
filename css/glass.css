@@ -169,7 +169,7 @@ body.aesthetic {
 /* Floating panels keep the shadow they had, under the highlight. Only the panel itself: what is inside it (the Add
    button in Tasks, for one) gets no drop shadow. Before the panels' own lines, so a panel inside a panel keeps its own. */
 :is(.account-menu, .toast, .hc-menu, .tp-card, .tp-menu, .tp-list, .cmdk, .pk, .mv-sheet, .tn-panel, .tasks-panel, .aes-widget, .sw-ready, .ob-tour, .map-empty) * { --glass-drop: 0 0 #0000; }
-:is(.account-menu, .toast, .hc-menu, .tp-menu, .tp-list) { --glass-drop: 0 12px 32px rgb(0 0 0 / 0.35); }
+:is(.account-menu, .toast, .hc-menu, .tp-menu, .tp-list, .tp-card) { --glass-drop: 0 12px 32px rgb(0 0 0 / 0.35); }
 :is(.pk, .mv-sheet, .tn-panel, .tasks-panel, .cmdk) { --glass-drop: 0 20px 50px rgb(0 0 0 / 0.45); }
 .aes-widget, .sw-ready, .ob-tour, .map-empty { --glass-drop: 0 12px 40px rgb(0 0 0 / 0.35); }
 

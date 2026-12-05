@@ -186,18 +186,31 @@ function tpList(open) {
 
 // Above the chip, centred on it; below when there is not enough room above; if it fits on neither side, on the
 // roomier one with a max height, scrolling inside itself. The page itself never scrolls for it.
+// The screen's usable top and bottom: on a phone the tab bar sits over the bottom. clip: also the scrolling area
+// under the timer (.below, overflow auto), which cuts off what is drawn inside it, like the list.
+function tpBounds(clip) {
+    const nav = document.querySelector('.nav');
+    const n = nav && nav.getBoundingClientRect();
+    let top = 0;
+    let bottom = n && n.height && n.top > window.innerHeight / 2 ? n.top : window.innerHeight;
+    const box = clip && tpRow.closest('.below');
+    if (box) {
+        const b = box.getBoundingClientRect();
+        top = Math.max(top, b.top);
+        bottom = Math.min(bottom, b.bottom);
+    }
+    return { top, bottom };
+}
+
 function tpPlaceList() {
     const list = tpRow.querySelector('.tp-list');
     if (!list || list.hidden) return;
     list.style.maxHeight = '';
     const r = tpChip().getBoundingClientRect();
-    // On a phone the tab bar sits over the bottom of the screen
-    const nav = document.querySelector('.nav');
-    const n = nav && nav.getBoundingClientRect();
-    const bottom = n && n.height && n.top > window.innerHeight / 2 ? n.top : window.innerHeight;
+    const { top, bottom } = tpBounds(true);
     const gap = 8;
     const edge = 8;
-    const above = r.top - gap - edge;
+    const above = r.top - gap - edge - top;
     const below = bottom - r.bottom - gap - edge;
     const h = list.scrollHeight;
     const up = h <= above || (h > below && above >= below);
@@ -257,14 +270,60 @@ function tpOpenCard(p) {
     $('tp-long').value = v.long;
     $('tp-every').value = v.every;
     tpCard.hidden = false;
-    $('tp-name').focus();
+    tpPlaceCard();
+    $('tp-name').focus({ preventScroll: true });
 }
 
-function tpCloseCard() {
+// back: the focus goes back to the chip (Esc, Cancel, Save); not after a click elsewhere
+function tpCloseCard(back = true) {
     if (tpCard.hidden) return;
     tpCard.hidden = true;
-    tpBack();
+    tpDim.hidden = true;
+    if (back) tpBack();
 }
+
+// The card floats over the page (in <body>, so the scrolling area under the timer neither cuts it off nor grows):
+// above the chip, centred on it; when it does not fit there, in the middle of the screen over a light dim; when it
+// does not fit at all, a max height and its own scroll.
+const tpDim = makeEl('div', 'tp-dim');
+tpDim.hidden = true;
+document.body.append(tpDim, tpCard);
+
+function tpPlaceCard() {
+    if (tpCard.hidden) return;
+    tpCard.style.maxHeight = '';
+    tpCard.classList.remove('mid');
+    const r = tpChip().getBoundingClientRect();
+    const { top, bottom } = tpBounds(false);
+    const gap = 8;
+    const edge = 8;
+    const vw = document.documentElement.clientWidth;
+    const w = tpCard.offsetWidth;
+    const h = tpCard.offsetHeight;
+    const up = r.bottom > top && r.top < bottom && r.top - gap - h >= top + edge;   // the chip on screen, and room above it
+    tpDim.hidden = up;
+    if (up) {
+        tpCard.style.left = `${Math.round(Math.min(Math.max(edge, (r.left + r.right) / 2 - w / 2), vw - w - edge))}px`;
+        tpCard.style.top = `${Math.round(r.top - gap - h)}px`;
+        return;
+    }
+    tpCard.classList.add('mid');
+    const room = bottom - top - edge * 2;
+    if (h > room) tpCard.style.maxHeight = `${Math.max(120, Math.floor(room))}px`;
+    tpCard.style.left = `${Math.round((vw - w) / 2)}px`;
+    tpCard.style.top = `${Math.round(top + edge + Math.max(0, (room - Math.min(h, room)) / 2))}px`;
+}
+window.addEventListener('resize', tpPlaceCard);
+window.addEventListener('scroll', (e) => { if (!tpCard.contains(e.target)) tpPlaceCard(); }, true);   // not its own scroll
+
+// A click outside closes it. On the dim it closes on the click itself, so that click reaches nothing else.
+document.addEventListener('pointerdown', (e) => {
+    if (!tpCard.hidden && !e.target.closest('.tp-card, .tp-dim')) tpCloseCard(false);
+});
+tpDim.addEventListener('click', () => tpCloseCard(false));
+// Another tab: closed
+new MutationObserver(() => { if (document.body.dataset.tab !== 'focus') tpCloseCard(false); })
+    .observe(document.body, { attributes: true, attributeFilter: ['data-tab'] });
 
 tpCard.addEventListener('submit', (e) => {
     e.preventDefault();
@@ -285,7 +344,7 @@ tpCard.addEventListener('submit', (e) => {
         if (!running) settings.active = id;   // a new one is picked, when no session runs
     }
     const resets = id === settings.active;
-    tpCard.hidden = true;
+    tpCloseCard(false);
     tpSave(resets);
     tpBack();
 });

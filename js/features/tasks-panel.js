@@ -90,7 +90,7 @@ document.addEventListener('keydown', (e) => {
 // A click on the empty space around the timer closes it (buttons, fields and the panels keep it open)
 document.addEventListener('click', (e) => {
     if (!tasksShown() || !e.target.closest) return;
-    if (e.target.closest('.tasks-panel, .tn-panel, .pk, .mv-sheet, .goals-modal, .toast, .topbar, .ob-tour, .ob-block, .tp-card, .tp-menu, .cmdk-back, button, a, input, textarea, select, label, [role="dialog"]')) return;
+    if (e.target.closest('.tasks-panel, .tn-panel, .pk, .mv-sheet, .goals-modal, .toast, .topbar, .ob-tour, .ob-block, .tp-card, .tp-dim, .tp-menu, .cmdk-back, button, a, input, textarea, select, label, [role="dialog"]')) return;
     if (!document.body.contains(e.target)) return;   // redrawn while clicked
     closeTasks();
 });
