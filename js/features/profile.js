@@ -2,13 +2,16 @@
 // Loaded as a classic script (shared global scope). Load order is set in app.html (after auth.js).
 //
 // The round avatar at the top right opens it. Signed out: "Sign in to Clockus" with the Google button. Signed in:
-// a card with a banner in the accent colour, the name, the address, total focus, day streak and tasks done,
-// Edit profile (a display name, Google photo or initial, show my hours in groups) and Sign out.
+// a card with a banner (the accent colour, a gradient or a background's still: Edit profile), the name, the address, total focus, day streak and tasks done,
+// "Buy me a coffee" under Open Stats, Edit profile (a display name, Google photo or initial, the banner, show my hours
+// in groups) and Sign out.
 // Computer: a small card under the avatar, the page dims a little. Phone: a sheet from the bottom, with Settings in it.
 // Closes on a tap outside, Esc or the avatar again; the focus goes back to the avatar.
 //
 // Saved and synced in user_settings.data (sync.js), no new tables:
-// - profile:  { name, photo: 'google' | 'initial', hours, at }   the newest change wins
+// - profile:  { name, photo: 'google' | 'initial', hours, banner, at }   the newest change wins
+//   banner: 'accent' (the default, follows the accent colour), one of the gradients, or 'bg:<scene>' (the .jpg poster
+//   of an animated background, so the pop-up stays light)
 // - lifetime: { arch: { to, ms }, done: { 'YYYY-MM-DD': [task ids] | count } }
 //   arch: focus time of the days the 365-day focus log no longer holds (days before `to`), so total focus never drops.
 //   done: the tasks completed each day (by id, so devices merge without counting a task twice); after 60 days
@@ -16,12 +19,19 @@
 
 // ---------- Profile settings ----------
 const PF_PHOTOS = ['google', 'initial'];
+// The same link as the rest of Support Clockus
+const SUPPORT_URL = 'https://buymeacoffee.com/clockus';
+// Banners: six gradients (app.css), then the animated backgrounds (aesthetic-mode.js: AES_SCENES / AES_VIDEOS)
+const PF_GRADIENTS = [['accent', 'Accent'], ['dusk', 'Dusk'], ['sea', 'Sea'], ['forest', 'Forest'], ['butter', 'Butter'], ['mono', 'Mono']];
+const pfBgScenes = () => AES_SCENES.filter((k) => AES_VIDEOS[k] && AES_VIDEOS[k].poster);
+const pfBannerOk = (b) => PF_GRADIENTS.some(([k]) => k === b) || (/^bg:/.test(b) && pfBgScenes().includes(b.slice(3)));
 function cleanProfile(p) {
     const x = p && typeof p === 'object' ? p : {};
     return {
         name: typeof x.name === 'string' ? x.name.trim().slice(0, 40) : '',
         photo: PF_PHOTOS.includes(x.photo) ? x.photo : 'google',
         hours: x.hours === true,
+        banner: typeof x.banner === 'string' && pfBannerOk(x.banner) ? x.banner : 'accent',
         at: Number(x.at) || 0
     };
 }
@@ -174,6 +184,53 @@ document.body.append(pfDim);
 
 let pfEditing = false;
 let pfDraftPhoto = 'google';
+let pfDraftBanner = 'accent';
+
+$('pf-coffee').href = SUPPORT_URL;
+
+// A banner element shows a gradient (data-banner; the accent one has none) or a background's poster
+function fillBanner(el, banner) {
+    const bg = /^bg:/.test(banner) && AES_VIDEOS[banner.slice(3)];
+    if (banner === 'accent' || bg) el.removeAttribute('data-banner'); else el.dataset.banner = banner;
+    el.style.background = bg ? `#05050a url("${bg.poster}") center / cover no-repeat` : '';
+}
+
+// The name of a background, from its card in Settings › Appearance
+const pfSceneName = (k) => {
+    const n = document.querySelector(`[data-anim-scene="${k}"] .set-tile-name`);
+    return n ? n.textContent.trim() : k;
+};
+
+function buildBannerPicker() {
+    const tile = (key, name) => {
+        const b = makeEl('button', 'pf-bn');
+        b.type = 'button';
+        b.dataset.pfBanner = key;
+        const sw = makeEl('span', 'pf-bn-sw pf-banner');
+        fillBanner(sw, key);
+        b.append(sw, makeEl('span', 'pf-bn-name', name));
+        return b;
+    };
+    $('pf-banners').replaceChildren(...PF_GRADIENTS.map(([k, n]) => tile(k, n)));
+    $('pf-bg-banners').replaceChildren(...pfBgScenes().map((k) => tile(`bg:${k}`, pfSceneName(k))));
+}
+buildBannerPicker();
+
+function renderBannerChoice() {
+    document.querySelectorAll('[data-pf-banner]').forEach((b) => {
+        const on = b.dataset.pfBanner === pfDraftBanner;
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-pressed', String(on));
+    });
+    fillBanner($('pf-form-banner'), pfDraftBanner);   // the top of the pop-up previews it right away
+}
+
+pfForm.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-pf-banner]');
+    if (!b) return;
+    pfDraftBanner = b.dataset.pfBanner;
+    renderBannerChoice();
+});
 
 document.querySelectorAll('.pf-icon').forEach((s) => s.insertAdjacentHTML('beforeend', HOME_ICONS[s.dataset.icon]));   // fixed markup
 
@@ -207,6 +264,7 @@ function renderAccountMenu() {
     $('am-sync').hidden = !user;
     if (!user) return;
 
+    fillBanner($('pf-banner'), profile.banner);
     $('pf-name').textContent = name;
     $('pf-name').title = name;
     $('am-who').textContent = email;
@@ -265,8 +323,10 @@ function openEdit() {
     pfNameInput.value = displayName();
     pfNameInput.placeholder = googleName();
     pfHours.checked = profile.hours;
+    pfDraftBanner = profile.banner;
     renderAccountMenu();
     renderPhotoChoice();
+    renderBannerChoice();
     pfNameInput.focus();
 }
 
@@ -283,7 +343,7 @@ pfForm.addEventListener('submit', (e) => {
     e.preventDefault();
     const name = pfNameInput.value.trim().slice(0, 40);
     // The Google name typed back means "no display name of my own"
-    profile = cleanProfile({ name: name === googleName() ? '' : name, photo: pfDraftPhoto, hours: pfHours.checked, at: Date.now() });
+    profile = cleanProfile({ name: name === googleName() ? '' : name, photo: pfDraftPhoto, hours: pfHours.checked, banner: pfDraftBanner, at: Date.now() });
     store.set('profile', profile);
     pushSettings();
     closeEdit();

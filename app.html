@@ -33,7 +33,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@200..800&display=swap" rel="stylesheet">
     <script>try{var u=JSON.parse(localStorage.getItem('ui')||'{}');var r=document.documentElement;var first=true;try{for(var i=0;i<localStorage.length;i++){if(!/^sb-/.test(localStorage.key(i))){first=false;break}}}catch(e){first=false}window.clockusFirstVisit=first;var t=u.theme||(first?'animated':'dark');if(t==='wine')t='blush';if(t==='electric-blue')t='deep-sea';if(t==='system')t='dark';r.dataset.theme=t;r.dataset.bg='solid';var f=['sora','dmsans','bricolage'].indexOf(u.font)>-1?u.font:'sora';r.dataset.font=f;var w=u.weights&&u.weights[f];if(w)r.style.setProperty('--clock-weight',w);if(u.textWeight)r.style.setProperty('--w',u.textWeight);r.dataset.animations=u.animations===false?'off':'on';r.dataset.clockShadow=u.clockShadow==='on'?'on':'off';var mq=function(q){return window.matchMedia&&matchMedia(q).matches};var g=u.glass;if(mq('(prefers-reduced-transparency: reduce)'))g='off';else if(['off','soft','strong'].indexOf(g)<0)g=mq('(max-width: 600px)')?'soft':'strong';r.dataset.glass=g;if((navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=4)r.dataset.lowpower='';}catch(e){}</script>
     <script>window.addEventListener('error',function(e){var el=document.getElementById('build-info');var msg=' \u00b7 Error: '+e.message+' ('+String(e.filename||'').split('/').pop().split('?')[0]+' line '+(e.lineno||'?')+')';if(el&&el.textContent.indexOf(msg)<0){el.textContent+=msg;}});</script>
-    <link rel="stylesheet" href="css/app.css?v=91">
+    <link rel="stylesheet" href="css/app.css?v=92">
     <link rel="stylesheet" href="css/feedback.css?v=2">
     <link rel="stylesheet" href="css/glass.css?v=19">
 </head>
@@ -79,7 +79,7 @@
 
                 <!-- Signed in: the card (look A, a banner in the accent colour) -->
                 <div class="pf-card" id="pf-card" hidden>
-                    <div class="pf-banner" aria-hidden="true"></div>
+                    <div class="pf-banner" id="pf-banner" aria-hidden="true"></div>
                     <div class="pf-top">
                         <span class="pf-avatar" id="pf-avatar" aria-hidden="true"></span>
                         <div class="pf-id">
@@ -97,6 +97,8 @@
                         <div class="pf-stat"><dt><span class="pf-long">Tasks done</span><span class="pf-short">Done</span></dt><dd><span class="pf-icon" data-icon="check"></span><span id="pf-done"></span></dd></div>
                     </dl>
                     <button class="pf-open" id="pf-open" type="button"><span class="pf-open-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>Open Stats</button>
+                    <!-- Support Clockus: a quieter outlined button (SUPPORT_URL in profile.js) -->
+                    <a class="pf-coffee" id="pf-coffee" href="https://buymeacoffee.com/clockus" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8.5 3.5c-.6.8.6 1.4 0 2.2M11.5 3.5c-.6.8.6 1.4 0 2.2"/></svg>Buy me a coffee<svg class="pf-ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 5h5v5M19 5l-8 8"/><path d="M17 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h4"/></svg><span class="visually-hidden"> (opens in a new tab)</span></a>
                     <div class="am-sync" id="am-sync">
                         <span class="sync-pill" id="am-pill"><i aria-hidden="true"></i><span id="am-status"></span></span>
                         <span class="am-when" id="am-when"></span>
@@ -111,6 +113,7 @@
 
                 <!-- Edit profile, inside the same pop-up -->
                 <form class="pf-form" id="pf-form" hidden>
+                    <div class="pf-banner" id="pf-form-banner" aria-hidden="true"></div>   <!-- the banner being picked, live -->
                     <div class="pf-form-head">
                         <h2 class="pf-form-title">Edit profile</h2>
                         <button class="pf-x" id="pf-x" type="button" aria-label="Close">&times;</button>
@@ -125,6 +128,11 @@
                             </div>
                         </div>
                     </div>
+                    <!-- Banner: six gradients, then the posters of the animated backgrounds (profile.js) -->
+                    <span class="pf-field-label" id="pf-banner-label">Banner</span>
+                    <div class="pf-banners" id="pf-banners" role="group" aria-labelledby="pf-banner-label"></div>
+                    <span class="pf-sublabel" id="pf-bg-label">From your backgrounds</span>
+                    <div class="pf-banners" id="pf-bg-banners" role="group" aria-labelledby="pf-bg-label"></div>
                     <label class="pf-field-label" for="pf-name-input">Display name</label>
                     <input class="pf-input" id="pf-name-input" type="text" maxlength="40" autocomplete="nickname" aria-describedby="pf-name-help">
                     <p class="pf-help" id="pf-name-help">Shown in rooms and study groups. Your Google name stays private.</p>
@@ -1036,7 +1044,7 @@
     <script src="js/features/shortcuts.js?v=35"></script>
     <script src="js/services/sync.js?v=57"></script>
     <script src="js/services/auth.js?v=35"></script>
-    <script src="js/features/profile.js?v=1"></script>
+    <script src="js/features/profile.js?v=2"></script>
     <script src="js/features/share-week.js?v=1"></script>
     <script src="js/features/onboarding.js?v=4"></script>
     <script src="js/features/palette.js?v=1"></script>
