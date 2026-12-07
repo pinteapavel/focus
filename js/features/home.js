@@ -245,7 +245,15 @@ function homeMenu(open) {
     const wrap = homeCap.querySelector('.hc-dur-wrap');
     homeMenuOpen = open && !!wrap;
     if (!wrap) return;
-    wrap.querySelector('.hc-menu').hidden = !homeMenuOpen;
+    const menu = wrap.querySelector('.hc-menu');
+    menu.hidden = !homeMenuOpen;
+    homeCap.classList.toggle('menu-open', homeMenuOpen);   // the capsule over the chips while it is open (app.css)
+    if (homeMenuOpen) {
+        // Above the button; below (still over the chips) when there is no room above
+        menu.classList.remove('down');
+        const btn = wrap.querySelector('.hc-dur').getBoundingClientRect();
+        menu.classList.toggle('down', btn.top - 8 - menu.offsetHeight < 8);
+    }
     wrap.querySelector('.hc-dur').setAttribute('aria-expanded', String(homeMenuOpen));
     if (homeMenuOpen) (wrap.querySelector('.hc-opt.on') || wrap.querySelector('.hc-opt')).focus();
 }

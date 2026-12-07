@@ -301,3 +301,7 @@ body.aesthetic {
 :root:is([data-theme="blush"], [data-theme="forest"], [data-theme="deep-sea"], [data-theme="plum"], [data-theme="slate"])[data-bg] .cal-cell { background: rgb(0 0 0 / 0.08); }
 :root:is([data-theme="blush"], [data-theme="forest"], [data-theme="deep-sea"], [data-theme="plum"], [data-theme="slate"])[data-bg] .cal-cell:hover { background: rgb(0 0 0 / 0.14); }
 :root:is([data-theme="blush"], [data-theme="forest"], [data-theme="deep-sea"], [data-theme="plum"], [data-theme="slate"])[data-bg] .cal-cell.out { background: transparent; }
+
+/* Home's duration menu sits inside the capsule's glass, where its own blur cannot work: a nearly solid fill
+   (each theme's --glass-solid), so its text reads over any animated background */
+.home-cap .hc-menu { background: var(--glass-grain), var(--glass-solid); }

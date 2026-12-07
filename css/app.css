@@ -3242,9 +3242,12 @@ body[data-tab="clock"] .realtime {
 
 /* The duration menu: 25, 50, 60 and custom */
 .hc-dur-wrap { position: relative; }
+/* Opens above the duration button; .down (home.js) when there is no room above. While it is open the capsule is
+   lifted over the chips (its glass makes its own stacking context, which the menu cannot leave). */
+.home-cap.menu-open { position: relative; z-index: 40; }
 .hc-menu {
     position: absolute;
-    top: calc(100% + 8px);
+    bottom: calc(100% + 8px);
     right: 0;
     z-index: 30;
     display: flex;
@@ -4849,3 +4852,6 @@ body[data-tab="focus"].tasks-open:not(.clean):not(.aesthetic) .tasks-panel {
     .pf-coffee { width: auto; min-height: 44px; margin: 14px 18px 0; font-size: 15px; }
     .pf-bn-name { font-size: 12px; }
 }
+
+/* Home's duration menu: below the button when there is no room above (home.js) */
+.hc-menu.down { top: calc(100% + 8px); bottom: auto; }

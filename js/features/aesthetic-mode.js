@@ -196,6 +196,7 @@ document.addEventListener('visibilitychange', renderAesthetic);
 function setAesthetic(on) {
     if (on && document.body.dataset.tab !== 'focus') return;
     if (on && ui.theme !== 'animated') return;   // only with the Animated theme (its button is hidden otherwise)
+    if (on && document.fullscreenElement) return;   // full screen is Clean mode only (clean-mode.js)
     if (on === aesOpen) return;
     aesOpen = on;
     clearInterval(aesTick);
@@ -238,6 +239,6 @@ aesSkip.addEventListener('click', () => {
     renderAesthetic();
 });
 aesPill.addEventListener('click', () => setAesthetic(true));
-cleanPill.addEventListener('click', () => setClean(!document.body.classList.contains('clean')));
+cleanPill.addEventListener('click', toggleClean);   // Clean mode and full screen together (clean-mode.js)
 
 renderAestheticSettings();
