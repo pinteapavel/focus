@@ -21,6 +21,7 @@ const ui = Object.assign({
     animations: !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
 }, savedUi);
 if (typeof ui.animations !== 'boolean') ui.animations = true;
+if ('ambient' in ui) { delete ui.ambient; store.set('ui', ui); }   // the ambient sound left the site: no dead setting
 // Glow: a soft light in the accent colour at the bottom of Home and Focus. One value, Strong by default.
 // It shows only with these themes; with the others the choice is kept and comes back with them.
 const GLOW_LEVELS = ['off', 'soft', 'strong'];
@@ -49,9 +50,9 @@ for (const f of Object.keys(FONT_WEIGHTS)) {
 }
 if (!/^#[0-9a-f]{6}$/i.test(ui.accent)) ui.accent = DEFAULT_ACCENT;
 // Animated: the chosen video behind the site, with the colours of Dark (animated-theme.js). System left the list.
-const THEMES = ['animated', 'dark', 'light', 'graphite', 'paper', 'blush', 'vanilla', 'olive', 'forest', 'deep-sea', 'plum', 'slate', 'butter'];
+const THEMES = ['animated', 'dark', 'light', 'graphite', 'paper', 'blush', 'vanilla', 'olive', 'forest', 'deep-sea', 'plum', 'slate', 'butter', 'lime'];
 // More colours: the second row of colour themes, shown with the switch next to "Colors" (or while one is active)
-const MORE_THEMES = ['plum', 'slate', 'butter'];
+const MORE_THEMES = ['plum', 'slate', 'butter', 'lime'];
 
 // Colour themes: [background, text], the same values as --th-*-bg / --th-*-text in app.css. Their default accent is
 // the text or the background colour, whichever stands out more where the accent is drawn: on the theme's own
@@ -64,7 +65,8 @@ const THEME_COLORS = {
     'deep-sea': ['#156874', '#ede6e6'],
     plum: ['#37192c', '#fff3e5'],
     slate: ['#40434e', '#f8f4ef'],
-    butter: ['#ffedab', '#301c1b']
+    butter: ['#ffedab', '#301c1b'],
+    lime: ['#b8e548', '#30343f']
 };
 // Vanilla got new colours (Version 33): an accent still on its old default follows the new one
 if (ui.theme === 'vanilla' && ui.accent.toLowerCase() === '#282b4a') ui.accent = THEME_COLORS.vanilla[1];

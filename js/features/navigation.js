@@ -47,7 +47,6 @@ const tabParts = (tab) => ({
 const TAB_NAMES = { clock: 'Home', focus: 'Focus', stats: 'Stats', settings: 'Settings' };
 
 function showTab(tab) {
-    if (document.fullscreenElement && tab !== document.body.dataset.tab) return;   // full screen stays on Clean mode (clean-mode.js)
     if (tab !== 'clock' && tab !== 'focus') setClean(false);
     const prev = document.body.dataset.tab;
     // Every other change of tab: the old content is hidden at once (display: none, below) and the new one fades in.

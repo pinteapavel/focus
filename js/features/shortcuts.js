@@ -6,8 +6,7 @@ let swallowSpaceUp = false;
 
 document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
-        if (aesOpen) setAesthetic(false);
-        else if (document.body.classList.contains('clean')) setClean(false);
+        if (document.body.classList.contains('clean')) setClean(false);
         else if (settingsContainer.dataset.open) closeSettingsSection();   // phone: back to the Settings list
         else if (document.activeElement === taskInput) taskInput.blur();
         return;
@@ -18,11 +17,8 @@ document.addEventListener('keydown', (e) => {
 
     const key = e.key.toLowerCase();
     const onTimerTab = document.body.dataset.tab === 'focus';
-    // Aesthetic mode: only the timer keys work; A leaves it
-    if (aesOpen && !(e.key === ' ' || ['r', 's', 'a'].includes(key))) return;
-
-    if (key === 'a' && (aesOpen || document.body.dataset.tab === 'focus')) {
-        setAesthetic(!aesOpen);
+    if (key === 'w' && onTimerTab) {
+        setFlow(!flow);   // Timer | Flow (timer.js)
     } else if (e.key === ' ' && onTimerTab) {
         e.preventDefault();
         if (tag === 'BUTTON') swallowSpaceUp = true;

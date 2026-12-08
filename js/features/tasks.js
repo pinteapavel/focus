@@ -17,7 +17,7 @@ function updateCurrentLine() {
         currentLine.append('Working on: ', makeEl('b', '', t.text));
         currentLine.title = 'Change the task';
     } else {
-        currentLine.textContent = 'Pick a task, or just press Start.';
+        currentLine.textContent = flow ? 'Start and keep going as long as it flows.' : 'Pick a task, or just press Start.';
         currentLine.title = 'Open your to-do list';
     }
 }

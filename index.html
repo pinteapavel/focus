@@ -33,7 +33,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Sora:wght@100..800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/landing.css?v=10">
+    <link rel="stylesheet" href="css/landing.css?v=11">
     <link rel="stylesheet" href="css/feedback.css?v=2">
     <link rel="stylesheet" href="css/glass.css?v=8">
 </head>
@@ -54,6 +54,23 @@
     </header>
 
     <main id="top">
+        <!-- Phones (under 700px): Clockus Lite's landing. "Send to my computer" first, then "Use it on this phone" -->
+        <section class="wrap lite-hero" aria-labelledby="lite-title">
+            <h1 id="lite-title">Focus, without the noise.</h1>
+            <p class="lead">A calm focus timer with tasks, streaks and animated backgrounds. Made for your computer.</p>
+            <div class="lite-preview" aria-hidden="true">
+                <span class="lite-dots"><i></i><i></i><i></i></span>
+                <img src="backgrounds/samurai.jpg" alt="" width="1920" height="1080" decoding="async">
+                <span class="lite-time">24:12</span>
+                <span class="lite-play">&#9654; 0:04</span>
+            </div>
+            <ul class="lite-tags" aria-label="Clockus is">
+                <li>Free</li><li>No ads</li><li>Works offline</li><li>Syncs</li>
+            </ul>
+            <button class="btn primary lite-send" id="lite-send" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 20h8"/></svg>Send to my computer</button>
+            <a class="btn lite-use" href="app">Use it on this phone</a>
+            <p class="note" id="lite-status" role="status">We&rsquo;ll never send you anything else.</p>
+        </section>
         <section class="wrap hero">
             <div class="hero-text">
                 <p class="deleted-note" id="deleted-note" role="status" hidden>Your account was deleted.</p>
@@ -106,7 +123,7 @@
                         <div class="tp-modes"><span class="on">Clean</span><span>Aesthetic</span></div>
                     </div>
                     <h3><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>Focus</h3>
-                    <p>A Pomodoro timer with Clean or Aesthetic mode, gentle alerts and your own session length.</p>
+                    <p>A Pomodoro timer or Flow that counts up, Clean mode, gentle alerts and your own session length.</p>
                 </article>
                 <article class="card tab-card">
                     <div class="tab-preview tp-tasks" aria-hidden="true">
@@ -134,7 +151,6 @@
                 </div>
                 <ul class="chips">
                 <li>Space · R · N shortcuts</li>
-                <li>Ambient sounds</li>
                 <li>Timer alerts</li>
                 <li>Daily and weekly goals</li>
                 <li>Sign in with Google to sync</li>
@@ -147,7 +163,7 @@
             <div class="wrap">
                 <p class="eyebrow">THEMES</p>
                 <h2 class="themes-title">Make it yours.</h2>
-                <p class="lead small">Ten themes, animated backgrounds with quiet ambient sounds, frosted glass panels, seasonal specials, and an accent color that is all yours.</p>
+                <p class="lead small">Ten themes, animated backgrounds, frosted glass panels, seasonal specials, and an accent color that is all yours.</p>
                 <ul class="theme-row">
                     <li><div aria-hidden="true" class="theme-tile th-animated"><span>12:34</span></div>Animated</li>
                     <li><div aria-hidden="true" class="theme-tile" style="--bg:#000;--fg:#f2f2f2"><span>12:34</span></div>Dark</li>
@@ -242,6 +258,27 @@
             document.getElementById('deleted-note').hidden = false;
             history.replaceState(null, '', location.pathname + location.hash);
         }
+    </script>
+    <script>
+        // Phones: "Send to my computer" opens the phone's own share sheet with the app's link; without one, the link
+        // is copied. Nothing is stored.
+        (function () {
+            var btn = document.getElementById('lite-send');
+            var status = document.getElementById('lite-status');
+            var url = 'https://clockus.live/app';
+            function copied(ok) {
+                status.textContent = ok ? 'Link copied' : 'Copy this link: ' + url;
+            }
+            btn.addEventListener('click', function () {
+                if (navigator.share) {
+                    navigator.share({ title: 'Clockus', text: 'Open Clockus on your computer', url: url }).catch(function () {});
+                } else if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(url).then(function () { copied(true); }, function () { copied(false); });
+                } else {
+                    copied(false);
+                }
+            });
+        })();
     </script>
     <script src="js/feedback.js?v=1"></script>
 </body>

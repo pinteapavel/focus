@@ -33,9 +33,9 @@
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@200..800&display=swap" rel="stylesheet">
     <script>try{var u=JSON.parse(localStorage.getItem('ui')||'{}');var r=document.documentElement;var first=true;try{for(var i=0;i<localStorage.length;i++){if(!/^sb-/.test(localStorage.key(i))){first=false;break}}}catch(e){first=false}window.clockusFirstVisit=first;var t=u.theme||(first?'animated':'dark');if(t==='wine')t='blush';if(t==='electric-blue')t='deep-sea';if(t==='system')t='dark';r.dataset.theme=t;r.dataset.bg='solid';var f=['sora','dmsans','bricolage'].indexOf(u.font)>-1?u.font:'sora';r.dataset.font=f;var w=u.weights&&u.weights[f];if(w)r.style.setProperty('--clock-weight',w);if(u.textWeight)r.style.setProperty('--w',u.textWeight);r.dataset.animations=u.animations===false?'off':'on';r.dataset.clockShadow=u.clockShadow==='on'?'on':'off';var mq=function(q){return window.matchMedia&&matchMedia(q).matches};var g=u.glass;if(mq('(prefers-reduced-transparency: reduce)'))g='off';else if(['off','soft','strong'].indexOf(g)<0)g=mq('(max-width: 600px)')?'soft':'strong';r.dataset.glass=g;if((navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=4)r.dataset.lowpower='';}catch(e){}</script>
     <script>window.addEventListener('error',function(e){var el=document.getElementById('build-info');var msg=' \u00b7 Error: '+e.message+' ('+String(e.filename||'').split('/').pop().split('?')[0]+' line '+(e.lineno||'?')+')';if(el&&el.textContent.indexOf(msg)<0){el.textContent+=msg;}});</script>
-    <link rel="stylesheet" href="css/app.css?v=93">
+    <link rel="stylesheet" href="css/app.css?v=103">
     <link rel="stylesheet" href="css/feedback.css?v=2">
-    <link rel="stylesheet" href="css/glass.css?v=20">
+    <link rel="stylesheet" href="css/glass.css?v=22">
 </head>
 <body data-mode="focus" data-tab="clock">
     <header class="topbar">
@@ -162,9 +162,11 @@
             <button class="mode-pill" id="clean-pill" type="button" aria-pressed="false">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>Clean mode <kbd>F</kbd>
             </button>
-            <button class="mode-pill aes-pill" id="aes-pill" type="button" aria-pressed="false">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4l1.6 4.4L16 10l-4.4 1.6L10 16l-1.6-4.4L4 10l4.4-1.6z"/><path d="M18 14l.8 2.2L21 17l-2.2.8L18 20l-.8-2.2L15 17l2.2-.8z"/></svg>Aesthetic mode <kbd>A</kbd>
-            </button>
+            <!-- Timer or Flow (key W): Flow counts up from 00:00 until you end it (timer.js) -->
+            <div class="seg flow-switch" id="flow-switch" role="group" aria-label="Timer or Flow (W)">
+                <button type="button" data-timer-choice="timer" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7"/><path d="M12 10v3.5l2 1.5M10 3h4"/></svg>Timer</button>
+                <button type="button" data-timer-choice="flow" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12c2.5-4 5.5-4 8 0s5.5 4 8 0"/></svg>Flow</button>
+            </div>
         </div>
         <!-- Focus: the top priority task and its countdown, above the timer (countdown.js) -->
         <div class="cd-focus" id="cd-focus" hidden></div>
@@ -173,6 +175,35 @@
     </div>
 
     <div class="below">
+        <!-- Clockus Lite (phones, under 700px): Today, in place of Home (lite.js) -->
+        <section class="lite-today" id="lite-today" aria-labelledby="lt-hello">
+            <div class="lt-head">
+                <div>
+                    <p class="lt-date" id="lt-date"></p>
+                    <h2 class="lt-hello" id="lt-hello">Hello</h2>
+                </div>
+                <span class="lt-streak" id="lt-streak"></span>
+            </div>
+            <div class="lite-card lt-full" id="lt-full">
+                <span class="lite-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 20h8"/></svg></span>
+                <div class="lite-card-text">
+                    <strong>Full Clockus is on your computer</strong>
+                    <p>Animated backgrounds and the Tasks panel.</p>
+                    <button class="lite-link" type="button" data-lite-send>Send link &rarr;</button>
+                </div>
+                <button class="lite-x" id="lt-full-x" type="button" aria-label="Hide for two weeks">&times;</button>
+            </div>
+            <section class="lt-tasks" aria-labelledby="lt-tasks-title">
+                <div class="lt-tasks-head"><h3 id="lt-tasks-title">Today</h3><span id="lt-left"></span></div>
+                <ul class="lt-list" id="lt-list"></ul>
+                <form class="lt-add" id="lt-add-form">
+                    <span aria-hidden="true">+</span>
+                    <input id="lt-add" type="text" maxlength="200" placeholder="Add a task" aria-label="Add a task for today" autocomplete="off" enterkeyhint="done">
+                </form>
+            </section>
+            <button class="lt-start" id="lt-start" type="button"></button>
+        </section>
+
         <!-- Home: Up next and the chips (home.js) -->
         <div class="home-container" id="home-container">
             <div class="home-cap" id="home-cap" role="group" aria-label="Up next"></div>
@@ -196,6 +227,16 @@
                 <button class="btn mp-open" id="mp-open" type="button" aria-label="Open miniplayer" data-tip="Open miniplayer" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><rect x="11.5" y="11.5" width="7" height="5.5" rx="1.2" fill="currentColor" stroke="none"/></svg></button>   <!-- the floating window, where the browser has it (miniplayer.js) -->
                 <button class="btn tasks-btn" id="tasks-btn" type="button" aria-controls="tasks-panel" aria-expanded="false" title="Tasks (N)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg>Tasks <span class="tasks-btn-count" id="tasks-btn-count"></span></button>   <!-- opens the task list (tasks-panel.js) -->
                 <button class="btn" id="skip-btn" hidden>Skip break</button>
+            </div>
+
+            <!-- Clockus Lite: after the 1st, 3rd and 10th finished session on a phone, then never again (lite.js) -->
+            <div class="lite-card lite-nudge" id="lite-nudge" role="status" hidden>
+                <strong>Nice session. Try the full version?</strong>
+                <p>On your computer you get the big timer with animated backgrounds, and your tasks are already there.</p>
+                <div class="lite-nudge-btns">
+                    <button class="btn primary" type="button" data-lite-send><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 20h8"/></svg>Send link</button>
+                    <button class="btn lite-not-now" id="lite-nudge-no" type="button">Not now</button>
+                </div>
             </div>
 
             <button class="goal-line" id="goal-line" type="button" hidden>
@@ -231,6 +272,16 @@
         </div>
 
         <div class="stats-container" id="stats-container">
+            <!-- Clockus Lite: this week in big numbers and seven bars (lite.js) -->
+            <section class="lite-stats" aria-labelledby="ls-title">
+                <h2 class="ls-title" id="ls-title">This week</h2>
+                <div class="ls-cards">
+                    <div class="ls-card"><span class="ls-val" id="ls-focus">0m</span><span class="ls-label">Focus time</span></div>
+                    <div class="ls-card"><span class="ls-val" id="ls-streak">0 days</span><span class="ls-label">Streak</span></div>
+                </div>
+                <div class="ls-bars" id="ls-bars" role="img"></div>
+                <p class="lite-card ls-note"><span class="lite-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 20h8"/></svg></span>The full year map and records are on your computer.</p>
+            </section>
             <section class="goals" aria-labelledby="goals-title">
                 <div class="goals-head">
                     <h2 class="goals-title" id="goals-title">Goals</h2>
@@ -355,6 +406,15 @@
             <div class="set-layout">
                 <nav class="set-nav" aria-label="Settings categories">
                     <h2 class="set-title">Settings</h2>
+                    <!-- A wide screen (board "Settings, idea A"): search and seven categories, one shown at a time; a phone keeps the list below (settings.js) -->
+                    <label class="set-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input type="search" id="set-search" placeholder="Search settings" aria-label="Search settings" autocomplete="off" spellcheck="false"></label>
+                    <button class="set-nav-item set-cat" type="button" data-sec="look"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" fill="currentColor"/></svg>Look</button>
+                    <button class="set-nav-item set-cat" type="button" data-sec="clock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>Clock</button>
+                    <button class="set-nav-item set-cat" type="button" data-sec="focus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/></svg>Focus</button>
+                    <button class="set-nav-item set-cat" type="button" data-sec="alerts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5h4"/></svg>Alerts</button>
+                    <button class="set-nav-item set-cat" type="button" data-sec="shortcuts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M7 10h.01M11 10h.01M15 10h.01M8 14h8"/></svg>Shortcuts</button>
+                    <button class="set-nav-item set-cat" type="button" data-sec="account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="3.5"/><path d="M5 19.5c1.2-3.2 3.8-4.8 7-4.8s5.8 1.6 7 4.8"/></svg>Account</button>
+                    <button class="set-nav-item set-cat" type="button" data-sec="help"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.7 9.5a2.4 2.4 0 1 1 3.3 2.2c-.6.3-1 .8-1 1.5v.3M12 16.5h.01"/></svg>Help</button>
                     <button class="set-nav-item" type="button" data-sec="appearance"><span>Appearance</span><span class="set-nav-sum" id="sum-appearance"></span></button>
                     <button class="set-nav-item" type="button" data-sec="clock"><span>Clock and time</span><span class="set-nav-sum" id="sum-clock"></span></button>
                     <button class="set-nav-item" type="button" data-sec="timer-alerts"><span>Timer alerts</span><span class="set-nav-sum" id="sum-timer-alerts"></span></button>
@@ -362,7 +422,7 @@
                     <button class="set-nav-item" type="button" data-sec="shortcuts"><span>Shortcuts</span><span class="set-nav-sum"></span></button>
                     <button class="set-nav-item" type="button" data-sec="account"><span>Account and data</span><span class="set-nav-sum" id="sum-account"></span></button>
                     <button class="set-nav-item" type="button" data-sec="help"><span>Help</span><span class="set-nav-sum">Feedback</span></button>
-                    <p class="set-version">Clockus · <span id="build-info">Version 33</span></p>
+                    <p class="set-version" data-row="version">Clockus · <span id="build-info">Version 33</span></p>
                 </nav>
 
                 <div class="set-main">
@@ -371,9 +431,9 @@
                         <button class="set-back" type="button">&lsaquo; Settings</button>
                         <div class="set-card-head"><h3 id="set-h-appearance">Appearance</h3><span>how Clockus looks</span></div>
 
-                        <div class="set-label" id="theme-label">Theme</div>
+                        <div class="set-label" id="theme-label" data-row="theme">Theme</div>
                         <!-- Two rows: Classic and Colors (on a phone, two cards per row in the same order) -->
-                        <div class="set-themes" role="group" aria-labelledby="theme-label">
+                        <div class="set-themes" role="group" aria-labelledby="theme-label" data-row="theme">
                             <div class="set-sublabel">Classic</div>
                             <button class="set-tile" type="button" data-theme-choice="animated"><span class="set-prev prev-animated" id="prev-animated"><span class="prev-live" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8.5 5.8v12.4a.8.8 0 0 0 1.2.7l9.6-6.2a.8.8 0 0 0 0-1.4L9.7 5.1a.8.8 0 0 0-1.2.7z"/></svg>Live</span><span class="prev-time">12:34</span><span class="prev-line"></span></span><span class="set-tile-row"><span class="set-tile-name">Animated</span><span class="set-tile-note">your video</span></span></button>
                             <button class="set-tile" type="button" data-theme-choice="dark"><span class="set-prev prev-dark"><span class="prev-time">12:34</span><span class="prev-line"></span></span><span class="set-tile-row"><span class="set-tile-name">Dark</span><span class="set-dots" aria-hidden="true"><i></i><i></i></span></span></button>
@@ -391,13 +451,13 @@
                             <button class="set-tile set-more-tile" type="button" data-theme-choice="plum"><span class="set-prev prev-plum"><span class="prev-time">12:34</span><span class="prev-line"></span></span><span class="set-tile-row"><span class="set-tile-name">Plum</span><span class="set-new">New</span><span class="set-dots" aria-hidden="true"><i></i><i></i></span></span></button>
                             <button class="set-tile set-more-tile" type="button" data-theme-choice="slate"><span class="set-prev prev-slate"><span class="prev-time">12:34</span><span class="prev-line"></span></span><span class="set-tile-row"><span class="set-tile-name">Slate</span><span class="set-new">New</span><span class="set-dots" aria-hidden="true"><i></i><i></i></span></span></button>
                             <button class="set-tile set-more-tile" type="button" data-theme-choice="butter"><span class="set-prev prev-butter"><span class="prev-time">12:34</span><span class="prev-line"></span></span><span class="set-tile-row"><span class="set-tile-name">Butter</span><span class="set-new">New</span><span class="set-dots" aria-hidden="true"><i></i><i></i></span></span></button>
-                            <div class="set-tile set-soon set-more-tile" aria-hidden="true"><span class="set-prev">Coming soon</span><span class="set-tile-row">&nbsp;</span></div>
+                            <button class="set-tile set-more-tile" type="button" data-theme-choice="lime"><span class="set-prev prev-lime"><span class="prev-time">12:34</span><span class="prev-line"></span></span><span class="set-tile-row"><span class="set-tile-name">Lime</span><span class="set-new">New</span><span class="set-dots" aria-hidden="true"><i></i><i></i></span></span></button>
                             <div class="set-tile set-soon set-more-tile" aria-hidden="true"><span class="set-prev">Coming soon</span><span class="set-tile-row">&nbsp;</span></div>
                         </div>
 
-                        <!-- The Animated theme's video: the same choice as Aesthetic mode (animated-theme.js). Dimmed with another theme; a tap switches to Animated -->
-                        <div class="set-anim-label" id="anim-label">Animated background <span>used by the Animated theme</span></div>
-                        <div class="set-anim" id="set-anim" role="group" aria-labelledby="anim-label">
+                        <!-- The Animated theme's video (animated-theme.js). Dimmed with another theme; a tap switches to Animated -->
+                        <div class="set-anim-label" id="anim-label" data-row="theme">Animated background <span>used by the Animated theme</span></div>
+                        <div class="set-anim" id="set-anim" role="group" aria-labelledby="anim-label" data-row="theme">
                             <button class="set-tile" type="button" data-anim-scene="samurai"><span class="set-prev prev-samurai"></span><span class="set-tile-name">Samurai</span></button>
                             <button class="set-tile" type="button" data-anim-scene="rainy-garden"><span class="set-prev prev-rainy-garden"></span><span class="set-tile-name">Rainy garden</span></button>
                             <button class="set-tile" type="button" data-anim-scene="cherry-grove"><span class="set-prev prev-cherry-grove"></span><span class="set-tile-name">Cherry Grove</span></button>
@@ -407,8 +467,8 @@
                         </div>
 
                         <!-- Christmas Specials: same cards as above. A card stays disabled until its video is on the site (AES_XMAS_READY in aesthetic-mode.js) -->
-                        <div class="set-anim-label" id="xmas-label">Christmas Specials <span>6 seasonal animated backgrounds</span></div>
-                        <div class="set-anim set-xmas" role="group" aria-labelledby="xmas-label">
+                        <div class="set-anim-label" id="xmas-label" data-row="theme">Christmas Specials <span>6 seasonal animated backgrounds</span></div>
+                        <div class="set-anim set-xmas" role="group" aria-labelledby="xmas-label" data-row="theme">
                             <button class="set-tile" type="button" data-anim-scene="christmas"><span class="set-prev prev-christmas"></span><span class="set-tile-name">Christmas</span></button>
                             <button class="set-tile" type="button" data-anim-scene="minecraft-fireplace"><span class="set-prev prev-minecraft-fireplace"></span><span class="set-tile-name">Minecraft Fireplace</span></button>
                             <button class="set-tile" type="button" data-anim-scene="adventure-time"><span class="set-prev prev-adventure-time"></span><span class="set-tile-name">Adventure Time</span></button>
@@ -416,8 +476,16 @@
                             <button class="set-tile" type="button" data-anim-scene="winter-evening"><span class="set-prev prev-winter-evening"></span><span class="set-tile-name">Winter Evening</span></button>
                             <button class="set-tile" type="button" data-anim-scene="northern-landscape"><span class="set-prev prev-northern-landscape"></span><span class="set-tile-name">Northern Landscape</span></button>
                         </div>
+                        <!-- Dim: over the animated background in Clean mode (aesthetic-mode.js; was in Aesthetic mode, same saved value) -->
+                        <div class="set-row" id="dim-row" data-row="dim">
+                            <div class="set-row-text" data-off-why="Only on animated backgrounds"><label for="aes-dim">Dim the background</label><p>In Clean mode on the Animated theme. Keeps the timer readable on bright animations.</p></div>
+                            <div class="set-range">
+                                <input type="range" id="aes-dim" min="0" max="100" step="5">
+                                <div class="set-range-ends"><span>Off</span><span>Dark</span></div>
+                            </div>
+                        </div>
 
-                        <div class="set-row">
+                        <div class="set-row" data-row="accent">
                             <div class="set-row-text"><div>Accent color</div><p>Used for the streak, progress and highlights.</p></div>
                             <div class="swatches">
                                 <button class="swatch" type="button" data-color="#5b21b6" aria-label="Violet"></button>
@@ -430,7 +498,7 @@
                             </div>
                         </div>
                         <!-- Glass: how frosted panels and buttons look (css/glass.css); every theme. Off when the device asks for less transparency (appearance.js) -->
-                        <div class="set-row" id="glass-row">
+                        <div class="set-row" id="glass-row" data-row="glass">
                             <div class="set-row-text"><div id="glass-label">Glass <span class="new-badge">New</span></div><p id="glass-note">How strongly panels and buttons look like frosted glass. Applies on every theme.</p></div>
                             <div class="seg" role="group" aria-labelledby="glass-label">
                                 <button type="button" data-glass-choice="off">Off</button>
@@ -439,8 +507,8 @@
                             </div>
                         </div>
                         <!-- Glow: only with Dark, Light, Graphite and Paper; dimmed with the other themes (appearance.js) -->
-                        <div class="set-row" id="glow-row">
-                            <div class="set-row-text"><div id="glow-label">Glow <span class="new-badge">New</span></div><p>A soft light at the bottom of Home and Focus, in your accent color.</p></div>
+                        <div class="set-row" id="glow-row" data-row="glow">
+                            <div class="set-row-text" data-off-why="Only on Dark, Light, Graphite and Paper"><div id="glow-label">Glow <span class="new-badge">New</span></div><p>A soft light at the bottom of Home and Focus, in your accent color.</p></div>
                             <div class="seg" role="group" aria-labelledby="glow-label">
                                 <button type="button" data-glow-choice="off">Off</button>
                                 <button type="button" data-glow-choice="soft">Soft</button>
@@ -448,21 +516,21 @@
                             </div>
                         </div>
                         <!-- Clock shadow: a soft shadow behind the big clock on Home and the big timer on Focus; Off by default (appearance.js, app.css) -->
-                        <div class="set-row">
+                        <div class="set-row" data-row="clock-shadow">
                             <div class="set-row-text"><div id="clock-shadow-label">Clock shadow</div><p>A soft shadow behind the big clock on Home and the timer on Focus.</p></div>
                             <div class="seg" role="group" aria-labelledby="clock-shadow-label">
                                 <button type="button" data-clock-shadow-choice="off">Off</button>
                                 <button type="button" data-clock-shadow-choice="on">On</button>
                             </div>
                         </div>
-                        <div class="set-row">
+                        <div class="set-row" data-row="text-weight">
                             <div class="set-row-text"><label for="text-weight-range">Text weight</label><p>Thickness of all text on the site.</p></div>
                             <div class="set-range">
                                 <input type="range" id="text-weight-range" min="0" max="7" step="1">
                                 <div class="set-range-ends"><span>Thin</span><span>Bold</span></div>
                             </div>
                         </div>
-                        <div class="set-row">
+                        <div class="set-row" data-row="animations">
                             <div class="set-row-text"><label for="animations-switch">Animations</label><p>Fades between tabs and the floating clock.</p>
                                 <p id="motion-note" hidden>Your system asks for reduced motion, so animations start off.</p></div>
                             <input type="checkbox" class="set-toggle" id="animations-switch">
@@ -476,37 +544,6 @@
                         </div>
                         <p class="mo-foot">The previews move by themselves. With Animations off, or when your device asks for less motion, digits change instantly.</p>
 
-                        <div class="set-label" id="aes-label">Aesthetic mode <span class="new-badge">New</span></div>
-                        <div class="set-row">
-                            <div class="set-row-text"><label for="aes-min-switch">Minimise the widget</label><p>Shrinks to ring and time after 5 seconds.</p></div>
-                            <input type="checkbox" class="set-toggle" id="aes-min-switch">
-                        </div>
-                        <div class="set-row">
-                            <div class="set-row-text"><label for="aes-dim">Dim the background</label><p>Keeps the timer readable on bright animations.</p></div>
-                            <div class="set-range">
-                                <input type="range" id="aes-dim" min="0" max="100" step="5">
-                                <div class="set-range-ends"><span>Off</span><span>Dark</span></div>
-                            </div>
-                        </div>
-                        <div class="set-row">
-                            <div class="set-row-text"><label for="ambient-switch">Ambient sound <span class="new-badge">New</span></label><p>A quiet sound that matches the background, only in Aesthetic mode. Same switch as the speaker button, and off until you turn it on.</p></div>
-                            <input type="checkbox" class="set-toggle" id="ambient-switch">
-                        </div>
-                        <div class="set-row">
-                            <div class="set-row-text"><label for="ambient-volume">Volume</label><p>Applies to every background.</p></div>
-                            <div class="set-range">
-                                <input type="range" id="ambient-volume" aria-label="Ambient sound volume" min="0" max="100" step="5">
-                                <div class="set-range-ends"><span>Quiet</span><span id="ambient-pct"></span></div>
-                            </div>
-                        </div>
-                        <div class="set-row">
-                            <div class="set-row-text"><div>Sound follows the background</div><p>Change the background and the sound changes with it. There is no separate choice.</p></div>
-                            <span class="set-muted-text">Automatic</span>
-                        </div>
-                        <div class="set-row">
-                            <div class="set-row-text"><div>Enter with a key</div><p>Press A on the Focus tab to switch, A or Esc to leave.</p></div>
-                            <kbd>A</kbd>
-                        </div>
                     </section>
 
                     <!-- Clock and time -->
@@ -521,21 +558,21 @@
                                 <button class="font-tile" type="button" data-font-choice="bricolage"><span class="font-prev f-bricolage">12:34</span><span>Bricolage</span></button>
                             </div>
                         </div>
-                        <div class="set-row" id="weight-row">
+                        <div class="set-row" id="weight-row" data-row="weight">
                             <div class="set-row-text"><label for="weight-range">Clock weight</label><p id="weight-name"></p></div>
                             <div class="set-range">
                                 <input type="range" id="weight-range" min="0" max="7" step="1">
                                 <div class="set-range-ends"><span>Thin</span><span>Bold</span></div>
                             </div>
                         </div>
-                        <div class="set-row">
+                        <div class="set-row" data-row="format">
                             <div class="set-row-text"><div id="format-label">Time format</div></div>
                             <div class="seg" role="group" aria-labelledby="format-label">
                                 <button type="button" data-format-choice="12">12h</button>
                                 <button type="button" data-format-choice="24">24h</button>
                             </div>
                         </div>
-                        <div class="set-row">
+                        <div class="set-row" data-row="seconds">
                             <div class="set-row-text"><label for="seconds-switch">Show seconds</label></div>
                             <input type="checkbox" class="set-toggle" id="seconds-switch">
                         </div>
@@ -545,25 +582,25 @@
                     <section class="set-card" id="set-timer-alerts" data-sec="timer-alerts" aria-labelledby="set-h-timer-alerts">
                         <button class="set-back" type="button">&lsaquo; Settings</button>
                         <div class="set-card-head"><h3 id="set-h-timer-alerts">Timer alerts</h3><span>the tab title and session end</span></div>
-                        <div class="set-row">
+                        <div class="set-row" data-row="ta-title">
                             <div class="set-row-text"><label for="ta-title">Show the timer in the tab title</label><p>Time left and what is happening.</p></div>
                             <input type="checkbox" class="set-toggle" id="ta-title">
                         </div>
-                        <div class="set-row">
+                        <div class="set-row" data-row="ta-sound">
                             <div class="set-row-text"><label for="ta-sound">Sound when a session ends</label><p>The same soft chime as the reminder.</p></div>
                             <input type="checkbox" class="set-toggle" id="ta-sound">
                         </div>
-                        <div class="set-row" id="ta-volume-row">
+                        <div class="set-row" id="ta-volume-row" data-row="ta-volume">
                             <div class="set-row-text"><label for="ta-volume">Volume</label></div>
                             <div class="set-range">
                                 <input type="range" id="ta-volume" aria-label="Timer alert volume" min="0" max="100" step="5">
                             </div>
                         </div>
-                        <div class="set-row">
+                        <div class="set-row" data-row="ta-flash">
                             <div class="set-row-text"><label for="ta-flash">Flash the title when time is up</label><p>Until you come back to the tab.</p></div>
                             <input type="checkbox" class="set-toggle" id="ta-flash">
                         </div>
-                        <div class="set-row">
+                        <div class="set-row" data-row="ta-notify">
                             <div class="set-row-text"><label for="ta-notify">Browser notification</label><p id="ta-notify-note">Your browser asks for permission the first time you turn this on.</p></div>
                             <input type="checkbox" class="set-toggle" id="ta-notify">
                         </div>
@@ -573,11 +610,11 @@
                     <section class="set-card" id="set-notifications" data-sec="notifications" aria-labelledby="set-h-notifications">
                         <button class="set-back" type="button">&lsaquo; Settings</button>
                         <div class="set-card-head"><h3 id="set-h-notifications">Notifications</h3><span>reminders while Clockus is open</span></div>
-                        <div class="set-row">
+                        <div class="set-row" data-row="reminder">
                             <div class="set-row-text"><label for="rem-switch">Top priority reminder <span class="new-badge">New</span></label><p>Reminds you of the task while Clockus is open.</p></div>
                             <input type="checkbox" class="set-toggle" id="rem-switch">
                         </div>
-                        <div class="set-row rem-dep">
+                        <div class="set-row rem-dep" data-row="reminder">
                             <div class="set-row-text"><div id="rem-every-label">Every</div><p>How often the reminder appears.</p></div>
                             <div class="seg" role="group" aria-labelledby="rem-every-label">
                                 <button type="button" data-rem-every="30">30 min</button>
@@ -586,11 +623,11 @@
                                 <button type="button" data-rem-every="180">3 h</button>
                             </div>
                         </div>
-                        <div class="set-row rem-dep">
+                        <div class="set-row rem-dep" data-row="reminder">
                             <div class="set-row-text"><label for="rem-wait">Wait during focus sessions</label><p>Holds the reminder until the timer is paused or on a break.</p></div>
                             <input type="checkbox" class="set-toggle" id="rem-wait">
                         </div>
-                        <div class="set-row rem-dep">
+                        <div class="set-row rem-dep" data-row="reminder">
                             <div class="set-row-text"><div id="rem-show-label">Show for</div><p>How long the ring takes to fill.</p></div>
                             <div class="seg" role="group" aria-labelledby="rem-show-label">
                                 <button type="button" data-rem-show="5">5 s</button>
@@ -598,11 +635,11 @@
                                 <button type="button" data-rem-show="12">12 s</button>
                             </div>
                         </div>
-                        <div class="set-row rem-dep">
+                        <div class="set-row rem-dep" data-row="reminder">
                             <div class="set-row-text"><label for="rem-sound">Sound</label><p>A short, quiet chime when the reminder appears.</p></div>
                             <input type="checkbox" class="set-toggle" id="rem-sound">
                         </div>
-                        <div class="set-row" id="rem-volume-row">
+                        <div class="set-row" id="rem-volume-row" data-row="reminder">
                             <div class="set-row-text"><label for="rem-volume">Volume</label><p>Plays a preview when you let go.</p></div>
                             <div class="set-range">
                                 <input type="range" id="rem-volume" aria-label="Reminder volume" min="0" max="100" step="5">
@@ -610,8 +647,8 @@
                             </div>
                         </div>
 
-                        <div class="set-label">Coming up <span class="new-badge">New</span></div>
-                        <div class="set-row">
+                        <div class="set-label" data-row="coming-up">Coming up <span class="new-badge">New</span></div>
+                        <div class="set-row" data-row="coming-up">
                             <div class="set-row-text"><div id="cu-morning-label">Morning summary</div><p>Today's tasks, once a day.</p></div>
                             <div class="seg" role="group" aria-labelledby="cu-morning-label">
                                 <button type="button" data-cu-morning="open">On open</button>
@@ -619,7 +656,7 @@
                                 <button type="button" data-cu-morning="off">Off</button>
                             </div>
                         </div>
-                        <div class="set-row">
+                        <div class="set-row" data-row="coming-up">
                             <div class="set-row-text"><div id="cu-evening-label">Evening lookahead</div><p>Tomorrow's tasks.</p></div>
                             <div class="seg" role="group" aria-labelledby="cu-evening-label">
                                 <button type="button" data-cu-evening="20:00">20:00</button>
@@ -627,39 +664,35 @@
                                 <button type="button" data-cu-evening="off">Off</button>
                             </div>
                         </div>
-                        <div class="set-row">
+                        <div class="set-row" data-row="coming-up">
                             <div class="set-row-text"><label for="cu-overdue">Overdue reminder</label><p>Only when tasks were left behind.</p></div>
                             <input type="checkbox" class="set-toggle" id="cu-overdue">
                         </div>
-                        <div class="set-row">
+                        <div class="set-row" data-row="coming-up">
                             <div class="set-row-text"><label for="cu-quiet">Stay quiet when nothing is planned</label><p>Always on, so you never see an empty notification.</p></div>
                             <input type="checkbox" class="set-toggle" id="cu-quiet" checked disabled>
                         </div>
 
-                        <div class="set-label">Countdown <span class="new-badge">New</span></div>
-                        <div class="set-row">
+                        <div class="set-label" data-row="countdown">Countdown <span class="new-badge">New</span></div>
+                        <div class="set-row" data-row="countdown">
                             <div class="set-row-text"><label for="cd-show">Show a countdown for my top task</label><p>On Home, on the Focus tab and in the list.</p></div>
                             <input type="checkbox" class="set-toggle" id="cd-show">
                         </div>
-                        <div class="set-row">
-                            <div class="set-row-text"><label for="cd-aes">Show it in Aesthetic mode</label><p>A single line of text under the timer.</p></div>
-                            <input type="checkbox" class="set-toggle" id="cd-aes">
-                        </div>
-                        <div class="set-row">
+                        <div class="set-row" data-row="countdown">
                             <div class="set-row-text"><label for="cd-remind">Remind me when time is almost up</label><p>A notification 1 day, 1 hour and 10 minutes before.</p></div>
                             <input type="checkbox" class="set-toggle" id="cd-remind">
                         </div>
 
-                        <div class="set-label">Goal reached <span class="new-badge">New</span></div>
-                        <div class="set-row">
+                        <div class="set-label" data-row="goal">Goal reached <span class="new-badge">New</span></div>
+                        <div class="set-row" data-row="goal">
                             <div class="set-row-text"><label for="ga-switch">Goal animation</label><p>When you reach the daily or weekly goal. Once per goal.</p></div>
                             <input type="checkbox" class="set-toggle" id="ga-switch">
                         </div>
-                        <div class="set-row" id="ga-sound-row">
+                        <div class="set-row" id="ga-sound-row" data-row="goal">
                             <div class="set-row-text"><label for="ga-sound">Sound</label><p>A very soft chime. Off by default.</p></div>
                             <input type="checkbox" class="set-toggle" id="ga-sound">
                         </div>
-                        <div class="set-row">
+                        <div class="set-row" data-row="goal">
                             <div class="set-row-text"><div>Reduce motion</div><p>On: no light or halo. The bar just fills and the label changes.</p></div>
                             <span class="ga-system">Follows your system</span>
                         </div>
@@ -669,10 +702,10 @@
                     <section class="set-card" id="set-shortcuts" data-sec="shortcuts" aria-labelledby="set-h-shortcuts">
                         <button class="set-back" type="button">&lsaquo; Settings</button>
                         <div class="set-card-head"><h3 id="set-h-shortcuts">Shortcuts</h3><span>keyboard</span></div>
-                        <dl class="set-keys">
+                        <dl class="set-keys" data-row="keys">
                             <div><dt>Start / pause</dt><dd><kbd>Space</kbd></dd></div>
                             <div><dt>Clean mode</dt><dd><kbd>F</kbd></dd></div>
-                            <div><dt>Aesthetic mode</dt><dd><kbd>A</kbd></dd></div>
+                            <div><dt>Timer or Flow</dt><dd><kbd>W</kbd></dd></div>
                             <div><dt>Reset</dt><dd><kbd>R</kbd></dd></div>
                             <div><dt>Close</dt><dd><kbd>Esc</kbd></dd></div>
                             <div><dt>New task</dt><dd><kbd>N</kbd></dd></div>
@@ -685,7 +718,7 @@
                     <section class="set-card" id="set-account" data-sec="account" aria-labelledby="set-h-account">
                         <button class="set-back" type="button">&lsaquo; Settings</button>
                         <div class="set-card-head"><h3 id="set-h-account">Account and data</h3><span>sync and backup</span></div>
-                        <div class="set-row">
+                        <div class="set-row" data-row="account">
                             <div class="set-row-text">
                                 <div>Google account</div>
                                 <p id="account-note">Sign in to keep your timer, tasks and focus time synced across devices.</p>
@@ -696,20 +729,20 @@
                                 <button class="btn" id="signout-btn" type="button">Sign out</button>
                             </div>
                         </div>
-                        <div class="set-row">
+                        <div class="set-row" data-row="sync">
                             <div class="set-row-text"><div>Sync status</div><p id="sync-when">Sign in to sync.</p></div>
                             <span class="sync-pill" id="sync-pill"><i aria-hidden="true"></i><span id="sync-status">Not signed in</span></span>
                         </div>
-                        <div class="set-row">
+                        <div class="set-row" data-row="export">
                             <div class="set-row-text"><div>Export my data <span class="new-badge">New</span></div><p>Downloads one file with your tasks, settings and focus stats, so you can keep a copy.</p></div>
                             <button class="btn" id="export-btn" type="button">Export data</button>
                         </div>
-                        <div class="set-row">
+                        <div class="set-row" data-row="reset">
                             <div class="set-row-text"><div>Reset on this device</div><p>Clears local data only. Your cloud copy stays.</p></div>
                             <button class="btn set-muted-btn" id="reset-btn-local" type="button">Reset</button>
                         </div>
                         <!-- Danger zone: delete the account and everything saved online (delete-account.js) -->
-                        <div class="set-danger" role="group" aria-labelledby="danger-title">
+                        <div class="set-danger" role="group" aria-labelledby="danger-title" data-row="danger">
                             <div class="set-danger-title" id="danger-title">Danger zone</div>
                             <div class="set-row" id="delete-in" hidden>
                                 <div class="set-row-text"><div>Delete account</div><p>Permanently deletes your account and the tasks, settings and stats saved online. This cannot be undone.</p></div>
@@ -726,15 +759,131 @@
                         <button class="set-back" type="button">&lsaquo; Settings</button>
                         <div class="set-card-head"><h3 id="set-h-help">Help</h3><span>bugs and ideas</span></div>
                         <!-- Install as an app (js/pwa.js): only when the browser offers it; on iPhone a hint -->
-                        <div class="set-row" id="install-row" hidden>
+                        <div class="set-row" id="install-row" hidden data-row="install">
                             <div class="set-row-text"><div>Install Clockus</div><p id="install-note">Opens in its own window and works offline.</p></div>
                             <button class="btn" id="install-btn" type="button" hidden>Install</button>
                         </div>
-                        <div class="set-row">
+                        <div class="set-row" data-row="feedback">
                             <div class="set-row-text"><div>Feedback</div><p>Found a bug or have an idea? Tell me. It goes straight to the person who builds Clockus.</p></div>
                             <button class="btn" type="button" data-feedback aria-haspopup="dialog">Send feedback</button>
                         </div>
                     </section>
+
+                    <!-- A wide screen: one glass panel with the open category (board "Settings, idea A"). Its rows are the same
+                         elements as the sections above: settings.js moves each [data-row] to its [data-slot] here, and back on a phone -->
+                    <div class="set-card set-panel" id="set-panel" hidden>
+                        <p class="set-results" id="set-results" role="status"></p>
+                        <section class="set-page" data-sec="look" aria-labelledby="sp-h-look">
+                            <div class="set-card-head"><h3 id="sp-h-look">Look</h3></div>
+                            <i data-slot="theme"></i>
+                            <div class="set-label">Color and style</div>
+                            <i data-slot="accent"></i>
+                            <i data-slot="glow"></i>
+                            <i data-slot="dim"></i>
+                            <i data-slot="animations"></i>
+                            <details class="set-more-opts">
+                                <summary>More options</summary>
+                                <i data-slot="glass"></i>
+                                <i data-slot="text-weight"></i>
+                            </details>
+                        </section>
+                        <section class="set-page" data-sec="clock" aria-labelledby="sp-h-clock">
+                            <div class="set-card-head"><h3 id="sp-h-clock">Clock</h3></div>
+                            <div class="set-row">
+                                <div class="set-row-text"><div id="sp-font-label">Font</div></div>
+                                <div class="seg" role="group" aria-labelledby="sp-font-label">
+                                    <button type="button" data-font-choice="sora">Sora</button>
+                                    <button type="button" data-font-choice="dmsans">DM Sans</button>
+                                    <button type="button" data-font-choice="bricolage">Bricolage</button>
+                                </div>
+                            </div>
+                            <i data-slot="weight"></i>
+                            <i data-slot="format"></i>
+                            <i data-slot="seconds"></i>
+                            <div class="set-row">
+                                <div class="set-row-text"><div id="sp-motion-label">Digit animation</div></div>
+                                <div class="seg" role="group" aria-labelledby="sp-motion-label">
+                                    <button type="button" data-motion-choice="classic">None</button>
+                                    <button type="button" data-motion-choice="blur">Blur</button>
+                                    <button type="button" data-motion-choice="swipe">Swipe</button>
+                                </div>
+                            </div>
+                            <i data-slot="clock-shadow"></i>
+                        </section>
+                        <section class="set-page" data-sec="focus" aria-labelledby="sp-h-focus">
+                            <div class="set-card-head"><h3 id="sp-h-focus">Focus</h3></div>
+                            <div class="set-label">Timer</div>
+                            <div class="set-row">
+                                <div class="set-row-text"><div>Timer profiles</div><p>Edit, add or remove profiles on Focus.</p></div>
+                                <button class="btn" id="sp-profiles" type="button"></button>
+                            </div>
+                            <div class="set-row">
+                                <div class="set-row-text"><div>Daily target</div><p>Focus and Flow time both count.</p></div>
+                                <button class="btn" id="sp-goal" type="button"></button>
+                            </div>
+                            <div class="set-label">Flow</div>
+                            <div class="set-row">
+                                <div class="set-row-text"><div id="sp-flow-label">Flow mode</div><p>What Focus opens with. Switch anytime with W.</p></div>
+                                <div class="seg" role="group" aria-labelledby="sp-flow-label">
+                                    <button type="button" data-timer-choice="timer">Timer</button>
+                                    <button type="button" data-timer-choice="flow">Flow</button>
+                                </div>
+                            </div>
+                        </section>
+                        <section class="set-page" data-sec="alerts" aria-labelledby="sp-h-alerts">
+                            <div class="set-card-head"><h3 id="sp-h-alerts">Alerts</h3></div>
+                            <div class="set-label">When a session ends</div>
+                            <i data-slot="ta-sound"></i>
+                            <i data-slot="ta-volume"></i>
+                            <i data-slot="ta-notify"></i>
+                            <i data-slot="ta-flash"></i>
+                            <div class="set-label">While you work</div>
+                            <i data-slot="ta-title"></i>
+                            <i data-slot="reminder"></i>
+                            <i data-slot="coming-up"></i>
+                            <i data-slot="countdown"></i>
+                            <i data-slot="goal"></i>
+                        </section>
+                        <section class="set-page" data-sec="shortcuts" aria-labelledby="sp-h-shortcuts">
+                            <div class="set-card-head"><h3 id="sp-h-shortcuts">Shortcuts</h3></div>
+                            <p class="set-page-note">Read only.</p>
+                            <i data-slot="keys"></i>
+                        </section>
+                        <section class="set-page" data-sec="account" aria-labelledby="sp-h-account">
+                            <div class="set-card-head"><h3 id="sp-h-account">Account</h3></div>
+                            <i data-slot="account"></i>
+                            <i data-slot="sync"></i>
+                            <div class="set-row" id="sp-profile-row" hidden>
+                                <div class="set-row-text"><div>Profile and banner</div></div>
+                                <button class="btn" id="sp-profile" type="button">Edit</button>
+                            </div>
+                            <div class="set-row">
+                                <div class="set-row-text"><div>Support Clockus</div></div>
+                                <a class="btn" id="sp-support" target="_blank" rel="noopener">Buy me a coffee</a>
+                            </div>
+                            <div class="set-label">Your data</div>
+                            <i data-slot="export"></i>
+                            <i data-slot="reset"></i>
+                            <i data-slot="danger"></i>
+                        </section>
+                        <section class="set-page" data-sec="help" aria-labelledby="sp-h-help">
+                            <div class="set-card-head"><h3 id="sp-h-help">Help</h3></div>
+                            <i data-slot="feedback"></i>
+                            <i data-slot="install"></i>
+                            <div class="set-row">
+                                <div class="set-row-text"><div>Privacy</div></div>
+                                <a class="btn" href="privacy.html" target="_blank" rel="noopener">Open</a>
+                            </div>
+                            <div class="set-row">
+                                <div class="set-row-text"><div>Terms</div></div>
+                                <a class="btn" href="terms.html" target="_blank" rel="noopener">Open</a>
+                            </div>
+                            <div class="set-row set-version-row">
+                                <div class="set-row-text"><div>Version</div></div>
+                                <i data-slot="version"></i>
+                            </div>
+                        </section>
+                    </div>
                 </div>
             </div>
         </div>
@@ -952,49 +1101,6 @@
         <div class="aes-dim" id="home-bg-dim"></div>
     </div>
 
-    <!-- Aesthetic mode: animated background, the timer becomes the widget at the bottom left -->
-    <div class="aes" id="aes" hidden>
-        <div class="aes-bg" id="aes-bg" aria-hidden="true">
-            <video class="aes-video" id="aes-video" muted loop playsinline preload="none" disablepictureinpicture hidden></video>
-        </div>
-        <div class="aes-dim" id="aes-dim-layer" aria-hidden="true"></div>
-        <div class="aes-hint" aria-hidden="true"><span>A or Esc to exit</span><span>Space pause</span></div>
-        <div class="aes-widget" id="aes-widget" role="group" aria-label="Focus timer">
-            <svg class="aes-ring" aria-hidden="true"><path class="aes-ring-base"/><path class="aes-ring-fill"/></svg>
-            <button class="aes-btn" id="aes-play" type="button" aria-label="Pause">
-                <svg class="i-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="7" y="5.5" width="3" height="13" rx="1"/><rect x="14" y="5.5" width="3" height="13" rx="1"/></svg>
-                <svg class="i-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.5 5.8v12.4a.8.8 0 0 0 1.2.7l9.6-6.2a.8.8 0 0 0 0-1.4L9.7 5.1a.8.8 0 0 0-1.2.7z"/></svg>
-            </button>
-            <div class="aes-info">
-                <span class="aes-label" id="aes-label-text">Focus</span>
-                <span class="aes-time" id="aes-time" aria-live="off">25:00</span>
-                <span class="aes-cd" id="aes-cd" hidden></span>
-            </div>
-            <button class="aes-btn" id="aes-skip" type="button" aria-label="Skip break (S)" title="Skip break (S)" hidden>
-                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.5 6.3v11.4a.8.8 0 0 0 1.2.7l8.3-5.7a.8.8 0 0 0 0-1.4L7.7 5.6a.8.8 0 0 0-1.2.7z"/><rect x="16.5" y="5.5" width="2.4" height="13" rx="1"/></svg>
-            </button>
-            <button class="aes-btn" id="aes-exit" type="button" aria-label="Exit aesthetic mode (A)" title="Exit (A or Esc)">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>
-            </button>
-            <!-- Ambient sound: the speaker above the widget, with the name and volume box (ambient-sound.js) -->
-            <div class="aes-sound-wrap" hidden>
-                <div class="aes-sound-pop" id="aes-sound-pop" hidden>
-                    <span class="aes-sound-full"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg><span id="aes-sound-full"></span></span>
-                    <span class="aes-sound-vol"><input type="range" id="aes-sound-vol" min="0" max="100" step="5" aria-label="Ambient sound volume"><span id="aes-sound-pct"></span></span>
-                </div>
-                <button class="aes-sound" id="aes-sound" type="button" aria-pressed="false">
-                    <svg class="i-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>
-                    <svg class="i-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
-                    <span id="aes-sound-name">Sound off</span>
-                </button>
-            </div>
-            <div class="aes-mini" aria-hidden="true">
-                <svg class="aes-mini-ring" viewBox="0 0 24 24"><circle class="aes-mini-base" cx="12" cy="12" r="9"/><circle class="aes-mini-fill" id="aes-mini-fill" cx="12" cy="12" r="9" pathLength="100"/></svg>
-                <span class="aes-time" id="aes-mini-time">25:00</span>
-            </div>
-        </div>
-    </div>
-
     <!-- Ctrl+K: the command palette (palette.js) -->
     <div class="cmdk-back" id="cmdk" hidden>
         <div class="cmdk" role="dialog" aria-modal="true" aria-label="Command palette">
@@ -1012,45 +1118,46 @@
     <!-- App code, split by feature. Classic scripts sharing one global scope: the ORDER matters. -->
     <script src="js/core/helpers.js?v=33"></script>
     <script src="js/core/dom.js?v=37"></script>
-    <script src="js/features/navigation.js?v=44"></script>
-    <script src="js/features/appearance.js?v=54"></script>
+    <script src="js/features/navigation.js?v=45"></script>
+    <script src="js/features/appearance.js?v=56"></script>
+    <script src="js/features/phone-bar.js?v=1"></script>
     <script src="js/core/toast.js?v=1"></script>
     <script src="js/features/digit-motion.js?v=2"></script>
     <script src="js/features/clock.js?v=34"></script>
-    <script src="js/features/timer.js?v=39"></script>
-    <script src="js/features/focus-log.js?v=35"></script>
+    <script src="js/features/timer.js?v=43"></script>
+    <script src="js/features/focus-log.js?v=36"></script>
     <script src="js/features/stats.js?v=36"></script>
     <script src="js/features/profiles.js?v=4"></script>
-    <script src="js/features/tasks.js?v=45"></script>
+    <script src="js/features/tasks.js?v=46"></script>
     <script src="js/features/task-reorder.js?v=38"></script>
     <script src="js/features/calendar.js?v=38"></script>
     <script src="js/features/date-picker.js?v=34"></script>
     <script src="js/features/goals.js?v=36"></script>
-    <script src="js/features/settings.js?v=34"></script>
+    <script src="js/features/settings.js?v=36"></script>
     <script src="js/features/reminders.js?v=36"></script>
     <script src="js/features/coming-up.js?v=36"></script>
-    <script src="js/features/timer-alerts.js?v=49"></script>
-    <script src="js/features/miniplayer.js?v=4"></script>
-    <script src="js/features/clean-mode.js?v=37"></script>
-    <script src="js/features/aesthetic-mode.js?v=56"></script>
-    <script src="js/features/ambient-sound.js?v=2"></script>
-    <script src="js/features/animated-theme.js?v=48"></script>
-    <script src="js/features/goal-reached.js?v=35"></script>
-    <script src="js/features/home.js?v=51"></script>
-    <script src="js/features/task-notes.js?v=39"></script>
-    <script src="js/features/tasks-panel.js?v=4"></script>
+    <script src="js/features/timer-alerts.js?v=50"></script>
+    <script src="js/features/miniplayer.js?v=5"></script>
+    <script src="js/features/clean-mode.js?v=38"></script>
+    <script src="js/features/aesthetic-mode.js?v=60"></script>
+    <script src="js/features/animated-theme.js?v=52"></script>
+    <script src="js/features/goal-reached.js?v=36"></script>
+    <script src="js/features/home.js?v=52"></script>
+    <script src="js/features/task-notes.js?v=40"></script>
+    <script src="js/features/tasks-panel.js?v=5"></script>
     <script src="js/features/tasks-cal.js?v=2"></script>
-    <script src="js/features/countdown.js?v=3"></script>
-    <script src="js/features/shortcuts.js?v=35"></script>
-    <script src="js/services/sync.js?v=57"></script>
+    <script src="js/features/countdown.js?v=4"></script>
+    <script src="js/features/shortcuts.js?v=36"></script>
+    <script src="js/services/sync.js?v=59"></script>
     <script src="js/services/auth.js?v=35"></script>
-    <script src="js/features/profile.js?v=2"></script>
+    <script src="js/features/profile.js?v=3"></script>
     <script src="js/features/share-week.js?v=1"></script>
     <script src="js/features/onboarding.js?v=4"></script>
-    <script src="js/features/palette.js?v=1"></script>
+    <script src="js/features/palette.js?v=3"></script>
     <script src="js/services/delete-account.js?v=1"></script>
     <script src="js/feedback.js?v=1"></script>
-    <script src="js/pwa.js?v=2"></script>
+    <script src="js/pwa.js?v=3"></script>
+    <script src="js/features/lite.js?v=4"></script>
     <script src="js/main.js?v=38"></script>
 </body>
 </html>

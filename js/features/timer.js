@@ -9,11 +9,20 @@ let paused = false;
 let endTime = null;
 let tick = null;
 
+// Flow (the Timer | Flow switch on Focus, key W, remembered on this device): counts up from 00:00, no end, no
+// breaks. It runs as a focus session (mode 'focus', endTime Infinity), so its time is counted by accrueFocus() like
+// any session: Stats, streak, goals, the current task, the weekly card. Here `remaining` holds the time so far.
+let flow = store.get('flow', false) === true;
+let flowFrom = 0;              // elapsed = now - flowFrom while it runs (moved on by a pause)
+let flowSince = 0;             // when this flow started: "In flow · since 15:02"
+
 // Long break: after every N focus sessions (the profile's "after N sessions"), counted on this device
 let rounds = Number(store.get('rounds', 0)) || 0;
 let longBrk = false;           // the break now running (or next) is the long one
 const breakMin = () => (longBrk ? settings.long || settings.brk : settings.brk);
-const duration = () => (mode === 'focus' ? settings.focus : breakMin()) * 60000;
+const duration = () => (flow ? 0 : (mode === 'focus' ? settings.focus : breakMin()) * 60000);   // Flow starts at 00:00
+// How much of the session is done, 0 to 1 (the rings of the tab icon and the miniplayer); Flow is always full
+const timerFrac = () => (flow ? 1 : 1 - Math.max(0, Math.min(1, remaining / duration())));
 
 // A focus session finished: decides whether the break after it is the long one
 function countRound() {
@@ -30,16 +39,32 @@ function format(ms) {
     return `${String(m).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
 }
 
+const hhmm = (t) => {
+    const d = new Date(t);
+    const h = d.getHours();
+    const m = String(d.getMinutes()).padStart(2, '0');
+    return ui.format === '12' ? `${h % 12 || 12}:${m} ${h >= 12 ? 'PM' : 'AM'}` : `${String(h).padStart(2, '0')}:${m}`;
+};
+
 function render() {
     const time = format(remaining);
-    const label = paused ? 'Paused' : mode === 'focus' ? 'Focus Time' : 'Break Time';
+    const label = paused ? 'Paused'
+        : flow ? (running ? `In flow · since ${hhmm(flowSince)}` : 'Flow')
+        : mode === 'focus' ? 'Focus Time' : 'Break Time';
     setDigits(clockEl, time);   // only the changed digit moves: digit-motion.js
     clockEl.classList.toggle('clock-long', time.length > 5);   // 100 minutes or more: a smaller clock on a phone (app.css)
-    bar.style.width = `${Math.max(0, Math.min(100, (remaining / duration()) * 100))}%`;
+    // Flow: the line does not fill, it glows while flowing (app.css)
+    bar.style.width = flow ? '100%' : `${Math.max(0, Math.min(100, (remaining / duration()) * 100))}%`;
+    bar.classList.toggle('flowing', flow && running);
     statusEl.textContent = label;
     document.body.dataset.mode = mode;
-    startBtn.textContent = running ? 'Pause' : 'Start';   // one button: Start when stopped or paused, Pause while it runs
+    document.body.dataset.timer = flow ? 'flow' : 'timer';
+    // One button: Start when stopped or paused, Pause while it runs. Flow: Start flow, Pause, Continue + End flow
+    startBtn.textContent = running ? 'Pause' : !flow ? 'Start' : paused ? 'Continue' : 'Start flow';
+    resetBtn.textContent = flow ? 'End flow' : 'Reset';
+    resetBtn.hidden = flow && !paused;
     skipBtn.hidden = mode !== 'break';
+    if (typeof renderFlowSwitch === 'function') renderFlowSwitch();
     if (typeof renderTabTitle === 'function') renderTabTitle();   // tab title and icon: timer-alerts.js
     if (typeof renderMini === 'function') renderMini();   // the pill and the floating window: miniplayer.js
     if (typeof tpBusy === 'function') tpBusy();   // the profiles row is dimmed while a session runs (profiles.js)
@@ -47,8 +72,11 @@ function render() {
 
 function startTimer() {
     if (running) return;
-    if (remaining <= 0) remaining = duration();
-    endTime = Date.now() + remaining;
+    if (flow) {
+        if (!paused) { remaining = 0; flowSince = Date.now(); }
+        flowFrom = Date.now() - remaining;   // Continue picks up from the same time
+    } else if (remaining <= 0) remaining = duration();
+    endTime = flow ? Infinity : Date.now() + remaining;
     lastTickAt = Date.now();
     running = true;
     paused = false;
@@ -60,7 +88,7 @@ function startTimer() {
 function pauseTimer() {
     if (!running) return;
     accrueFocus();
-    remaining = endTime - Date.now();
+    remaining = flow ? Date.now() - flowFrom : endTime - Date.now();
     clearInterval(tick);
     running = false;
     paused = true;
@@ -69,6 +97,7 @@ function pauseTimer() {
     pushSettings();
 }
 
+// In Flow this is End flow: the time is already counted (accrueFocus), so the session is saved; back to 00:00
 function resetTimer() {
     accrueFocus();
     clearInterval(tick);
@@ -82,10 +111,12 @@ function resetTimer() {
 
 function update() {
     accrueFocus();
+    if (flow) { remaining = Date.now() - flowFrom; return render(); }   // no end, no break, no alerts
     remaining = endTime - Date.now();
     if (remaining > 0) return render();
 
     if (mode === 'focus') countRound();   // before the alerts, so they name the right break
+    if (mode === 'focus' && typeof liteSessionDone === 'function') liteSessionDone();   // phones: the nudge (lite.js)
     if (typeof onSessionEnd === 'function') onSessionEnd(mode);   // chime, flashing title, notification: timer-alerts.js
     if (mode === 'focus') {
         // Focus done: break starts automatically
@@ -124,4 +155,25 @@ function skipBreak() {
     render();
 }
 skipBtn.addEventListener('click', skipBreak);
+
+// ---------- The Timer | Flow switch (Focus, key W; also in Settings › Focus); it waits while a session or a break is on ----------
+const flowBtns = document.querySelectorAll('[data-timer-choice]');
+const flowBusy = () => running || paused || mode === 'break';
+function renderFlowSwitch() {
+    flowBtns.forEach((b) => {
+        const on = (b.dataset.timerChoice === 'flow') === flow;
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-pressed', String(on));
+        b.disabled = flowBusy();
+    });
+}
+function setFlow(on) {
+    if (on === flow || flowBusy()) return;
+    flow = on;
+    store.set('flow', on);
+    remaining = duration();
+    render();
+    updateCurrentLine();   // the hint under the timer (tasks.js)
+}
+flowBtns.forEach((b) => b.addEventListener('click', () => setFlow(b.dataset.timerChoice === 'flow')));
 

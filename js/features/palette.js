@@ -95,7 +95,6 @@ function cmdkAll() {
     add({ id: 'act:clean', group: 'Actions', label: 'Clean mode', kbd: 'F', run: cmdkClean });
     if (running || paused) add({ id: 'act:reset', group: 'Actions', label: 'Reset timer', kbd: 'R', run: resetTimer });
     if (mode === 'break') add({ id: 'act:skip', group: 'Actions', label: 'Skip break', kbd: 'S', run: skipBreak });
-    if (ui.theme === 'animated') add({ id: 'act:aes', group: 'Actions', label: 'Aesthetic mode', kbd: 'A', run: () => { showTab('focus'); setAesthetic(true); } });
     add({ id: 'act:tasks', group: 'Actions', label: 'Open tasks', run: () => openTasks() });
     add({ id: 'act:search', group: 'Actions', label: 'Search tasks', kbd: '/', run: () => openTasks('search') });
 
@@ -124,7 +123,7 @@ function cmdkAll() {
     }));
 
     // Settings: every row and heading, with its section
-    document.querySelectorAll('.set-card[data-sec]').forEach((card) => {
+    document.querySelectorAll('.set-card[data-sec], .set-page[data-sec]').forEach((card) => {
         const sec = card.dataset.sec;
         const where = card.querySelector('h3') ? card.querySelector('h3').textContent.trim() : '';
         card.querySelectorAll('.set-row, .set-label, .set-anim-label').forEach((row, i) => {

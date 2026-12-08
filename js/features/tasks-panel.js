@@ -58,6 +58,12 @@ function tasksPanelTemp(open) {
 // Everything that used to open To do: Focus with the panel open; then: 'add' (the cursor in "Add a task"),
 // 'search' (in the search)
 function openTasks(then) {
+    // Phones (Clockus Lite): the tasks are on Today, not in a panel
+    if (typeof isLite === 'function' && isLite()) {
+        showTab('clock');
+        if (then === 'add') $('lt-add').focus({ preventScroll: true });
+        return;
+    }
     if (document.body.dataset.tab !== 'focus') showTab('focus');
     if (document.body.classList.contains('clean')) setClean(false);
     setTasksOpen(true);

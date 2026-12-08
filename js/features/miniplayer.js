@@ -31,14 +31,14 @@ function mpState() {
     }
     if (mpDone && (mode !== 'break' || Date.now() - mpDone.at > MP_DONE_MS)) mpDone = null;
     const task = mpTask();
-    const frac = 1 - Math.max(0, Math.min(1, remaining / duration()));
+    const frac = timerFrac();
     const kind = mpDone ? 'done' : paused ? 'paused' : mode === 'break' ? 'break' : 'running';
     let label;
     if (kind === 'done') label = task ? task.text : 'Focus session';
     else if (kind === 'paused') label = 'Paused';
     else if (kind === 'break') label = 'Break · stretch your legs';
-    else label = task ? task.text : 'Focus';
-    return { kind, time: format(remaining), frac, label, task, active: running || paused, profile: tpActive().name };
+    else label = task ? task.text : flow ? 'Flow' : 'Focus';
+    return { kind, time: format(remaining), frac, label, task, active: running || paused, profile: flow ? 'Flow' : tpActive().name };
 }
 
 // The one Start/Pause button

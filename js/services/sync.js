@@ -146,6 +146,7 @@ const isNewer = (remote, local) => (Number(remote && remote.at) || 0) >= (Number
 // Brings in what another device saved. Safe to run any time: nothing newer on this device is replaced.
 // quiet: the caller redraws the task list itself.
 function applyRemoteSettings(data, opts = {}) {
+    if (data.ui && 'ambient' in data.ui) pushSettings();   // the removed ambient sound: the next save drops it from the cloud copy
     if (data.focus) mergeFocus(data.focus);
     if (typeof applyRemoteProfile === 'function') applyRemoteProfile(data);   // profile.js
     if (data.sessions) mergeSessions(data.sessions);
@@ -174,14 +175,16 @@ function applyRemoteSettings(data, opts = {}) {
         if (GLOW_LEVELS.includes(data.ui.glow)) ui.glow = data.ui.glow;   // Glow (appearance.js)
         if (['off', 'on'].includes(data.ui.clockShadow)) ui.clockShadow = data.ui.clockShadow;   // Clock shadow (appearance.js)
         if (typeof data.ui.tasksPanel === 'boolean') ui.tasksPanel = data.ui.tasksPanel;   // the Tasks panel on Focus, open or closed (tasks-panel.js)
-        if (typeof data.ui.moreColors === 'boolean') ui.moreColors = data.ui.moreColors;   // More colours in Settings › Appearance (appearance.js)
+        if (typeof data.ui.moreColors === 'boolean') ui.moreColors = data.ui.moreColors;
+        // Clockus Lite (lite.js): the Today card hidden until, and the sessions finished on a phone (never counts down)
+        if (Number.isFinite(Number(data.ui.liteHide))) ui.liteHide = Number(data.ui.liteHide);
+        if (Number(data.ui.liteDone) > (Number(ui.liteDone) || 0)) ui.liteDone = Math.floor(Number(data.ui.liteDone));   // More colours in Settings › Appearance (appearance.js)
         if (['week', 'month'].includes(data.ui.tasksCal) && data.ui.tasksCal !== ui.tasksCal) {   // the calendar in the Tasks panel (tasks-cal.js)
             ui.tasksCal = data.ui.tasksCal;
             if (typeof tcSyncMode === 'function') tcSyncMode();
         }
         if (GLASS_LEVELS.includes(data.ui.glass)) ui.glass = data.ui.glass;   // Glass (appearance.js)
         if (/^#[0-9a-f]{6}$/i.test(data.ui.accent)) ui.accent = data.ui.accent;
-        if (data.ui.ambient && typeof cleanAmbient === 'function') { ui.ambient = cleanAmbient(data.ui.ambient); renderAmbientSettings(); }   // ambient-sound.js
         migrateTheme(ui);   // appearance.js
         if (!THEMES.includes(ui.theme)) ui.theme = 'dark';
         ui.at = Number(data.ui.at) || 0;

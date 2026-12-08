@@ -4,8 +4,7 @@
 // The task counted down to is the top priority task (tasks.js: only one at a time), when it has a day.
 // Its deadline is that day at the task's time (t.time, set in the date picker), or 23:59 without one; the device's
 // clock and time zone are used, so daylight saving is the browser's job. Changing the day or the time restarts it.
-// Shown as the big number on Home's Up next card, as a line above the timer on Focus, as one line in Aesthetic mode
-// (only if its switch is on), and as a chip on every open task with a day in To do.
+// Shown as the big number on Home's Up next card, as a line above the timer on Focus, and as a chip on every open task with a day in To do.
 //
 // Five states: more than 7 days (grey, hourly), 1 to 7 days (white, every minute), under 24 h (pink outline, every
 // minute), under 1 h (filled pink, a live dot, every second, only while the tab is visible), overdue (red, no updates).
@@ -13,20 +12,18 @@
 // at zero, "Time's up", once. Screen readers hear only those moments, never every second.
 
 // ---------- Settings (this device only, key `countdown`) ----------
-const CD_DEFAULTS = { show: true, aes: false, remind: true };
+const CD_DEFAULTS = { show: true, remind: true };
 function cleanCountdown(c) {
     const x = Object.assign({}, CD_DEFAULTS, c && typeof c === 'object' ? c : {});
-    return { show: x.show !== false, aes: x.aes === true, remind: x.remind !== false };
+    return { show: x.show !== false, remind: x.remind !== false };
 }
 let countdown = cleanCountdown(store.get('countdown', null));
 
 const cdShowSwitch = $('cd-show');
-const cdAesSwitch = $('cd-aes');
 const cdRemindSwitch = $('cd-remind');
 
 function renderCountdownSettings() {
     cdShowSwitch.checked = countdown.show;
-    cdAesSwitch.checked = countdown.aes;
     cdRemindSwitch.checked = countdown.remind;
 }
 
@@ -39,7 +36,6 @@ function changeCountdown(key, value) {
 }
 
 cdShowSwitch.addEventListener('change', () => changeCountdown('show', cdShowSwitch.checked));
-cdAesSwitch.addEventListener('change', () => changeCountdown('aes', cdAesSwitch.checked));
 cdRemindSwitch.addEventListener('change', () => changeCountdown('remind', cdRemindSwitch.checked));
 
 // ---------- Time left ----------
@@ -57,7 +53,7 @@ function cdDeadlineOf(date, time) {
 }
 const cdDeadline = (t) => (t && !t.done ? cdDeadlineOf(t.date, t.time) : null);
 
-// The task on Home, Focus and in Aesthetic mode: the open top priority task (with or without a day)
+// The task on Home and Focus: the open top priority task (with or without a day)
 const cdTopTask = () => (topPriorityId === null ? null : tasks.find((t) => t.id === topPriorityId && !t.done) || null);
 
 function cdState(left) {
@@ -143,8 +139,6 @@ function cdPaint(el, t) {
         const part = at > from ? (Date.now() - from) / (at - from) : 1;
         el.className = `cd-line ${st}`;
         el.firstChild.style.width = `${Math.round(Math.max(0, Math.min(1, part)) * 1000) / 10}%`;
-    } else if (kind === 'aes') {
-        el.textContent = `${t.text} · ${st === 'over' ? cdText(left) : `${cdText(left).replace(/^in /, '')} left`}`;
     }
 }
 
@@ -220,9 +214,8 @@ function cdHomeHint(taskId) {
     return b;
 }
 
-// ---------- Focus tab and Aesthetic mode ----------
+// ---------- Focus tab ----------
 const cdFocus = $('cd-focus');
-const cdAes = $('aes-cd');
 
 function cdRenderLines() {
     const t = cdTopTask();
@@ -233,10 +226,6 @@ function cdRenderLines() {
     } else {
         cdFocus.replaceChildren();
     }
-    const aesOn = on && countdown.aes;
-    cdAes.hidden = !aesOn;
-    if (aesOn) { cdAes.dataset.cdTask = String(t.id); cdAes.dataset.cdKind = 'aes'; cdPaint(cdAes, t); }
-    else delete cdAes.dataset.cdTask;
 }
 
 // ---------- Reminders and "Time's up" ----------
@@ -326,7 +315,7 @@ function cdTick() {
     cdSchedule();
 }
 
-// Called by renderTasks() (tasks.js) whenever tasks change: the Focus and Aesthetic lines, then the ticks again
+// Called by renderTasks() (tasks.js) whenever tasks change: the Focus line, then the ticks again
 function cdRefresh() {
     cdRenderLines();
     cdTick();

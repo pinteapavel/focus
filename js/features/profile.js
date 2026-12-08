@@ -187,6 +187,7 @@ let pfDraftPhoto = 'google';
 let pfDraftBanner = 'accent';
 
 $('pf-coffee').href = SUPPORT_URL;
+$('sp-support').href = SUPPORT_URL;   // Settings › Account (settings.js)
 
 // A banner element shows a gradient (data-banner; the accent one has none) or a background's poster
 function fillBanner(el, banner) {

@@ -1,10 +1,9 @@
 // Clockus — "Goal reached": a quiet animation when the daily or weekly focus goal is reached (no confetti)
-// Loaded as a classic script (shared global scope). Load order is set in app.html (after aesthetic-mode.js).
+// Loaded as a classic script (shared global scope). Load order is set in app.html.
 //
 // - Today bar (Focus tab): the bar reaches 100%, a light crosses it once, then the goal number becomes
 //   "goal reached ✓" with a soft glow that fades. About 2 seconds. The bar stays full, the label stays all day.
 // - Weekly (Goals, in Stats): the same glow on the week panel; its label becomes "Week goal reached ✓".
-// - Aesthetic mode: a soft halo opens around the widget and fades; then the label says "Goal reached ✓".
 // Never in the way: no window, no stopped timer, nothing moves. Once per goal: plays when the goal is passed
 // while the page is open; after a reload you see the settled state. Resets at midnight (daily) and on Monday (weekly).
 // Reduce motion (your system, or Animations off): no light and no halo, the label just changes.
@@ -59,11 +58,9 @@ let gaDayPending = null;   // the day whose animation still has to play (it wait
 let gaWeekPending = null;
 let gaHoldUntil = 0;       // the Today bar keeps "goal 2h" until the light has crossed it
 let gaWeekHoldUntil = 0;
-let gaWidgetUntil = 0;     // the widget label says "Goal reached ✓" until then
 
 const goalFxHold = () => Date.now() < gaHoldUntil;
 const goalFxWeekHold = () => Date.now() < gaWeekHoldUntil;
-const goalFxWidgetLabel = () => Date.now() < gaWidgetUntil;
 
 // Called by renderGoalLine (goals.js) each time the Today bar is drawn
 function goalFxCheck(dayReached, weekReached) {
@@ -94,11 +91,7 @@ const goalLineShown = () => !goalLine.hidden && goalLine.offsetParent !== null &
 function gaPlayDay() {
     if (!gaDayPending) return;
     if (!goalAnim.on) { gaDayPending = null; return; }
-    if (aesOpen) {
-        if (document.visibilityState !== 'visible') return;
-        gaDayPending = null;
-        playWidgetHalo();
-    } else if (goalLineShown()) {
+    if (goalLineShown()) {
         gaDayPending = null;
         playBarLight();
     } else {
@@ -145,32 +138,6 @@ function playBarLight() {
         $('goal-line-goal').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, easing: 'ease-out' });
     }, LABEL_AT);
     setTimeout(() => goalLine.classList.remove('fx'), 2700);
-}
-
-// ---------- Aesthetic mode: a halo around the widget, like a breath ----------
-const gaHalo = makeEl('span', 'aes-halo');
-gaHalo.setAttribute('aria-hidden', 'true');
-aesWidget.prepend(gaHalo);
-
-// The label says what happened for a minute, then the widget is back to "Focus"
-function showWidgetLabel() {
-    gaWidgetUntil = Date.now() + 60000;
-    renderAesthetic();
-}
-
-function playWidgetHalo() {
-    if (!goalMotion()) { showWidgetLabel(); return; }
-    gaHalo.animate([
-        { opacity: 0, transform: 'scale(1)', offset: 0 },
-        { opacity: 0.9, transform: 'scale(1.03)', offset: 0.2 },
-        { opacity: 0.5, transform: 'scale(1.07)', offset: 0.6 },
-        { opacity: 0, transform: 'scale(1.09)', offset: 1 }
-    ], { duration: 2000, easing: 'ease-out' });
-    // 2.0 s: back to normal, the label changes
-    setTimeout(() => {
-        showWidgetLabel();
-        $('aes-label-text').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, easing: 'ease-out' });
-    }, 2000);
 }
 
 // ---------- Weekly: the same glow on the week panel, "Week goal reached ✓" ----------

@@ -1,11 +1,11 @@
 // Clockus — the Animated theme: the chosen video behind the whole site, under a dark layer
 // Loaded as a classic script (shared global scope). Load order is set in app.html (right after aesthetic-mode.js).
 //
-// The theme is ui.theme = 'animated' (synced like any theme). The video is the same choice as Aesthetic mode,
-// aesthetic.scene (device-only key `aesthetic`), so picking one here also changes Aesthetic mode, and back.
+// The theme is ui.theme = 'animated' (synced like any theme). The video is aesthetic.scene (device-only key
+// `aesthetic`, aesthetic-mode.js). Clean mode shows it with only the digits and the line, under Dim (app.css).
 // The page uses the colours of Dark (the dark layer keeps text readable); the accent works as usual.
 // With Animations off, or when the device asks to save data, it shows a still frame. The video pauses when the
-// tab is hidden and while Aesthetic mode (which has its own copy on top) is open.
+// tab is hidden.
 
 const themeBg = $('theme-bg');
 const themeBgScene = $('theme-bg-scene');
@@ -41,21 +41,13 @@ function syncThemeBg() {
     const on = ui.theme === 'animated';
     const scene = AES_VIDEOS[aesthetic.scene];
     if (on) revealThemeBg(scene);
-
-    // Aesthetic mode belongs to the Animated theme: its button on Focus shows only then. Leaving the theme while
-    // in Aesthetic mode (from another device, say) goes back to Clean mode.
-    aesPill.hidden = !on;
-    if (!on && aesOpen) {
-        setAesthetic(false);   // calls this again, with aesOpen now false
-        setClean(true);
-        return;
-    }
     themeBg.hidden = !on;
     themeBgScene.dataset.scene = aesthetic.scene;
     aesPicture(themeBgScene, aesthetic.scene);   // still picture of a Christmas background (aesthetic-mode.js)
 
-    const moving = on && ui.animations && !animSaveData;
-    const play = moving && !document.hidden && !aesOpen;
+    // Phones (Clockus Lite, lite.js): a still picture, to save battery and data
+    const moving = on && ui.animations && !animSaveData && !(typeof isLite === 'function' && isLite());
+    const play = moving && !document.hidden;
     if (play && themeBgVideo.getAttribute('src') !== scene.src) {
         themeBgVideo.poster = scene.poster;
         themeBgVideo.src = scene.src;
@@ -72,6 +64,7 @@ function syncThemeBg() {
     // Settings › Appearance: the Animated card shows the chosen background; the row is dimmed with another theme
     prevAnimated.style.backgroundImage = `linear-gradient(rgba(0, 0, 0, 0.42), rgba(0, 0, 0, 0.42)), url("${scene.poster}")`;
     animRows.forEach((r) => r.classList.toggle('off', !on));
+    $('dim-row').classList.toggle('na', !on);   // Dim applies only here; a wide Settings says why (app.css)
     press(animTiles, (b) => b.dataset.animScene === aesthetic.scene);
 }
 

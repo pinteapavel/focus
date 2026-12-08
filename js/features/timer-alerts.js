@@ -259,7 +259,7 @@ function renderTabTitle() {
     const time = format(remaining);
     let title = 'Clockus';
     let icon = null;
-    const frac = 1 - Math.max(0, Math.min(1, remaining / duration()));   // the ring fills as the session goes on
+    const frac = timerFrac();   // the ring fills as the session goes on (full in Flow: timer.js)
 
     if (flashing) {
         const tick = Math.floor(Date.now() / 1000) % 2;
@@ -274,7 +274,7 @@ function renderTabTitle() {
             title = `Daily goal reached · ${fmtGoal(goals.focus)}`;
             icon = 'done';
         } else if (running) {
-            title = mode === 'focus' ? `${time} · Focus` : `Break ${time}`;
+            title = mode === 'focus' ? `${time} · ${flow ? 'Flow' : 'Focus'}` : `Break ${time}`;   // Flow counts up
             icon = mode === 'focus' ? 'focus' : 'break';
         } else if (paused) {
             title = mode === 'focus' ? `⏸ ${time} · Paused` : `⏸ ${time} · Break paused`;

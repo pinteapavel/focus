@@ -30,8 +30,27 @@ cleanBtn.addEventListener('click', () => setClean(!document.body.classList.conta
     if (document.body.classList.contains('clean')) revealCleanBtn();
 }));
 // Double click / double tap on the digits starts or pauses the timer while the controls are hidden
-clockEl.addEventListener('dblclick', () => {
+function cleanToggleTimer() {
     if (!document.body.classList.contains('clean') || document.body.dataset.tab !== 'focus') return;
     if (running) pauseTimer();
     else startTimer();
+}
+// Phones do not always send dblclick for a double tap: two taps within 350 ms count; a dblclick right after such a
+// double tap is the same gesture and is ignored
+let cleanTapAt = 0;
+let cleanTouchToggleAt = 0;
+clockEl.addEventListener('pointerup', (e) => {
+    if (e.pointerType !== 'touch') return;
+    const now = Date.now();
+    if (now - cleanTapAt < 350) {
+        cleanTapAt = 0;
+        cleanTouchToggleAt = now;
+        cleanToggleTimer();
+    } else {
+        cleanTapAt = now;
+    }
+});
+clockEl.addEventListener('dblclick', () => {
+    if (Date.now() - cleanTouchToggleAt < 600) return;
+    cleanToggleTimer();
 });

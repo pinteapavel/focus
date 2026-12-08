@@ -142,13 +142,34 @@ function accrueFocus() {
 // The running or paused timer survives a reload, a closed tab or a discarded background tab
 function saveTimer() {
     store.set('timer', running || paused
-        ? { mode, running, paused, endTime, remaining, tickAt: lastTickAt, long: longBrk }
+        ? Object.assign({ mode, running, paused, endTime, remaining, tickAt: lastTickAt, long: longBrk },
+            flow ? { flow: true, from: flowFrom, since: flowSince } : {})
         : null);
 }
 
 function restoreTimer() {
     const s = store.get('timer', null);
     if (!s || typeof s !== 'object' || (s.mode !== 'focus' && s.mode !== 'break')) return;
+    if (s.flow) {
+        // A flow keeps counting while the page is closed, like a focus session (timer.js)
+        flow = true;
+        remaining = Math.max(0, Number(s.remaining)) || 0;
+        flowSince = Number(s.since) || Date.now() - remaining;
+        if (s.paused) { paused = true; return; }
+        if (!s.running) return;
+        const now = Date.now();
+        const from = Number(s.tickAt) || null;
+        if (from && now > from) addFocusMs(now - from, now);
+        flowFrom = Number(s.from) || now - remaining;
+        remaining = now - flowFrom;
+        endTime = Infinity;
+        running = true;
+        lastTickAt = now;
+        tick = setInterval(update, 250);
+        saveTimer();
+        updateStats();
+        return;
+    }
     mode = s.mode;
     longBrk = s.mode === 'break' && !!s.long;
 

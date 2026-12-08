@@ -1,13 +1,12 @@
 // Clockus — task notes and search (To do tab), and the note of the current task during focus
-// Loaded as a classic script (shared global scope). Load order is set in app.html (after aesthetic-mode.js).
+// Loaded as a classic script (shared global scope). Load order is set in app.html.
 //
 // - A note is plain text, up to 2000 characters, saved in the task itself (t.note) and synced with it
 //   (column `note` of `tasks`, docs/sql/tasks-note.sql). It autosaves a second after you stop typing.
 // - To do: one search field for titles and notes (as you type, matches highlighted), filters All / Open / Done /
 //   With notes, a note line (icon + first line) under tasks that have one, and a side panel with the full note
 //   (phone: full screen). Enter in the search opens the first result; / focuses the search.
-// - Focus tab: a note badge next to the task name opens the note under the timer. In Aesthetic mode the badge
-//   sits on the task chip and the note opens as a small glass panel above the widget. Open or closed is remembered.
+// - Focus tab: a note badge next to the task name opens the note under the timer. Open or closed is remembered.
 
 const NOTE_MAX = 2000;
 const NOTE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h4"/></svg>';
@@ -159,7 +158,7 @@ tnFilterBtns.forEach((b) => b.addEventListener('click', () => {
 
 // "/" focuses the search on Focus, opening the Tasks panel (tasks-panel.js)
 document.addEventListener('keydown', (e) => {
-    if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || aesOpen) return;
+    if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
     if (document.body.dataset.tab !== 'focus') return;
     const tag = e.target.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target.isContentEditable) return;
@@ -249,29 +248,11 @@ todoList.addEventListener('click', (e) => {
     else openTask(id);
 });
 
-// ---------- Focus tab and Aesthetic mode: the note of the current task ----------
+// ---------- Focus tab: the note of the current task ----------
 let noteOpen = store.get('noteOpen', false) === true;
 const noteBadge = $('note-badge');
 const focusNote = $('focus-note');
 const focusNoteInput = $('focus-note-input');
-
-// Aesthetic mode: the badge next to the task on the widget, the glass panel above it
-const aesLabelEl = $('aes-label-text');
-const aesLabelRow = makeEl('span', 'aes-label-row');
-aesLabelEl.replaceWith(aesLabelRow);
-const aesNoteBadge = makeEl('button', 'note-badge aes-note-badge');
-aesNoteBadge.type = 'button';
-aesLabelRow.append(aesLabelEl, aesNoteBadge);
-const aesNote = makeEl('div', 'aes-note');
-const aesNoteInput = makeEl('textarea', '');
-aesNoteInput.id = 'aes-note-input';
-aesNoteInput.maxLength = NOTE_MAX;
-aesNoteInput.rows = 4;
-aesNoteInput.placeholder = 'Write a note for this task…';
-aesNoteInput.setAttribute('aria-label', 'Note of the current task');
-aesNote.append(aesNoteInput);
-aesNote.hidden = true;
-$('aes').append(aesNote);
 
 const currentTask = () => tasks.find((x) => x.id === currentTaskId && !x.done) || null;
 
@@ -289,28 +270,24 @@ function fillBadge(b, t) {
 function renderFocusNote() {
     const t = currentTask();
     noteBadge.hidden = !t;
-    aesNoteBadge.hidden = !t;
-    if (t) { fillBadge(noteBadge, t); fillBadge(aesNoteBadge, t); }
+    if (t) fillBadge(noteBadge, t);
     focusNote.hidden = !t || !noteOpen;
-    aesNote.hidden = !t || !noteOpen;
-    if (t) { syncEditor(focusNoteInput, t); syncEditor(aesNoteInput, t); }
+    if (t) syncEditor(focusNoteInput, t);
 }
 
 function toggleNote() {
     focusNoteInput.flushNote();
-    aesNoteInput.flushNote();
     noteOpen = !noteOpen;
     store.set('noteOpen', noteOpen);
     renderFocusNote();
-    const area = aesOpen ? aesNoteInput : focusNoteInput;
+    const area = focusNoteInput;
     if (noteOpen) { area.focus(); area.setSelectionRange(area.value.length, area.value.length); }
 }
 
 noteBadge.addEventListener('click', toggleNote);
-aesNoteBadge.addEventListener('click', toggleNote);
-[focusNoteInput, aesNoteInput].forEach((area) => {
+[focusNoteInput].forEach((area) => {
     bindNoteEditor(area, currentTask);
-    // Esc closes the note (not Aesthetic mode, not the tab)
+    // Esc closes the note (not Clean mode, not the tab)
     area.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); area.blur(); if (noteOpen) toggleNote(); }
     });

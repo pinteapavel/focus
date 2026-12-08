@@ -2,9 +2,7 @@
 // Loaded as a classic script (shared global scope). Load order is set in app.html (after goal-reached.js).
 //
 // No data of its own: everything comes from To do (tasks, top priority), Calendar (dates), Goals and Stats
-// (focus log, streak). The look follows the mode you use on Focus: after Aesthetic mode (A), the video
-// background shows through glass; after Clean mode (F), or before either, the plain background.
-// That choice is remembered in the existing device-only key `aesthetic` (field `home`).
+// (focus log, streak). With the Animated theme the video background shows through glass.
 
 const homeContainer = $('home-container');
 const homeCap = $('home-cap');
@@ -33,7 +31,7 @@ const HOME_ICONS = {
 const homeOpen = () => document.body.dataset.tab === 'clock';
 
 // ---------- The look: Aesthetic (video and glass) or Clean ----------
-// Called by setAesthetic() (aesthetic-mode.js) and setClean() (clean-mode.js) when you turn one on from Focus
+// Called by setClean() (clean-mode.js) when you turn it on from Focus
 function homeRememberLook(aes) {
     if (aesthetic.home === aes) return;
     aesthetic.home = aes;
@@ -49,7 +47,7 @@ function syncHomeBg() {
     // The video belongs to the Animated theme only: then the whole site already has it (animated-theme.js) and Home
     // only adds its glass. With any other theme Home shows the theme's colour, whatever mode was used last.
     const siteVideo = ui.theme === 'animated';
-    const glass = homeOpen() && siteVideo && !aesOpen;
+    const glass = homeOpen() && siteVideo;
     document.body.classList.toggle('home-aes', glass);
     const on = false;   // Home's own copy of the video is no longer used (it stays hidden and paused)
     const changed = on !== homeBgOn;
@@ -131,7 +129,7 @@ function homeState() {
 
     if (active) {
         const t = tasks.find((x) => x.id === currentTaskId && !x.done);
-        s.label = paused ? 'Paused' : mode === 'break' ? 'On a break' : 'Focusing now';
+        s.label = paused ? 'Paused' : mode === 'break' ? 'On a break' : flow ? 'In flow' : 'Focusing now';
         s.what = mode === 'break' ? 'Break' : t ? t.text : 'Focus';
         s.running = running;
     } else {
@@ -194,8 +192,11 @@ let homeSig = '';
 let homeTimeEl = null;
 let homeMenuOpen = false;
 
+const homeTimeText = () => (flow ? format(remaining) : `${format(remaining)} left`);   // Flow counts up (timer.js)
+
 function homeStart(taskId) {
     setCurrentTask(taskId);   // a free session has no task
+    setFlow(false);           // Home starts a timed session (its length is on the capsule); Flow is started on Focus
     startTimer();
     showTab('focus');
 }
@@ -272,7 +273,7 @@ function renderCapsule(s) {
 
     if (s.active) {
         homeCap.classList.add('live');
-        homeTimeEl = makeEl('span', 'hc-time', `${format(remaining)} left`);
+        homeTimeEl = makeEl('span', 'hc-time', homeTimeText());
         left = homeLeft(s.label, `${s.what} · `, homeTimeEl);
         right.append(
             homeBtn('hc-primary', s.running ? 'pause' : 'play', s.running ? 'Pause' : 'Resume', () => {
@@ -346,7 +347,7 @@ function renderHome(force) {
     if (!homeOpen()) return;
     const s = homeState();
     const sig = JSON.stringify(s);
-    if (homeTimeEl) homeTimeEl.textContent = `${format(remaining)} left`;
+    if (homeTimeEl) homeTimeEl.textContent = homeTimeText();
     if (!force && sig === homeSig) return;
     if (!force && homeMenuOpen) return;   // not while the duration menu is open
     homeSig = sig;

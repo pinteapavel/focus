@@ -19,8 +19,6 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
         document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });
     }).catch((err) => console.warn('Service worker not registered:', err));
 
-    // Download the ambient sounds for offline use once the app is ready (they are large: not at install)
-    navigator.serviceWorker.ready.then((reg) => { if (reg.active) reg.active.postMessage('cache-sounds'); });
 
     // A new version took over: reload the next time the page is hidden (not in front of the person)
     navigator.serviceWorker.addEventListener('controllerchange', () => {

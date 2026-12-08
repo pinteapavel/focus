@@ -1,13 +1,13 @@
 // Clockus — service worker: the app opens without a connection.
 // Registered by js/pwa.js with scope /app, so it controls only the app page (not the landing pages).
 //
-// After a deploy that changes cached files without changing their address (icons, sounds, the manifest),
+// After a deploy that changes cached files without changing their address (icons, the manifest),
 // raise CACHE_VERSION. Pages and the versioned CSS/JS (?v=) are refreshed anyway:
 // - the app page is fetched from the network first; the cached copy is only for offline,
 // - CSS and JS carry ?v= in their address, so a new version is a new file in the cache.
 // Requests to Supabase and to the Google sign-in never go through the cache.
 
-const CACHE_VERSION = 'v5';   // v5: new versions of the sounds (same names); the old cache with the previous files is dropped
+const CACHE_VERSION = 'v6';   // v6: the ambient sounds left the site; the old cache with them is dropped
 const CACHE = `clockus-${CACHE_VERSION}`;            // the app shell, filled at install
 const RUNTIME = `clockus-runtime-${CACHE_VERSION}`;  // fonts, the Supabase library, files met later
 const APP_PAGE = '/app';
@@ -21,9 +21,6 @@ const STATIC_FILES = [
     '/favicon.svg',
     '/favicon.ico'
 ];
-// Ambient sounds (js/features/ambient-sound.js): sounds/<background>.mp3. Missing files are skipped.
-const SOUND_SCENES = ['samurai', 'rainy-garden', 'cherry-grove', 'autumn', 'winter', 'lofi-coffee', 'christmas',
-    'minecraft-fireplace', 'adventure-time', 'forest-snowfall', 'winter-evening', 'northern-landscape'];
 
 // Never cached: the database, sign-in and anything that is not a plain GET
 const NEVER = [/\.supabase\.co$/, /(^|\.)accounts\.google\.com$/, /(^|\.)googleapis\.com$/i];
@@ -81,7 +78,7 @@ async function cacheExternal(urls) {
     }));
 }
 
-// ---------- Activate: remove old versions, control open pages, then fetch the sounds ----------
+// ---------- Activate: remove old versions, control open pages ----------
 self.addEventListener('activate', (event) => {
     event.waitUntil((async () => {
         const keep = new Set([CACHE, RUNTIME]);
@@ -90,22 +87,6 @@ self.addEventListener('activate', (event) => {
         await self.clients.claim();
     })());
 });
-
-// Sounds are large: the page asks for them once the app is running (js/pwa.js), so they never hold it up.
-// Waiting for them during "activate" would hold every request until they are downloaded.
-self.addEventListener('message', (event) => {
-    if (event.data === 'cache-sounds') event.waitUntil(cacheSounds());
-});
-
-async function cacheSounds() {
-    const cache = await caches.open(CACHE);
-    await Promise.allSettled(SOUND_SCENES.map(async (s) => {
-        const path = `/sounds/${s}.mp3`;
-        if (await cache.match(path)) return;
-        const res = await fetch(path);
-        if (res.ok && res.status === 200) await cache.put(path, res);
-    }));
-}
 
 // ---------- Fetch ----------
 self.addEventListener('fetch', (event) => {
@@ -120,7 +101,6 @@ self.addEventListener('fetch', (event) => {
         return;
     }
     if (url.origin === self.location.origin) {
-        if (url.pathname.startsWith('/sounds/')) { event.respondWith(sound(req, url)); return; }
         if (/\.mp4$/.test(url.pathname)) return;   // background videos: streamed, not cached
         event.respondWith(cacheFirst(req));
         return;
@@ -159,34 +139,3 @@ async function staleWhileRevalidate(req) {
     return cached || fresh;
 }
 
-// Audio asks for byte ranges; a cached sound answers with the part it asked for
-async function sound(req, url) {
-    let full = await caches.match(url.pathname);
-    if (!full) {
-        const res = await fetch(url.pathname);
-        if (!res.ok || res.status !== 200) return res;
-        (await caches.open(CACHE)).put(url.pathname, res.clone());
-        full = res;
-    }
-    const range = req.headers.get('range');
-    if (!range) return full;
-    const buf = await full.arrayBuffer();
-    const m = /bytes=(\d*)-(\d*)/.exec(range);
-    const size = buf.byteLength;
-    let start = m && m[1] ? Number(m[1]) : 0;
-    let end = m && m[2] ? Number(m[2]) : size - 1;
-    if (m && !m[1] && m[2]) { start = Math.max(0, size - Number(m[2])); end = size - 1; }   // "bytes=-500"
-    if (start >= size || start > end) {
-        return new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${size}` } });
-    }
-    end = Math.min(end, size - 1);
-    return new Response(buf.slice(start, end + 1), {
-        status: 206,
-        headers: {
-            'Content-Type': full.headers.get('Content-Type') || 'audio/mpeg',
-            'Content-Range': `bytes ${start}-${end}/${size}`,
-            'Content-Length': String(end - start + 1),
-            'Accept-Ranges': 'bytes'
-        }
-    });
-}
