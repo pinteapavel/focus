@@ -15,6 +15,9 @@ let tick = null;
 let flow = store.get('flow', false) === true;
 let flowFrom = 0;              // elapsed = now - flowFrom while it runs (moved on by a pause)
 let flowSince = 0;             // when this flow started: "In flow · since 15:02"
+// Away longer than this (page closed, computer asleep): the flow is paused at the last moment the page was seen,
+// without the time away (focus-log.js). The normal timer is not affected.
+const FLOW_IDLE = 15 * 60000;
 
 // Long break: after every N focus sessions (the profile's "after N sessions"), counted on this device
 let rounds = Number(store.get('rounds', 0)) || 0;
@@ -85,10 +88,12 @@ function startTimer() {
     render();
 }
 
-function pauseTimer() {
+// at: a flow paused after the page was away (accrueFocus): at that moment, the time away not counted
+function pauseTimer(at) {
     if (!running) return;
-    accrueFocus();
-    remaining = flow ? Date.now() - flowFrom : endTime - Date.now();
+    if (at === undefined) accrueFocus();
+    if (!running) return;   // accrueFocus paused a flow that was away too long
+    remaining = flow ? (at === undefined ? Date.now() : at) - flowFrom : endTime - Date.now();
     clearInterval(tick);
     running = false;
     paused = true;
@@ -111,6 +116,7 @@ function resetTimer() {
 
 function update() {
     accrueFocus();
+    if (!running) return;   // a flow away too long was paused (focus-log.js)
     if (flow) { remaining = Date.now() - flowFrom; return render(); }   // no end, no break, no alerts
     remaining = endTime - Date.now();
     if (remaining > 0) return render();

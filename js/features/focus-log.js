@@ -107,6 +107,18 @@ function pruneFocus() {
     pruneSessions();
 }
 
+// Longest session of each day from another device (sync.js): the larger value is kept
+function mergeLongest(remote) {
+    if (!remote || typeof remote !== 'object') return;
+    let changed = false;
+    for (const [day, ms] of Object.entries(remote)) {
+        const v = Number(ms);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !Number.isFinite(v) || v <= 0 || v > 86400000) continue;
+        if (v > (focusLongest[day] || 0)) { focusLongest[day] = Math.round(v); changed = true; }
+    }
+    if (changed) store.set('focusLongest', focusLongest);
+}
+
 function addFocusMs(ms, when = Date.now()) {
     const mine = focusLog[deviceId] || (focusLog[deviceId] = {});
     const day = dayKey(new Date(when));
@@ -126,6 +138,8 @@ function addFocusMs(ms, when = Date.now()) {
 // Adds the time that passed since the last tick, only while a focus session runs
 function accrueFocus() {
     if (!running || mode !== 'focus' || lastTickAt === null) return;
+    // Flow, back after more than 15 minutes away (asleep, frozen tab): paused when it was last seen, the time away not added
+    if (flow && Date.now() - lastTickAt > FLOW_IDLE) { pauseTimer(lastTickAt); return; }
     const now = Math.min(Date.now(), endTime);
     const ms = now - lastTickAt;
     if (ms <= 0) return;
@@ -158,9 +172,16 @@ function restoreTimer() {
         if (s.paused) { paused = true; return; }
         if (!s.running) return;
         const now = Date.now();
-        const from = Number(s.tickAt) || null;
-        if (from && now > from) addFocusMs(now - from, now);
+        const from = Number(s.tickAt) || null;   // the last moment the page was seen (saved on every tick, pagehide, hidden)
         flowFrom = Number(s.from) || now - remaining;
+        if (from && now - from > FLOW_IDLE) {
+            // Closed for more than 15 minutes: paused at the last visit, the time away not counted
+            remaining = Math.max(0, from - flowFrom);
+            paused = true;
+            saveTimer();
+            return;
+        }
+        if (from && now > from) addFocusMs(now - from, now);
         remaining = now - flowFrom;
         endTime = Infinity;
         running = true;

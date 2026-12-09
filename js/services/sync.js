@@ -134,7 +134,8 @@ function cloudDelete(ids) {
 
 // ---------- Settings record ----------
 function settingsPayload() {
-    const data = { timer: settings, ui, order: tasks.map((t) => t.id), focus: focusLog, plan: planMap(), planV: 3, sessions, goals: goalsPayload() };
+    const data = { timer: settings, ui, order: tasks.map((t) => t.id), focus: focusLog, plan: planMap(), planV: 3, sessions, goals: goalsPayload(),
+        focusLongest, records: store.get('records', {}) };   // Longest session and the other records (focus-log.js, stats.js)
     // profile.js: the display name and choices of the profile pop-up, and the all-time counters (focus, tasks done)
     if (typeof profilePayload === 'function') Object.assign(data, profilePayload());
     return data;
@@ -147,6 +148,8 @@ const isNewer = (remote, local) => (Number(remote && remote.at) || 0) >= (Number
 // quiet: the caller redraws the task list itself.
 function applyRemoteSettings(data, opts = {}) {
     if (data.ui && 'ambient' in data.ui) pushSettings();   // the removed ambient sound: the next save drops it from the cloud copy
+    if (data.focusLongest) mergeLongest(data.focusLongest);   // before the focus log, whose pruning updates the records
+    if (data.records) mergeRecords(data.records);
     if (data.focus) mergeFocus(data.focus);
     if (typeof applyRemoteProfile === 'function') applyRemoteProfile(data);   // profile.js
     if (data.sessions) mergeSessions(data.sessions);

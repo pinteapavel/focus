@@ -206,6 +206,27 @@ function updateRecords(totals) {
     return rec;
 }
 
+// Records from another device (sync.js): each one keeps the larger value; "since" the earlier day, the archived
+// total the newer one (the same pair the device that pruned more days has)
+function mergeRecords(remote) {
+    if (!remote || typeof remote !== 'object') return;
+    const saved = store.get('records', {});
+    const rec = saved && typeof saved === 'object' ? { ...saved } : {};
+    const isDay = (k) => typeof k === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(k);
+    for (const name of ['day', 'week', 'streak', 'session']) {
+        const r = remote[name];
+        const v = r && Number(r.v);
+        if (!r || !Number.isFinite(v) || v <= 0 || !isDay(r.id) || (rec[name] && v <= rec[name].v)) continue;
+        rec[name] = { v, id: r.id, newOn: isDay(r.newOn) ? r.newOn : null, ...(isDay(r.to) ? { to: r.to } : {}) };
+    }
+    if (isDay(remote.since) && (!rec.since || remote.since < rec.since)) rec.since = remote.since;
+    if (isDay(remote.archivedTo) && Number.isFinite(Number(remote.archived)) && (!rec.archivedTo || remote.archivedTo > rec.archivedTo)) {
+        rec.archivedTo = remote.archivedTo;
+        rec.archived = Number(remote.archived);
+    }
+    if (JSON.stringify(rec) !== JSON.stringify(saved)) store.set('records', rec);
+}
+
 // Called before old days are pruned: their records stay, and their time is added to the all-time total once
 function archiveOldFocus(cutoff) {
     const totals = totalsByDay();

@@ -3923,11 +3923,11 @@ body.pf-shown .avatar-btn { z-index: 31; }
 :root[data-animations="off"] .account-menu:not([hidden]) { animation: none; }
 @media (prefers-reduced-motion: reduce) { .account-menu:not([hidden]) { animation: none; } }
 
-/* ---------- The big clock on Home and the big timer on Focus: bold, white-grey ----------
-   For everyone, with no setting. Light themes keep their own digit colour. The small texts (AM/PM, and on a phone
+/* ---------- The big clock on Home and the big timer on Focus: white-grey, as thick as Clock weight ----------
+   The weight is the Clock weight setting (--clock-weight, appearance.js), also in Clean mode and Flow. Light themes keep their own digit colour. The small texts (AM/PM, and on a phone
    the seconds line) stay as they were. ":root body" is needed to win over the clock font rules. */
 :root body[data-tab="clock"] .realtime,
-:root body[data-tab="focus"] .clock { font-weight: 700; }
+:root body[data-tab="focus"] .clock { font-weight: var(--clock-weight, 500); }
 body[data-tab="clock"] #rt-main,
 body[data-tab="focus"] .clock { color: #f4f4f6; }
 body[data-tab="focus"][data-mode="break"] .clock { color: var(--muted); }   /* the break stays grey, as before */
