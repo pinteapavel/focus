@@ -54,8 +54,17 @@ document.addEventListener('animationend', (e) => {
 
 // ---------- Settings → Appearance → Clock animation: the three previews change a digit by themselves ----------
 // They only tick while Settings is open and the page is visible.
-const moNums = document.querySelectorAll('.mo-num[data-mo]');
+// The cards of Settings › Clock on a wide screen show "24:1" + the digit (data-pre) and change every 2 seconds.
+const moNums = document.querySelectorAll('.mo-num[data-mo]:not([data-pre])');
+const moWide = document.querySelectorAll('.mo-num[data-pre]');
 let moDigit = 8;
+let moWideDigit = 3;
+moWide.forEach((n) => setDigits(n, n.dataset.pre + moWideDigit));
+setInterval(() => {
+    if (document.hidden || document.body.dataset.tab !== 'settings') return;
+    moWideDigit = (moWideDigit + 1) % 10;
+    moWide.forEach((n) => setDigits(n, n.dataset.pre + moWideDigit, n.dataset.mo));
+}, 2000);
 moNums.forEach((n) => setDigits(n, String(moDigit)));   // one cell each, so the first change already moves
 setInterval(() => {
     if (document.hidden || document.body.dataset.tab !== 'settings') return;

@@ -174,8 +174,11 @@ function applyRemoteSettings(data, opts = {}) {
         if (['classic', 'blur', 'swipe'].includes(data.ui.clockMotion)) ui.clockMotion = data.ui.clockMotion;   // Clock animation (digit-motion.js)
         if (GLOW_LEVELS.includes(data.ui.glow)) ui.glow = data.ui.glow;   // Glow (appearance.js)
         if (['off', 'on'].includes(data.ui.clockShadow)) ui.clockShadow = data.ui.clockShadow;   // Clock shadow (appearance.js)
+        if (['small', 'medium', 'large'].includes(data.ui.clockSize)) ui.clockSize = data.ui.clockSize;   // Clock size (appearance.js)
         if (typeof data.ui.tasksPanel === 'boolean') ui.tasksPanel = data.ui.tasksPanel;   // the Tasks panel on Focus, open or closed (tasks-panel.js)
         if (typeof data.ui.moreColors === 'boolean') ui.moreColors = data.ui.moreColors;
+        if (typeof data.ui.moreGrads === 'boolean') ui.moreGrads = data.ui.moreGrads;   // Gradients › Show all (appearance.js)
+        if (typeof data.ui.gradMotion === 'boolean') ui.gradMotion = data.ui.gradMotion;   // Gradients › Slow motion (appearance.js)
         // Clockus Lite (lite.js): the Today card hidden until, and the sessions finished on a phone (never counts down)
         if (Number.isFinite(Number(data.ui.liteHide))) ui.liteHide = Number(data.ui.liteHide);
         if (Number(data.ui.liteDone) > (Number(ui.liteDone) || 0)) ui.liteDone = Math.floor(Number(data.ui.liteDone));   // More colours in Settings › Appearance (appearance.js)

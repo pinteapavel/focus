@@ -14,7 +14,6 @@ apare când animațiile sunt oprite, în Settings, pe pagina principală și ca 
 | Fișier | Sursă (link) | Licență | Autor |
 | --- | --- | --- | --- |
 | `backgrounds/autumn.mp4`, `backgrounds/autumn.jpg` | de completat | de completat | de completat |
-| `backgrounds/winter.mp4`, `backgrounds/winter.jpg` | de completat | de completat | de completat |
 | `backgrounds/cherry-grove.mp4`, `backgrounds/cherry-grove.jpg` | de completat | de completat | de completat |
 | `backgrounds/rainy-garden.mp4`, `backgrounds/rainy-garden.jpg` | de completat | de completat | de completat |
 | `backgrounds/samurai.mp4`, `backgrounds/samurai.jpg` | de completat | de completat | de completat |
@@ -22,7 +21,6 @@ apare când animațiile sunt oprite, în Settings, pe pagina principală și ca 
 | `backgrounds/christmas.mp4`, `backgrounds/christmas.jpg` | de completat | de completat | de completat |
 | `backgrounds/minecraft-fireplace.mp4`, `backgrounds/minecraft-fireplace.jpg` | de completat | de completat | de completat |
 | `backgrounds/adventure-time.mp4`, `backgrounds/adventure-time.jpg` | de completat | de completat | de completat |
-| `backgrounds/forest-snowfall.mp4`, `backgrounds/forest-snowfall.jpg` | de completat | de completat | de completat |
 | `backgrounds/winter-evening.mp4`, `backgrounds/winter-evening.jpg` | de completat | de completat | de completat |
 | `backgrounds/northern-landscape.mp4`, `backgrounds/northern-landscape.jpg` | de completat | de completat | de completat |
 
@@ -56,9 +54,8 @@ repository, deci au nevoie și ele de licență.
 
 | Fișier | Sursă (link) | Licență | Autor |
 | --- | --- | --- | --- |
-| `backgrounds/*-original-4k.mp4`, `backgrounds/winter-original.mp4` (originalele fundalurilor) | de completat | de completat | de completat |
+| `backgrounds/*-original-4k.mp4` (originalele fundalurilor) | de completat | de completat | de completat |
 | `backgrounds/christmas-original-4k.mp4` (sursa noului fundal Christmas, „Christmas room with fireplace”) | de completat | de completat | de completat |
-| `backgrounds/forest-snowfall-original-4k.mp4` (sursa fundalului Forest Snowfall, „Snowfall in forest”) | de completat | de completat | de completat |
 | `backgrounds/winter-evening-original-4k.mp4` (sursa fundalului Winter Evening) | de completat | de completat | de completat |
 | `backgrounds/northern-landscape-original-4k.mp4` (sursa fundalului Northern Landscape) | de completat | de completat | de completat |
 | `brand/*` (logo, iconița de aplicație, imaginea de partajare) | Identitatea Clockus | de completat | de completat |

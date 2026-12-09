@@ -7,7 +7,7 @@
 // - CSS and JS carry ?v= in their address, so a new version is a new file in the cache.
 // Requests to Supabase and to the Google sign-in never go through the cache.
 
-const CACHE_VERSION = 'v6';   // v6: the ambient sounds left the site; the old cache with them is dropped
+const CACHE_VERSION = 'v7';   // v7: the Winter and Forest Snowfall backgrounds left the site; their cached pictures are dropped
 const CACHE = `clockus-${CACHE_VERSION}`;            // the app shell, filled at install
 const RUNTIME = `clockus-runtime-${CACHE_VERSION}`;  // fonts, the Supabase library, files met later
 const APP_PAGE = '/app';

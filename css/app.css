@@ -20,7 +20,7 @@
     color-scheme: dark;
 }
 
-:root:is([data-theme="light"], [data-theme="paper"], [data-theme="vanilla"], [data-theme="olive"], [data-theme="butter"], [data-theme="lime"]) {
+:root:is([data-theme="light"], [data-theme="paper"], [data-theme="vanilla"], [data-theme="olive"], [data-theme="butter"], [data-theme="lime"], [data-theme="lavender"], [data-theme="mint"]) {
     --bg: #fff;
     --text: #111;
     --muted: #6b6b6b;   /* 5.3:1 on white, 4.9:1 on the slightly darker panels and fields */
@@ -1003,7 +1003,7 @@ kbd {
 .l2 { background: var(--p2); }
 .l3 { background: var(--p3); }
 .l4 { background: var(--p4); }
-:root:is([data-theme="light"], [data-theme="paper"], [data-theme="vanilla"], [data-theme="olive"], [data-theme="butter"], [data-theme="lime"]) .l0 { box-shadow: inset 0 0 0 1px var(--line-strong); }
+:root:is([data-theme="light"], [data-theme="paper"], [data-theme="vanilla"], [data-theme="olive"], [data-theme="butter"], [data-theme="lime"], [data-theme="lavender"], [data-theme="mint"]) .l0 { box-shadow: inset 0 0 0 1px var(--line-strong); }
 
 .map-box { position: relative; margin-top: 16px; }
 .map-wrap { overflow-x: auto; padding-bottom: 4px; }
@@ -1172,9 +1172,9 @@ kbd {
 .flame { flex: none; fill: var(--p3); stroke: var(--p1); }
 .flame.risk { fill: none; stroke: var(--p3); stroke-dasharray: 3 2.5; }
 .flame.out { fill: none; stroke: var(--line-strong); }
-:root:is([data-theme="light"], [data-theme="paper"], [data-theme="vanilla"], [data-theme="olive"], [data-theme="butter"], [data-theme="lime"]) .flame { stroke: var(--p4); }
-:root:is([data-theme="light"], [data-theme="paper"], [data-theme="vanilla"], [data-theme="olive"], [data-theme="butter"], [data-theme="lime"]) .flame.risk { stroke: var(--p3); }
-:root:is([data-theme="light"], [data-theme="paper"], [data-theme="vanilla"], [data-theme="olive"], [data-theme="butter"], [data-theme="lime"]) .flame.out { stroke: var(--line-strong); }
+:root:is([data-theme="light"], [data-theme="paper"], [data-theme="vanilla"], [data-theme="olive"], [data-theme="butter"], [data-theme="lime"], [data-theme="lavender"], [data-theme="mint"]) .flame { stroke: var(--p4); }
+:root:is([data-theme="light"], [data-theme="paper"], [data-theme="vanilla"], [data-theme="olive"], [data-theme="butter"], [data-theme="lime"], [data-theme="lavender"], [data-theme="mint"]) .flame.risk { stroke: var(--p3); }
+:root:is([data-theme="light"], [data-theme="paper"], [data-theme="vanilla"], [data-theme="olive"], [data-theme="butter"], [data-theme="lime"], [data-theme="lavender"], [data-theme="mint"]) .flame.out { stroke: var(--line-strong); }
 
 .streak-dots {
     display: flex;
@@ -1371,7 +1371,7 @@ body.clean.show-exit .clean-btn { opacity: 0.85; pointer-events: auto; }
 
 /* ---------- Task days (To do list) ---------- */
 :root { --cal-acc: var(--p3); }
-:root:is([data-theme="light"], [data-theme="paper"], [data-theme="vanilla"], [data-theme="olive"], [data-theme="butter"], [data-theme="lime"]) { --cal-acc: var(--p4); }
+:root:is([data-theme="light"], [data-theme="paper"], [data-theme="vanilla"], [data-theme="olive"], [data-theme="butter"], [data-theme="lime"], [data-theme="lavender"], [data-theme="mint"]) { --cal-acc: var(--p4); }
 
 .todo-main {
     flex: 1;
@@ -1687,7 +1687,7 @@ body.clean.show-exit .clean-btn { opacity: 0.85; pointer-events: auto; }
 .gw-bar.now { background: var(--cal-acc); opacity: 0.55; }
 .gw-bar.rest { background: var(--line-strong); }
 .gw-bar.empty { height: 10px; background: none; border: 1px dashed var(--line-strong); border-radius: 6px; }
-:root:is([data-theme="light"], [data-theme="paper"], [data-theme="vanilla"], [data-theme="olive"], [data-theme="butter"], [data-theme="lime"]) .gw-bar.low { background: var(--p2); }
+:root:is([data-theme="light"], [data-theme="paper"], [data-theme="vanilla"], [data-theme="olive"], [data-theme="butter"], [data-theme="lime"], [data-theme="lavender"], [data-theme="mint"]) .gw-bar.low { background: var(--p2); }
 .gw-day { font-size: 0.7rem; color: var(--muted); }
 .gw-col.today .gw-day { color: var(--text); font-weight: var(--w-hi); }
 
@@ -1937,6 +1937,21 @@ body.modal-open { overflow: hidden; }
     --th-slate-bg: #40434e; --th-slate-text: #f8f4ef;
     --th-butter-bg: #ffedab; --th-butter-text: #301c1b;
     --th-lime-bg: #b8e548; --th-lime-text: #30343f;
+    /* Gradients: the base colour and the text colour, and the mesh over the base (layered radial gradients) */
+    --th-sunrise-bg: #f4a09a; --th-sunrise-text: #ffffff;
+    --th-sunrise-mesh: radial-gradient(at 15% 20%, #ffb38a 0, transparent 55%), radial-gradient(at 85% 30%, #f58fb0 0, transparent 55%), radial-gradient(at 50% 100%, #c86fa8 0, transparent 60%);
+    --th-ocean-bg: #0d2d5e; --th-ocean-text: #ffffff;
+    --th-ocean-mesh: radial-gradient(at 20% 80%, #19c3c0 0, transparent 55%), radial-gradient(at 80% 20%, #1f4fa8 0, transparent 55%), radial-gradient(at 60% 70%, #127a9a 0, transparent 50%);
+    --th-aurora-bg: #0b1026; --th-aurora-text: #ffffff;
+    --th-aurora-mesh: radial-gradient(at 25% 30%, #2fd59a 0, transparent 45%), radial-gradient(at 75% 40%, #8a4ee0 0, transparent 50%), radial-gradient(at 50% 100%, #1a3a6a 0, transparent 60%);
+    --th-lavender-bg: #ddd0f7; --th-lavender-text: #2c2240;
+    --th-lavender-mesh: radial-gradient(at 20% 25%, #e7d8ff 0, transparent 55%), radial-gradient(at 80% 75%, #c8b4f5 0, transparent 55%), radial-gradient(at 80% 15%, #fde9dc 0, transparent 50%);
+    --th-dusk-bg: #2a1530; --th-dusk-text: #fff1e6;
+    --th-dusk-mesh: radial-gradient(at 20% 90%, #e0703c 0, transparent 50%), radial-gradient(at 75% 25%, #5a2a5e 0, transparent 55%), radial-gradient(at 40% 40%, #9a3a4e 0, transparent 50%);
+    --th-mint-bg: #c4eee0; --th-mint-text: #163a34;
+    --th-mint-mesh: radial-gradient(at 15% 25%, #bff3d9 0, transparent 55%), radial-gradient(at 85% 70%, #a9d8f5 0, transparent 55%), radial-gradient(at 60% 10%, #e6fbef 0, transparent 50%);
+    /* A fine grain over the gradients, against banding (blended as overlay) */
+    --grad-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.175'/%3E%3C/svg%3E");
 }
 :root[data-theme="blush"][data-bg] { --bg: var(--th-blush-bg); --text: var(--th-blush-text); color-scheme: dark; }
 :root[data-theme="vanilla"][data-bg] { --bg: var(--th-vanilla-bg); --text: var(--th-vanilla-text); color-scheme: light; }
@@ -1947,8 +1962,14 @@ body.modal-open { overflow: hidden; }
 :root[data-theme="slate"][data-bg] { --bg: var(--th-slate-bg); --text: var(--th-slate-text); color-scheme: dark; }
 :root[data-theme="butter"][data-bg] { --bg: var(--th-butter-bg); --text: var(--th-butter-text); color-scheme: light; }
 :root[data-theme="lime"][data-bg] { --bg: var(--th-lime-bg); --text: var(--th-lime-text); color-scheme: light; }
+:root[data-theme="sunrise"][data-bg] { --bg: var(--th-sunrise-bg); --text: var(--th-sunrise-text); --mesh: var(--th-sunrise-mesh); color-scheme: dark; }
+:root[data-theme="ocean"][data-bg] { --bg: var(--th-ocean-bg); --text: var(--th-ocean-text); --mesh: var(--th-ocean-mesh); color-scheme: dark; }
+:root[data-theme="aurora"][data-bg] { --bg: var(--th-aurora-bg); --text: var(--th-aurora-text); --mesh: var(--th-aurora-mesh); color-scheme: dark; }
+:root[data-theme="lavender"][data-bg] { --bg: var(--th-lavender-bg); --text: var(--th-lavender-text); --mesh: var(--th-lavender-mesh); color-scheme: light; }
+:root[data-theme="dusk"][data-bg] { --bg: var(--th-dusk-bg); --text: var(--th-dusk-text); --mesh: var(--th-dusk-mesh); color-scheme: dark; }
+:root[data-theme="mint"][data-bg] { --bg: var(--th-mint-bg); --text: var(--th-mint-text); --mesh: var(--th-mint-mesh); color-scheme: light; }
 
-:root:is([data-theme="blush"], [data-theme="vanilla"], [data-theme="olive"], [data-theme="forest"], [data-theme="deep-sea"], [data-theme="plum"], [data-theme="slate"], [data-theme="butter"], [data-theme="lime"])[data-bg] {
+:root:is([data-theme="blush"], [data-theme="vanilla"], [data-theme="olive"], [data-theme="forest"], [data-theme="deep-sea"], [data-theme="plum"], [data-theme="slate"], [data-theme="butter"], [data-theme="lime"], [data-theme="sunrise"], [data-theme="ocean"], [data-theme="aurora"], [data-theme="lavender"], [data-theme="dusk"], [data-theme="mint"])[data-bg] {
     --muted: color-mix(in srgb, var(--text) 64%, var(--bg));
     --line: color-mix(in srgb, var(--text) 16%, transparent);
     --line-strong: color-mix(in srgb, var(--text) 38%, transparent);
@@ -1963,17 +1984,37 @@ body.modal-open { overflow: hidden; }
 :root[data-theme="vanilla"][data-bg] { --muted: color-mix(in srgb, var(--text) 80%, var(--bg)); }
 :root[data-theme="olive"][data-bg] { --muted: color-mix(in srgb, var(--text) 88%, var(--bg)); }
 :root[data-theme="deep-sea"][data-bg] { --muted: var(--text); }   /* the text itself is only ~5:1 here */
-:root:is([data-theme="slate"], [data-theme="butter"], [data-theme="lime"])[data-bg] { --muted: color-mix(in srgb, var(--text) 80%, var(--bg)); }
+:root:is([data-theme="sunrise"], [data-theme="ocean"], [data-theme="aurora"], [data-theme="dusk"])[data-bg] { --muted: var(--text); }   /* white text on the bright parts of the gradient: no lighter grey */
+:root:is([data-theme="slate"], [data-theme="butter"], [data-theme="lime"], [data-theme="lavender"], [data-theme="mint"])[data-bg] { --muted: color-mix(in srgb, var(--text) 80%, var(--bg)); }
 
-:root:is([data-theme="blush"], [data-theme="vanilla"], [data-theme="olive"], [data-theme="forest"], [data-theme="deep-sea"], [data-theme="plum"], [data-theme="slate"], [data-theme="butter"], [data-theme="lime"])[data-bg] body {
+:root:is([data-theme="blush"], [data-theme="vanilla"], [data-theme="olive"], [data-theme="forest"], [data-theme="deep-sea"], [data-theme="plum"], [data-theme="slate"], [data-theme="butter"], [data-theme="lime"], [data-theme="sunrise"], [data-theme="ocean"], [data-theme="aurora"], [data-theme="lavender"], [data-theme="dusk"], [data-theme="mint"])[data-bg] body {
     background: var(--bg);
 }
 
+/* Gradients (Settings › Look › Theme): the mesh over the base colour, the grain over both, fixed to the window.
+   Slow motion: the colours drift with background-position, about 40 s a loop; off when the device asks for less motion. */
+:root:is([data-theme="sunrise"], [data-theme="ocean"], [data-theme="aurora"], [data-theme="lavender"], [data-theme="dusk"], [data-theme="mint"])[data-bg] body {
+    background-color: var(--bg);
+    background-image: var(--grad-grain), var(--mesh);
+    background-blend-mode: overlay, normal, normal, normal;
+    background-attachment: fixed;
+}
+@media (prefers-reduced-motion: no-preference) {
+    :root[data-grad-motion="on"]:is([data-theme="sunrise"], [data-theme="ocean"], [data-theme="aurora"], [data-theme="lavender"], [data-theme="dusk"], [data-theme="mint"])[data-bg] body {
+        background-size: 160px 160px, 150% 150%, 150% 150%, 150% 150%;
+        animation: grad-drift 40s ease-in-out infinite;
+    }
+}
+@keyframes grad-drift {
+    0%, 100% { background-position: 0 0, 0% 0%, 100% 0%, 50% 100%; }
+    50% { background-position: 0 0, 100% 100%, 0% 100%, 50% 0%; }
+}
+
 /* Text and icons drawn on the accent take the background colour, so they stay readable on a text-coloured accent */
-:root:is([data-theme="blush"], [data-theme="vanilla"], [data-theme="olive"], [data-theme="forest"], [data-theme="deep-sea"], [data-theme="plum"], [data-theme="slate"], [data-theme="butter"], [data-theme="lime"]) :is(.cal-cell.today .cal-num, .avatar-btn.signed, .ge-day.on, .set-avatar, .gs-dot svg) {
+:root:is([data-theme="blush"], [data-theme="vanilla"], [data-theme="olive"], [data-theme="forest"], [data-theme="deep-sea"], [data-theme="plum"], [data-theme="slate"], [data-theme="butter"], [data-theme="lime"], [data-theme="sunrise"], [data-theme="ocean"], [data-theme="aurora"], [data-theme="lavender"], [data-theme="dusk"], [data-theme="mint"]) :is(.cal-cell.today .cal-num, .avatar-btn.signed, .ge-day.on, .set-avatar, .gs-dot svg) {
     color: var(--on-acc, var(--bg));
 }
-:root:is([data-theme="blush"], [data-theme="vanilla"], [data-theme="olive"], [data-theme="forest"], [data-theme="deep-sea"], [data-theme="plum"], [data-theme="slate"], [data-theme="butter"], [data-theme="lime"]) .set-toggle:checked::after { background: var(--bg); }
+:root:is([data-theme="blush"], [data-theme="vanilla"], [data-theme="olive"], [data-theme="forest"], [data-theme="deep-sea"], [data-theme="plum"], [data-theme="slate"], [data-theme="butter"], [data-theme="lime"], [data-theme="sunrise"], [data-theme="ocean"], [data-theme="aurora"], [data-theme="lavender"], [data-theme="dusk"], [data-theme="mint"]) .set-toggle:checked::after { background: var(--bg); }
 
 /* ---------- Settings tab ---------- */
 .settings-container {
@@ -2111,6 +2152,12 @@ body.modal-open { overflow: hidden; }
 [data-theme-choice="slate"] { --tb: var(--th-slate-bg); --tt: var(--th-slate-text); }
 [data-theme-choice="butter"] { --tb: var(--th-butter-bg); --tt: var(--th-butter-text); }
 [data-theme-choice="lime"] { --tb: var(--th-lime-bg); --tt: var(--th-lime-text); }
+[data-theme-choice="sunrise"] { --tb: var(--th-sunrise-bg); --tt: var(--th-sunrise-text); --mesh: var(--th-sunrise-mesh); }
+[data-theme-choice="ocean"] { --tb: var(--th-ocean-bg); --tt: var(--th-ocean-text); --mesh: var(--th-ocean-mesh); }
+[data-theme-choice="aurora"] { --tb: var(--th-aurora-bg); --tt: var(--th-aurora-text); --mesh: var(--th-aurora-mesh); }
+[data-theme-choice="lavender"] { --tb: var(--th-lavender-bg); --tt: var(--th-lavender-text); --mesh: var(--th-lavender-mesh); }
+[data-theme-choice="dusk"] { --tb: var(--th-dusk-bg); --tt: var(--th-dusk-text); --mesh: var(--th-dusk-mesh); }
+[data-theme-choice="mint"] { --tb: var(--th-mint-bg); --tt: var(--th-mint-text); --mesh: var(--th-mint-mesh); }
 .set-themes .set-prev { background: var(--tb); color: var(--tt); }
 
 /* Rows */
@@ -2321,7 +2368,7 @@ body.modal-open { overflow: hidden; }
 /* Red words: a red that reads at 4.5:1 on each kind of background (the red of borders and fills stays #e5484d) */
 :root { --danger-text: #ff8a8d; }
 :root[data-theme="animated"] { --danger-text: #ffb0b2; }
-:root:is([data-theme="light"], [data-theme="paper"], [data-theme="vanilla"], [data-theme="olive"], [data-theme="butter"], [data-theme="lime"]) { --danger-text: #951a1f; }
+:root:is([data-theme="light"], [data-theme="paper"], [data-theme="vanilla"], [data-theme="olive"], [data-theme="butter"], [data-theme="lime"], [data-theme="lavender"], [data-theme="mint"]) { --danger-text: #951a1f; }
 :root:is([data-theme="blush"], [data-theme="forest"], [data-theme="deep-sea"], [data-theme="plum"], [data-theme="slate"]) { --danger-text: var(--text); }
 .set-danger-title { padding-top: 14px; font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--danger-text); }
 .set-danger .set-row { padding: 14px 0 16px; }
@@ -2457,6 +2504,29 @@ a.btn { text-decoration: none; }
 .set-panel .set-row:is(.off, .na) [data-off-why] > p { display: none; }
 .set-panel .set-row:is(.off, .na) [data-off-why]::after { content: attr(data-off-why); display: block; margin: 3px 0 0; font-size: 0.75rem; color: var(--muted); line-height: 1.5; }
 .set-panel .set-row.na > :not(.set-row-text) { opacity: 0.45; pointer-events: none; }
+/* Settings › Clock: Digit animation as three preview cards under the name, the full width of the rows */
+.sp-motion-row { flex-wrap: wrap; row-gap: 12px; }
+.sp-motion { flex: 1 0 100%; }
+.sp-motion .mo-tile { gap: 12px; padding: 12px 12px 14px; }
+.sp-motion .mo-tile.on { border-color: var(--text); box-shadow: inset 0 0 0 1px var(--text); }
+.sp-motion .mo-prev { height: 100px; background: color-mix(in srgb, var(--bg) 70%, transparent); }
+.sp-motion .mo-num { font-size: 2.6rem; font-weight: var(--clock-weight, 500); letter-spacing: -0.03em; white-space: nowrap; }
+.sp-motion .mo-name { justify-content: space-between; }
+.sp-motion .mo-radio { width: 16px; height: 16px; }
+.sp-motion .mo-tile.on .mo-radio { border-color: var(--text); background: radial-gradient(circle, var(--text) 0 4px, transparent 4.5px); }
+/* Clock size: each card's digits at its own size, on the theme's background (Animated: the picture, animated-theme.js) */
+.sp-motion .cs-prev { background: var(--bg) center / cover; border: 1px solid var(--line); }
+.sp-motion .cs-prev .mo-num { font-size: calc(2.6rem * var(--s, 1)); }
+
+/* Clock size (Settings › Clock, data-clock-size): one variable scales the big digits on the Clock tab and on Focus
+   (Clean mode too) and the progress line under the timer; the buttons stay. Computers only: a phone stays as it is. */
+@media (min-width: 701px) {
+    :root[data-clock-size="small"] { --clock-scale: 0.6; }
+    :root[data-clock-size="medium"] { --clock-scale: 0.8; }
+    body[data-tab="clock"] .realtime,
+    body[data-tab="focus"] .clock { zoom: var(--clock-scale, 1); }
+    body[data-tab="focus"] .progress { width: min(100%, calc(520px * var(--clock-scale, 1))); }
+}
 /* Search: the matching rows of every category in one list, each with its category in grey */
 .searching .set-results { display: block; margin: 0 0 8px; font-size: 1.25rem; letter-spacing: -0.02em; }
 .searching .set-page { display: block; }
@@ -2529,7 +2599,7 @@ a.btn { text-decoration: none; }
 .set-row.off { pointer-events: none; }
 .set-row.off > :not(.set-row-text) { opacity: 0.45; }
 
-/* ---------- Focus tab: the Clean mode pill and, next to it, the Timer | Flow switch ---------- */
+/* ---------- Focus tab: the Timer | Flow switch (Clean mode: key F) ---------- */
 /* Right under the top bar (out of the flow, so the timer stays centred) */
 .mode-pills {
     display: none;
@@ -2557,33 +2627,13 @@ body.clean .mode-pills {
     transition: opacity 0.35s ease, visibility 0s 0.35s;
 }
 
-.mode-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 6px 8px 6px 13px;
-    background: transparent;
-    color: var(--muted);
-    border: 1px solid var(--line-strong);
-    border-radius: 999px;
-    font: inherit;
-    font-size: 0.78rem;
-    cursor: pointer;
-    transition: color 0.2s, border-color 0.2s, background-color 0.2s;
-}
-
-.mode-pill svg { flex: none; width: 14px; height: 14px; }
-.mode-pill kbd { padding: 0 6px; font-size: 0.62rem; line-height: 1.5; border-radius: 5px; }
-.mode-pill:hover { color: var(--text); border-color: var(--muted); }
-
 @media (max-width: 600px) {
-    .mode-pill kbd { display: none; }
     .mode-pills { top: 66px; }   /* phone: the tabs move to the bottom; the top bar is 16px + 38px */
 }
 
 /* Timer | Flow (timer.js); it waits while a session or a break is on */
-/* The row stretches it to the Clean mode pill's height; the same edge as the pill */
-.flow-switch { align-items: stretch; padding: 2px; border-color: var(--line-strong); }
+/* The height the row had with the Clean mode pill (31px), the same edge */
+.flow-switch { align-items: stretch; min-height: 31px; padding: 2px; border-color: var(--line-strong); }
 .flow-switch button { display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; font: inherit; font-size: 0.78rem; cursor: pointer; }
 .flow-switch button svg { flex: none; width: 13px; height: 13px; }
 .flow-switch button:not(.on):hover:not(:disabled) { color: var(--text); }
@@ -2614,8 +2664,6 @@ body[data-timer="flow"] .tp-row { display: none; }
 /* Video backgrounds: the picture sits behind the video (poster, and the still image when Animations is off) */
 .aes-bg[data-scene="autumn"],
 .prev-autumn { background: #2a1408 url("../backgrounds/autumn.jpg") center / cover no-repeat; }
-.aes-bg[data-scene="winter"],
-.prev-winter { background: #10141c url("../backgrounds/winter.jpg") center / cover no-repeat; }
 .aes-bg[data-scene="cherry-grove"],
 .prev-cherry-grove { background: #e9a6c8 url("../backgrounds/cherry-grove.jpg") center / cover no-repeat; }
 .aes-bg[data-scene="rainy-garden"],
@@ -2925,7 +2973,7 @@ body:not([data-tab="focus"]) .tn-panel { display: none; }
     --home-fill: color-mix(in srgb, var(--text) 4%, transparent);
     --home-border: color-mix(in srgb, var(--text) 13%, transparent);
 }
-:root:is([data-theme="light"], [data-theme="paper"], [data-theme="vanilla"], [data-theme="olive"], [data-theme="butter"], [data-theme="lime"]) { --home-icon: var(--home-acc); }
+:root:is([data-theme="light"], [data-theme="paper"], [data-theme="vanilla"], [data-theme="olive"], [data-theme="butter"], [data-theme="lime"], [data-theme="lavender"], [data-theme="mint"]) { --home-icon: var(--home-acc); }
 
 .rt-date,
 .home-container { display: none; }
@@ -3212,7 +3260,7 @@ body.home-aes .nav { background: rgba(255, 255, 255, 0.06); }
     mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 11px no-repeat;
 }
 /* Colour themes: the accent is the text colour, so the check takes the background colour */
-:root:is([data-theme="blush"], [data-theme="vanilla"], [data-theme="olive"], [data-theme="forest"], [data-theme="deep-sea"], [data-theme="plum"], [data-theme="slate"], [data-theme="butter"], [data-theme="lime"]) :is(.set-themes, .set-anim) .set-tile.on .set-prev::before { background: var(--bg); }
+:root:is([data-theme="blush"], [data-theme="vanilla"], [data-theme="olive"], [data-theme="forest"], [data-theme="deep-sea"], [data-theme="plum"], [data-theme="slate"], [data-theme="butter"], [data-theme="lime"], [data-theme="sunrise"], [data-theme="ocean"], [data-theme="aurora"], [data-theme="lavender"], [data-theme="dusk"], [data-theme="mint"]) :is(.set-themes, .set-anim) .set-tile.on .set-prev::before { background: var(--bg); }
 
 /* Phone: two cards per row, same order, same check */
 @media (max-width: 700px) {
@@ -3256,6 +3304,59 @@ body.home-aes .nav { background: rgba(255, 255, 255, 0.06); }
 }
 /* Coming soon: dashed, can't be picked */
 .set-soon { cursor: default; }
+/* Gradients: the card shows the gradient with its grain; "Show all" (appearance.js) shows the cards after the first row */
+.set-themes .set-grad .set-prev { background-image: var(--grad-grain), var(--mesh); background-blend-mode: overlay, normal, normal, normal; }
+.set-sublabel .set-new { display: inline-block; margin: 0 0 0 8px; vertical-align: middle; }
+.set-themes:not(.more-grads) .set-grad-more { display: none; }
+.set-themes.more-grads .set-grad-more { animation: set-more-in 0.3s ease-out both; }
+:root[data-animations="off"] .set-themes .set-grad-more { animation: none; }
+/* ---------- Settings › Look › Theme on a wide screen (board "Theme, five per row") ----------
+   Every row five equal 16:9 cards; the rest behind the row's "N more" switch, on the right; chips on top show one row.
+   The phone keeps its own layout (its rules above). */
+.set-chips { display: none; }
+.set-panel #theme-label { float: left; margin: 0 0 14px; line-height: 27px; }   /* on the chips' line */
+.set-panel .set-chips { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.set-panel .set-themes { clear: both; }
+.set-chip {
+    padding: 4px 11px;
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    font: inherit;
+    font-size: 0.72rem;
+    cursor: pointer;
+    transition: color 0.2s, border-color 0.2s, background-color 0.2s;
+}
+.set-chip:hover { color: var(--text); border-color: var(--muted); }
+.set-chip.on { background: var(--text); color: var(--bg); border-color: var(--text); }
+.set-panel :is(.set-sublabel, .set-anim-label) {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 6px 0 0;
+    font-size: 0.82rem;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--text);
+}
+.set-panel .set-anim-label { margin: 0 0 10px; }
+.set-panel :is(.set-sublabel ~ .set-sublabel, .set-anim-label) { padding-top: 14px; border-top: 1px solid var(--line); }
+.set-panel :is(.set-themes, .set-anim) + .set-anim-label { margin-top: 16px; }   /* the space above each row's line */
+.set-panel :is(.set-sub-note, .set-anim-label span) { margin: 0; font-size: 0.7rem; color: var(--muted); }
+.set-sub-note { margin-left: 8px; letter-spacing: 0; text-transform: none; }
+.set-panel .set-sublabel .set-new { margin: 0; }
+.set-panel .set-more { flex-direction: row-reverse; margin-left: auto; color: var(--muted); }
+.set-panel .set-anim { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.set-panel :is(.set-themes, .set-anim) .set-prev { aspect-ratio: 16 / 9; }
+.set-panel :is(.set-themes, .set-anim) .set-tile.on .set-tile-name { font-weight: 600; color: var(--text); }
+/* A chip: only its row (not while searching, when every match shows) */
+.settings-container:not(.searching) .set-panel[data-theme-row="classic"] [data-group]:not([data-group="classic"]),
+.settings-container:not(.searching) .set-panel[data-theme-row="colors"] [data-group]:not([data-group="colors"]),
+.settings-container:not(.searching) .set-panel[data-theme-row="gradients"] [data-group]:not([data-group="gradients"]),
+.settings-container:not(.searching) .set-panel[data-theme-row="animated"] [data-group]:not([data-group="animated"]),
+.settings-container:not(.searching) .set-panel[data-theme-row="christmas"] [data-group]:not([data-group="christmas"]) { display: none; }
+.set-panel:not([data-theme-row="all"]) :is(.set-sublabel, .set-anim-label) { padding-top: 0; border-top: 0; margin-top: 0; }
 .set-themes .set-soon .set-prev { background: none; border-style: dashed; color: var(--muted); font-size: 0.7rem; font-weight: inherit; letter-spacing: 0; }
 .set-soon .set-tile-row { visibility: hidden; }
 @media (max-width: 700px) {
@@ -3446,7 +3547,6 @@ body:is([data-tab="clock"], [data-tab="focus"]):not(.aesthetic) .glow-bg { opaci
 .prev-christmas { background: radial-gradient(#ffffffb0 1px, transparent 1.6px) 0 0 / 14px 14px, linear-gradient(160deg, #23324d, #5a7fa8); }
 .prev-minecraft-fireplace { background: radial-gradient(#f5d56bcc 1.2px, transparent 1.8px) 0 0 / 14px 14px, linear-gradient(160deg, #0e2a1c, #1f5a3a); }
 .prev-adventure-time { background: radial-gradient(ellipse at 50% 110%, #f08a3c, #8a2a12 55%, #2a0d08); }
-.prev-forest-snowfall { background: radial-gradient(#ffffffb0 1px, transparent 1.6px) 0 0 / 13px 13px, linear-gradient(170deg, #9aa3a8, #2c3b3d 70%, #142022); }
 .prev-winter-evening { background: radial-gradient(circle at 75% 55%, #ffcf8a99, transparent 22%), radial-gradient(#ffffffa0 1px, transparent 1.6px) 0 0 / 14px 14px, linear-gradient(170deg, #2a3150, #4b5578 60%, #c9ccd8); }
 .prev-northern-landscape { background: linear-gradient(170deg, #cfe3ea 0%, #2f6a7a 35%, #123845 70%, #0a1e26); }
 
@@ -3544,7 +3644,7 @@ body { padding-left: max(20px, env(safe-area-inset-left)); padding-right: max(20
     --cd-fill: #c23b61;
     --cd-red: #ff6b6b;
 }
-:root:is([data-theme="light"], [data-theme="paper"], [data-theme="vanilla"], [data-theme="olive"], [data-theme="butter"], [data-theme="lime"]) {
+:root:is([data-theme="light"], [data-theme="paper"], [data-theme="vanilla"], [data-theme="olive"], [data-theme="butter"], [data-theme="lime"], [data-theme="lavender"], [data-theme="mint"]) {
     --cd-pink: #b8345a;
     --cd-red: #c4262b;
 }
@@ -3831,8 +3931,8 @@ body.pf-shown .avatar-btn { z-index: 31; }
 body[data-tab="clock"] #rt-main,
 body[data-tab="focus"] .clock { color: #f4f4f6; }
 body[data-tab="focus"][data-mode="break"] .clock { color: var(--muted); }   /* the break stays grey, as before */
-:root:is([data-theme="light"], [data-theme="paper"], [data-theme="vanilla"], [data-theme="olive"], [data-theme="butter"], [data-theme="lime"]) body[data-tab="clock"] #rt-main,
-:root:is([data-theme="light"], [data-theme="paper"], [data-theme="vanilla"], [data-theme="olive"], [data-theme="butter"], [data-theme="lime"]) body[data-tab="focus"]:not([data-mode="break"]) .clock { color: var(--text); }
+:root:is([data-theme="light"], [data-theme="paper"], [data-theme="vanilla"], [data-theme="olive"], [data-theme="butter"], [data-theme="lime"], [data-theme="lavender"], [data-theme="mint"]) body[data-tab="clock"] #rt-main,
+:root:is([data-theme="light"], [data-theme="paper"], [data-theme="vanilla"], [data-theme="olive"], [data-theme="butter"], [data-theme="lime"], [data-theme="lavender"], [data-theme="mint"]) body[data-tab="focus"]:not([data-mode="break"]) .clock { color: var(--text); }
 @media (max-width: 600px) {
     /* the seconds are a small line here: unchanged */
     :root body[data-tab="clock"] .rt-seconds { font-weight: min(var(--clock-weight, 500), 300); }
@@ -3843,8 +3943,8 @@ body[data-tab="focus"][data-mode="break"] .clock { color: var(--muted); }   /* t
 :root[data-clock-shadow="on"] body[data-tab="clock"] .realtime,
 :root[data-clock-shadow="on"] body[data-tab="focus"] .clock { text-shadow: 0 0.043em 0.138em rgba(0, 0, 0, 0.3), 0 0.069em 0.38em rgba(0, 0, 0, 0.17); }
 :root[data-clock-shadow="on"] .rt-ampm { text-shadow: none; }
-:root[data-clock-shadow="on"]:is([data-theme="light"], [data-theme="paper"], [data-theme="vanilla"], [data-theme="olive"], [data-theme="butter"], [data-theme="lime"]) body[data-tab="clock"] .realtime,
-:root[data-clock-shadow="on"]:is([data-theme="light"], [data-theme="paper"], [data-theme="vanilla"], [data-theme="olive"], [data-theme="butter"], [data-theme="lime"]) body[data-tab="focus"] .clock { text-shadow: 0 0.043em 0.138em rgba(0, 0, 0, 0.12); }
+:root[data-clock-shadow="on"]:is([data-theme="light"], [data-theme="paper"], [data-theme="vanilla"], [data-theme="olive"], [data-theme="butter"], [data-theme="lime"], [data-theme="lavender"], [data-theme="mint"]) body[data-tab="clock"] .realtime,
+:root[data-clock-shadow="on"]:is([data-theme="light"], [data-theme="paper"], [data-theme="vanilla"], [data-theme="olive"], [data-theme="butter"], [data-theme="lime"], [data-theme="lavender"], [data-theme="mint"]) body[data-tab="focus"] .clock { text-shadow: 0 0.043em 0.138em rgba(0, 0, 0, 0.12); }
 /* Swipe clips each digit to its cell while it moves: a little more room around it, so the shadow is not cut */
 :root[data-clock-shadow="on"] body[data-tab="clock"] .realtime .dm-sw,
 :root[data-clock-shadow="on"] body[data-tab="focus"] .clock .dm-sw { clip-path: inset(-0.12em -0.3em -0.24em); }
@@ -3852,8 +3952,8 @@ body[data-tab="focus"][data-mode="break"] .clock { color: var(--muted); }   /* t
 @media (max-width: 600px) {
     :root[data-clock-shadow="on"] body[data-tab="clock"] .realtime,
     :root[data-clock-shadow="on"] body[data-tab="focus"] .clock { text-shadow: 0 0.043em 0.069em rgba(0, 0, 0, 0.3), 0 0.069em 0.19em rgba(0, 0, 0, 0.17); }
-    :root[data-clock-shadow="on"]:is([data-theme="light"], [data-theme="paper"], [data-theme="vanilla"], [data-theme="olive"], [data-theme="butter"], [data-theme="lime"]) body[data-tab="clock"] .realtime,
-    :root[data-clock-shadow="on"]:is([data-theme="light"], [data-theme="paper"], [data-theme="vanilla"], [data-theme="olive"], [data-theme="butter"], [data-theme="lime"]) body[data-tab="focus"] .clock { text-shadow: 0 0.043em 0.069em rgba(0, 0, 0, 0.12); }
+    :root[data-clock-shadow="on"]:is([data-theme="light"], [data-theme="paper"], [data-theme="vanilla"], [data-theme="olive"], [data-theme="butter"], [data-theme="lime"], [data-theme="lavender"], [data-theme="mint"]) body[data-tab="clock"] .realtime,
+    :root[data-clock-shadow="on"]:is([data-theme="light"], [data-theme="paper"], [data-theme="vanilla"], [data-theme="olive"], [data-theme="butter"], [data-theme="lime"], [data-theme="lavender"], [data-theme="mint"]) body[data-tab="focus"] .clock { text-shadow: 0 0.043em 0.069em rgba(0, 0, 0, 0.12); }
     :root[data-clock-shadow="on"] body[data-tab="clock"] .rt-seconds { text-shadow: none; }   /* the small seconds line: unchanged */
     :root[data-clock-shadow="on"] body[data-tab="clock"] .realtime .dm-sw,
     :root[data-clock-shadow="on"] body[data-tab="focus"] .clock .dm-sw { clip-path: inset(-0.08em -0.18em -0.14em); }
@@ -4320,7 +4420,7 @@ body[data-tab="focus"].tasks-open:not(.clean):not(.aesthetic) .tasks-panel {
     body[data-tab="focus"].tasks-open:not(.clean):not(.aesthetic) .clock.clock-long {
         font-size: min(clamp(5rem, 24vw, 14rem), calc((100vw - var(--tp-w) - var(--tp-r) - 96px) / 3.5));
     }
-    body[data-tab="focus"].tasks-open:not(.clean):not(.aesthetic) .progress { width: min(520px, 100vw - var(--tp-w) - var(--tp-r) - 64px); }
+    body[data-tab="focus"].tasks-open:not(.clean):not(.aesthetic) .progress { width: min(520px * var(--clock-scale, 1), 100vw - var(--tp-w) - var(--tp-r) - 64px); }
 }
 
 /* ---------- Tasks panel: a quiet calendar on top (tasks-cal.js) ----------

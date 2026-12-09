@@ -146,6 +146,13 @@ setSearch.addEventListener('keydown', (e) => {
     clearSetSearch();
 });
 
+// ---------- Look › Theme (wider): the chips show one row of themes; All, the default, shows every row (app.css) ----------
+const themeChips = document.querySelectorAll('.set-chip[data-theme-row]');   // not the panel, which holds the choice
+themeChips.forEach((c) => c.addEventListener('click', () => {
+    setPanel.dataset.themeRow = c.dataset.themeRow;
+    press(themeChips, (b) => b === c);   // appearance.js
+}));
+
 // ---------- The rows that only link somewhere (wider) ----------
 const spProfiles = $('sp-profiles');
 const spGoal = $('sp-goal');

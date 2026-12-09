@@ -29,6 +29,10 @@ const GLOW_THEMES = ['dark', 'light', 'graphite', 'paper'];
 if (!GLOW_LEVELS.includes(ui.glow)) ui.glow = 'strong';
 // Clock shadow: a soft shadow behind the big clock and the big timer (app.css, data-clock-shadow). Off by default.
 if (!['off', 'on'].includes(ui.clockShadow)) ui.clockShadow = 'off';
+// Clock size: the big digits on the Clock tab and on Focus, on a computer (app.css, data-clock-size). Large, as before, by default.
+if (!['small', 'medium', 'large'].includes(ui.clockSize)) ui.clockSize = 'large';
+// Gradients › Slow motion: the gradient drifts very slowly (app.css, data-grad-motion). On by default.
+if (typeof ui.gradMotion !== 'boolean') ui.gradMotion = true;
 // Clock animation (digit-motion.js): Classic, Blur or Swipe. Blur, the effect the site always had, is the default.
 if (!['classic', 'blur', 'swipe'].includes(ui.clockMotion)) ui.clockMotion = 'blur';
 // Glass (css/glass.css): Off, Soft, Strong, on every theme. Until the person picks one, each device takes its own default:
@@ -50,9 +54,12 @@ for (const f of Object.keys(FONT_WEIGHTS)) {
 }
 if (!/^#[0-9a-f]{6}$/i.test(ui.accent)) ui.accent = DEFAULT_ACCENT;
 // Animated: the chosen video behind the site, with the colours of Dark (animated-theme.js). System left the list.
-const THEMES = ['animated', 'dark', 'light', 'graphite', 'paper', 'blush', 'vanilla', 'olive', 'forest', 'deep-sea', 'plum', 'slate', 'butter', 'lime'];
+const THEMES = ['animated', 'dark', 'light', 'graphite', 'paper', 'blush', 'vanilla', 'olive', 'forest', 'deep-sea', 'plum', 'slate', 'butter', 'lime', 'sunrise', 'ocean', 'aurora', 'lavender', 'dusk', 'mint'];
 // More colours: the second row of colour themes, shown with the switch next to "Colors" (or while one is active)
 const MORE_THEMES = ['plum', 'slate', 'butter', 'lime'];
+// Gradients: the mesh gradient themes (app.css); the ones after the first row show with "Show all" (or while active)
+const GRAD_THEMES = ['sunrise', 'ocean', 'aurora', 'lavender', 'dusk', 'mint'];
+const MORE_GRADS = ['mint'];
 
 // Colour themes: [background, text], the same values as --th-*-bg / --th-*-text in app.css. Their default accent is
 // the text or the background colour, whichever stands out more where the accent is drawn: on the theme's own
@@ -66,7 +73,13 @@ const THEME_COLORS = {
     plum: ['#37192c', '#fff3e5'],
     slate: ['#40434e', '#f8f4ef'],
     butter: ['#ffedab', '#301c1b'],
-    lime: ['#b8e548', '#30343f']
+    lime: ['#b8e548', '#30343f'],
+    sunrise: ['#f4a09a', '#ffffff'],
+    ocean: ['#0d2d5e', '#ffffff'],
+    aurora: ['#0b1026', '#ffffff'],
+    lavender: ['#ddd0f7', '#2c2240'],
+    dusk: ['#2a1530', '#fff1e6'],
+    mint: ['#c4eee0', '#163a34']
 };
 // Vanilla got new colours (Version 33): an accent still on its old default follows the new one
 if (ui.theme === 'vanilla' && ui.accent.toLowerCase() === '#282b4a') ui.accent = THEME_COLORS.vanilla[1];
@@ -116,6 +129,8 @@ if (!BACKGROUNDS.includes(ui.bg)) ui.bg = 'solid';
 const themeTiles = document.querySelectorAll('[data-theme-choice]');
 const themesBox = document.querySelector('.set-themes');
 const moreSwitches = [$('more-colors-switch'), $('more-colors-phone')];
+const moreGradSwitches = [$('more-grads-switch'), $('more-grads-phone')];
+const gradMotionSwitch = $('grad-motion-switch');
 const fontTiles = document.querySelectorAll('[data-font-choice]');
 const motionTiles = document.querySelectorAll('[data-motion-choice]');
 const formatBtns = document.querySelectorAll('[data-format-choice]');
@@ -134,6 +149,7 @@ const accentCustom = $('accent-custom');
 const glowRow = $('glow-row');
 const glowBtns = document.querySelectorAll('[data-glow-choice]');
 const clockShadowBtns = document.querySelectorAll('[data-clock-shadow-choice]');
+const clockSizeTiles = document.querySelectorAll('[data-clock-size-choice]');
 const glassRow = $('glass-row');
 const glassNote = $('glass-note');
 const glassBtns = document.querySelectorAll('[data-glass-choice]');
@@ -175,6 +191,8 @@ function applyUi() {
     glowRow.classList.toggle('off', !glowOk);
     root.dataset.clockShadow = ui.clockShadow;
     press(clockShadowBtns, (b) => b.dataset.clockShadowChoice === ui.clockShadow);
+    root.dataset.clockSize = ui.clockSize;
+    press(clockSizeTiles, (b) => b.dataset.clockSizeChoice === ui.clockSize);
     // Glass: data-glass picks the level's values in glass.css. Less transparency asked: Off, the row greyed with why
     const glass = glassLevel();
     root.dataset.glass = glass;
@@ -202,7 +220,14 @@ function applyUi() {
     animationsSwitch.checked = ui.animations;
     themesBox.classList.toggle('more', !!ui.moreColors || MORE_THEMES.includes(ui.theme));
     moreSwitches.forEach((s) => { s.checked = !!ui.moreColors; });
-    $('more-colors-text').textContent = ui.moreColors ? 'Showing all' : '3 more';
+    // the real themes on the hidden row (Coming soon places have no data-theme-choice)
+    $('more-colors-text').textContent = ui.moreColors ? 'Show less' : `${themesBox.querySelectorAll('.set-more-tile[data-theme-choice]').length} more`;
+    themesBox.classList.toggle('more-grads', !!ui.moreGrads || MORE_GRADS.includes(ui.theme));
+    moreGradSwitches.forEach((s) => { s.checked = !!ui.moreGrads; });
+    $('more-grads-text').textContent = ui.moreGrads ? 'Show less' : `${themesBox.querySelectorAll('.set-grad-more').length} more`;
+    root.dataset.gradMotion = ui.gradMotion ? 'on' : 'off';
+    gradMotionSwitch.checked = ui.gradMotion;
+    $('grad-motion-row').classList.toggle('na', !GRAD_THEMES.includes(ui.theme));   // a wide Settings says why (app.css)
     // How many digits the clock shows decides how large it can be on a narrow screen
     realtimeEl.style.setProperty('--fit', String((ui.seconds ? 5.4 : 3.4) + (ui.format === '12' ? 0.45 : 0)));
     motionNote.hidden = !systemReducesMotion;
@@ -255,11 +280,14 @@ textWeightRange.addEventListener('input', () => changeUi('textWeight', TEXT_WEIG
 weightRange.addEventListener('input', () => changeUi('weights', { ...ui.weights, [ui.font]: FONT_WEIGHTS[ui.font][Number(weightRange.value)] }));
 animationsSwitch.addEventListener('change', () => changeUi('animations', animationsSwitch.checked));
 moreSwitches.forEach((s) => s.addEventListener('change', () => changeUi('moreColors', s.checked)));
+moreGradSwitches.forEach((s) => s.addEventListener('change', () => changeUi('moreGrads', s.checked)));
+gradMotionSwitch.addEventListener('change', () => changeUi('gradMotion', gradMotionSwitch.checked));
 swatchBtns.forEach((b) => b.addEventListener('click', () => changeUi('accent', b.dataset.color)));
 accentCustom.addEventListener('input', () => { ui.accent = accentCustom.value; applyUi(); }); // live preview
 accentCustom.addEventListener('change', () => changeUi('accent', accentCustom.value));
 glowBtns.forEach((b) => b.addEventListener('click', () => changeUi('glow', b.dataset.glowChoice)));
 clockShadowBtns.forEach((b) => b.addEventListener('click', () => changeUi('clockShadow', b.dataset.clockShadowChoice)));
+clockSizeTiles.forEach((b) => b.addEventListener('click', () => changeUi('clockSize', b.dataset.clockSizeChoice)));
 glassBtns.forEach((b) => b.addEventListener('click', () => changeUi('glass', b.dataset.glassChoice)));
 // The device setting or the window size changed: the forced Off and the default follow
 [lessTransparency, smallScreen].forEach((mq) => { if (mq.addEventListener) mq.addEventListener('change', applyUi); });

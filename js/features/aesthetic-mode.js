@@ -6,11 +6,10 @@
 // the background and Dim in the device-only key `aesthetic`.
 
 // ---------- Settings (this device only) ----------
-const AES_SCENES = ['autumn', 'winter', 'cherry-grove', 'rainy-garden', 'samurai', 'lofi-coffee'];
+const AES_SCENES = ['autumn', 'cherry-grove', 'rainy-garden', 'samurai', 'lofi-coffee'];
 // Backgrounds that are a looping video; the picture is the poster and the still image when Animations is off
 const AES_VIDEOS = {
     autumn: { src: 'backgrounds/autumn.mp4', poster: 'backgrounds/autumn.jpg' },
-    winter: { src: 'backgrounds/winter.mp4', poster: 'backgrounds/winter.jpg' },
     'cherry-grove': { src: 'backgrounds/cherry-grove.mp4', poster: 'backgrounds/cherry-grove.jpg' },
     'rainy-garden': { src: 'backgrounds/rainy-garden.mp4', poster: 'backgrounds/rainy-garden.jpg' },
     samurai: { src: 'backgrounds/samurai.mp4', poster: 'backgrounds/samurai.jpg' },
@@ -19,8 +18,8 @@ const AES_VIDEOS = {
 // Christmas Specials (Settings › Appearance, under Animated background), in this order. Their videos are not on the
 // site yet: a card stays disabled until its name is in AES_XMAS_READY. To add one, put backgrounds/<name>.mp4 and
 // backgrounds/<name>.jpg in site/ (compressed like the others), then add the name below. Nothing else to change.
-const AES_XMAS = ['christmas', 'minecraft-fireplace', 'adventure-time', 'forest-snowfall', 'winter-evening', 'northern-landscape'];
-const AES_XMAS_READY = ['christmas', 'minecraft-fireplace', 'adventure-time', 'forest-snowfall', 'winter-evening', 'northern-landscape'];
+const AES_XMAS = ['christmas', 'minecraft-fireplace', 'adventure-time', 'winter-evening', 'northern-landscape'];
+const AES_XMAS_READY = ['christmas', 'minecraft-fireplace', 'adventure-time', 'winter-evening', 'northern-landscape'];
 AES_XMAS_READY.filter((k) => AES_XMAS.includes(k)).forEach((k) => {
     AES_SCENES.push(k);
     AES_VIDEOS[k] = { src: `backgrounds/${k}.mp4`, poster: `backgrounds/${k}.jpg` };
@@ -34,6 +33,7 @@ const AES_DEFAULTS = { scene: 'autumn', dim: 40 };
 
 function cleanAesthetic(a) {
     const x = Object.assign({}, AES_DEFAULTS, a && typeof a === 'object' ? a : {});
+    if (['winter', 'forest-snowfall'].includes(x.scene)) x.scene = 'samurai';   // removed backgrounds (board "Theme, five per row")
     if (!AES_SCENES.includes(x.scene)) x.scene = AES_DEFAULTS.scene;
     delete x.minimise;   // the widget's setting, gone with it
     x.dim = Math.round(clamp(x.dim, 0, 100) / 5) * 5;
@@ -47,7 +47,6 @@ if (window.clockusFirstVisit && !store.get('aesthetic', null)) {
     store.set('aesthetic', aesthetic);
 }
 
-const cleanPill = $('clean-pill');
 const aesDimRange = $('aes-dim');
 
 // Dim (Settings › Appearance, under the animated backgrounds): the dark layer over the video in Clean mode (app.css
@@ -75,7 +74,5 @@ aesDimRange.addEventListener('input', () => {
     setAesDim(Number(aesDimRange.value));   // live preview
 });
 aesDimRange.addEventListener('change', () => changeAesthetic('dim', Number(aesDimRange.value)));
-
-cleanPill.addEventListener('click', () => setClean(!document.body.classList.contains('clean')));
 
 renderAestheticSettings();

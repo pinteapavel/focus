@@ -58,7 +58,7 @@
 }
 
 /* Colour themes: the tint is the theme's own colour (lifted a touch by its text colour) */
-:root:is([data-theme="blush"], [data-theme="vanilla"], [data-theme="olive"], [data-theme="forest"], [data-theme="deep-sea"], [data-theme="plum"], [data-theme="slate"], [data-theme="butter"], [data-theme="lime"])[data-bg] {
+:root:is([data-theme="blush"], [data-theme="vanilla"], [data-theme="olive"], [data-theme="forest"], [data-theme="deep-sea"], [data-theme="plum"], [data-theme="slate"], [data-theme="butter"], [data-theme="lime"], [data-theme="sunrise"], [data-theme="ocean"], [data-theme="aurora"], [data-theme="lavender"], [data-theme="dusk"], [data-theme="mint"])[data-bg] {
     --glass-tint: color-mix(in srgb, color-mix(in srgb, var(--text) 6%, var(--bg)) 55%, transparent);
     --glass-tint-strong: color-mix(in srgb, var(--bg) 82%, transparent);
     --glass-tint-nested: color-mix(in srgb, var(--text) 6%, transparent);
@@ -68,7 +68,7 @@
     --glass-hover: color-mix(in srgb, var(--text) 7%, transparent);
     --glass-press: color-mix(in srgb, var(--bg) 20%, transparent);
 }
-:root:is([data-theme="vanilla"], [data-theme="olive"], [data-theme="butter"], [data-theme="lime"])[data-bg] { --glass-highlight: rgb(255 255 255 / 0.45); }
+:root:is([data-theme="vanilla"], [data-theme="olive"], [data-theme="butter"], [data-theme="lime"], [data-theme="lavender"], [data-theme="mint"])[data-bg] { --glass-highlight: rgb(255 255 255 / 0.45); }
 
 /* Animated: the video runs under a 50% dark layer; 42% keeps text and grey text at 4.5:1 on every background
    (the brightest, Cherry Grove and Northern Landscape, need 33%; the rest is room for the saturate) */
@@ -251,7 +251,7 @@ body.aesthetic {
 }
 :root[data-glass="soft"][data-theme="paper"] { --glass-tint: rgb(251 248 242 / 0.72); }
 /* Colour themes keep their own tint (their grey text was measured on it); only the blur, grain and highlight change */
-:root[data-glass="soft"]:is([data-theme="blush"], [data-theme="vanilla"], [data-theme="olive"], [data-theme="forest"], [data-theme="deep-sea"], [data-theme="plum"], [data-theme="slate"], [data-theme="butter"], [data-theme="lime"])[data-bg] {
+:root[data-glass="soft"]:is([data-theme="blush"], [data-theme="vanilla"], [data-theme="olive"], [data-theme="forest"], [data-theme="deep-sea"], [data-theme="plum"], [data-theme="slate"], [data-theme="butter"], [data-theme="lime"], [data-theme="sunrise"], [data-theme="ocean"], [data-theme="aurora"], [data-theme="lavender"], [data-theme="dusk"], [data-theme="mint"])[data-bg] {
     --glass-tint: color-mix(in srgb, color-mix(in srgb, var(--text) 6%, var(--bg)) 55%, transparent);
     --glass-border: color-mix(in srgb, var(--text) 18%, transparent);
     --glass-highlight: transparent;
@@ -270,7 +270,7 @@ body.aesthetic {
 :root[data-glass="off"][data-theme="graphite"] { --glass-tint: #242426; --glass-tint-strong: #242426; --glass-solid: #242426; --glass-border: #3a3a3d; }
 :root[data-glass="off"][data-theme="light"] { --glass-tint: #fff; --glass-tint-strong: #fff; --glass-solid: #fff; --glass-border: #dcdcdc; --glass-tint-nested: rgb(0 0 0 / 0.035); }
 :root[data-glass="off"][data-theme="paper"] { --glass-tint: #f8f4ec; --glass-tint-strong: #f8f4ec; --glass-solid: #f8f4ec; --glass-border: #d8ccb8; --glass-tint-nested: rgb(0 0 0 / 0.035); }
-:root[data-glass="off"]:is([data-theme="blush"], [data-theme="vanilla"], [data-theme="olive"], [data-theme="forest"], [data-theme="deep-sea"], [data-theme="plum"], [data-theme="slate"], [data-theme="butter"], [data-theme="lime"])[data-bg] {
+:root[data-glass="off"]:is([data-theme="blush"], [data-theme="vanilla"], [data-theme="olive"], [data-theme="forest"], [data-theme="deep-sea"], [data-theme="plum"], [data-theme="slate"], [data-theme="butter"], [data-theme="lime"], [data-theme="sunrise"], [data-theme="ocean"], [data-theme="aurora"], [data-theme="lavender"], [data-theme="dusk"], [data-theme="mint"])[data-bg] {
     --glass-tint: var(--bg);
     --glass-tint-strong: var(--bg);
     --glass-solid: var(--bg);

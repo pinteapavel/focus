@@ -11,6 +11,7 @@ const themeBg = $('theme-bg');
 const themeBgScene = $('theme-bg-scene');
 const themeBgVideo = $('theme-bg-video');
 const prevAnimated = $('prev-animated');
+const sizePrevs = document.querySelectorAll('.cs-prev');
 const animRows = document.querySelectorAll('.set-anim');   // Animated background and Christmas Specials
 const animTiles = document.querySelectorAll('[data-anim-scene]');
 // A background whose video is not on the site yet (a Christmas Special not in AES_XMAS_READY) cannot be picked
@@ -63,6 +64,8 @@ function syncThemeBg() {
 
     // Settings › Appearance: the Animated card shows the chosen background; the row is dimmed with another theme
     prevAnimated.style.backgroundImage = `linear-gradient(rgba(0, 0, 0, 0.42), rgba(0, 0, 0, 0.42)), url("${scene.poster}")`;
+    // Settings › Clock › Clock size: the cards show the same background (with another theme, its colour: app.css)
+    sizePrevs.forEach((p) => { p.style.backgroundImage = on ? prevAnimated.style.backgroundImage : ''; });
     animRows.forEach((r) => r.classList.toggle('off', !on));
     $('dim-row').classList.toggle('na', !on);   // Dim applies only here; a wide Settings says why (app.css)
     press(animTiles, (b) => b.dataset.animScene === aesthetic.scene);

@@ -31,11 +31,11 @@
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@1000&display=swap" rel="stylesheet">
     <!-- Bricolage Grotesque (clock font): one variable file for the weights the slider offers, 200 to 800 -->
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@200..800&display=swap" rel="stylesheet">
-    <script>try{var u=JSON.parse(localStorage.getItem('ui')||'{}');var r=document.documentElement;var first=true;try{for(var i=0;i<localStorage.length;i++){if(!/^sb-/.test(localStorage.key(i))){first=false;break}}}catch(e){first=false}window.clockusFirstVisit=first;var t=u.theme||(first?'animated':'dark');if(t==='wine')t='blush';if(t==='electric-blue')t='deep-sea';if(t==='system')t='dark';r.dataset.theme=t;r.dataset.bg='solid';var f=['sora','dmsans','bricolage'].indexOf(u.font)>-1?u.font:'sora';r.dataset.font=f;var w=u.weights&&u.weights[f];if(w)r.style.setProperty('--clock-weight',w);if(u.textWeight)r.style.setProperty('--w',u.textWeight);r.dataset.animations=u.animations===false?'off':'on';r.dataset.clockShadow=u.clockShadow==='on'?'on':'off';var mq=function(q){return window.matchMedia&&matchMedia(q).matches};var g=u.glass;if(mq('(prefers-reduced-transparency: reduce)'))g='off';else if(['off','soft','strong'].indexOf(g)<0)g=mq('(max-width: 600px)')?'soft':'strong';r.dataset.glass=g;if((navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=4)r.dataset.lowpower='';}catch(e){}</script>
+    <script>try{var u=JSON.parse(localStorage.getItem('ui')||'{}');var r=document.documentElement;var first=true;try{for(var i=0;i<localStorage.length;i++){if(!/^sb-/.test(localStorage.key(i))){first=false;break}}}catch(e){first=false}window.clockusFirstVisit=first;var t=u.theme||(first?'animated':'dark');if(t==='wine')t='blush';if(t==='electric-blue')t='deep-sea';if(t==='system')t='dark';r.dataset.theme=t;r.dataset.bg='solid';var f=['sora','dmsans','bricolage'].indexOf(u.font)>-1?u.font:'sora';r.dataset.font=f;var w=u.weights&&u.weights[f];if(w)r.style.setProperty('--clock-weight',w);if(u.textWeight)r.style.setProperty('--w',u.textWeight);r.dataset.animations=u.animations===false?'off':'on';r.dataset.clockShadow=u.clockShadow==='on'?'on':'off';r.dataset.gradMotion=u.gradMotion===false?'off':'on';r.dataset.clockSize=['small','medium'].indexOf(u.clockSize)>-1?u.clockSize:'large';var mq=function(q){return window.matchMedia&&matchMedia(q).matches};var g=u.glass;if(mq('(prefers-reduced-transparency: reduce)'))g='off';else if(['off','soft','strong'].indexOf(g)<0)g=mq('(max-width: 600px)')?'soft':'strong';r.dataset.glass=g;if((navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=4)r.dataset.lowpower='';}catch(e){}</script>
     <script>window.addEventListener('error',function(e){var el=document.getElementById('build-info');var msg=' \u00b7 Error: '+e.message+' ('+String(e.filename||'').split('/').pop().split('?')[0]+' line '+(e.lineno||'?')+')';if(el&&el.textContent.indexOf(msg)<0){el.textContent+=msg;}});</script>
-    <link rel="stylesheet" href="css/app.css?v=103">
+    <link rel="stylesheet" href="css/app.css?v=110">
     <link rel="stylesheet" href="css/feedback.css?v=2">
-    <link rel="stylesheet" href="css/glass.css?v=22">
+    <link rel="stylesheet" href="css/glass.css?v=23">
 </head>
 <body data-mode="focus" data-tab="clock">
     <header class="topbar">
@@ -159,9 +159,6 @@
         <div class="realtime" id="realtime"><span id="rt-main">00:00</span><span class="rt-seconds" id="rt-sec">:00</span><span class="rt-ampm" id="rt-ampm"></span></div>
         <div class="rt-date" id="rt-date"></div>
         <div class="mode-pills" id="mode-pills">
-            <button class="mode-pill" id="clean-pill" type="button" aria-pressed="false">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>Clean mode <kbd>F</kbd>
-            </button>
             <!-- Timer or Flow (key W): Flow counts up from 00:00 until you end it (timer.js) -->
             <div class="seg flow-switch" id="flow-switch" role="group" aria-label="Timer or Flow (W)">
                 <button type="button" data-timer-choice="timer" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7"/><path d="M12 10v3.5l2 1.5M10 3h4"/></svg>Timer</button>
@@ -432,47 +429,60 @@
                         <div class="set-card-head"><h3 id="set-h-appearance">Appearance</h3><span>how Clockus looks</span></div>
 
                         <div class="set-label" id="theme-label" data-row="theme">Theme</div>
-                        <!-- Two rows: Classic and Colors (on a phone, two cards per row in the same order) -->
+                        <!-- Wide screen: the chips show one row of themes, All shows every row (settings.js) -->
+                        <div class="set-chips" role="group" aria-label="Show a row of themes" data-row="theme"><button class="set-chip on" type="button" data-theme-row="all" aria-pressed="true">All</button><button class="set-chip" type="button" data-theme-row="classic" aria-pressed="false">Classic</button><button class="set-chip" type="button" data-theme-row="colors" aria-pressed="false">Colors</button><button class="set-chip" type="button" data-theme-row="gradients" aria-pressed="false">Gradients</button><button class="set-chip" type="button" data-theme-row="animated" aria-pressed="false">Animated</button><button class="set-chip" type="button" data-theme-row="christmas" aria-pressed="false">Christmas</button></div>
+                        <!-- Rows: Classic, Colors, Gradients, then Animated and Christmas specials below; on a wide screen five a row, the rest behind "N more" -->
                         <div class="set-themes" role="group" aria-labelledby="theme-label" data-row="theme">
-                            <div class="set-sublabel">Classic</div>
-                            <button class="set-tile" type="button" data-theme-choice="animated"><span class="set-prev prev-animated" id="prev-animated"><span class="prev-live" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8.5 5.8v12.4a.8.8 0 0 0 1.2.7l9.6-6.2a.8.8 0 0 0 0-1.4L9.7 5.1a.8.8 0 0 0-1.2.7z"/></svg>Live</span><span class="prev-time">12:34</span><span class="prev-line"></span></span><span class="set-tile-row"><span class="set-tile-name">Animated</span><span class="set-tile-note">your video</span></span></button>
-                            <button class="set-tile" type="button" data-theme-choice="dark"><span class="set-prev prev-dark"><span class="prev-time">12:34</span><span class="prev-line"></span></span><span class="set-tile-row"><span class="set-tile-name">Dark</span><span class="set-dots" aria-hidden="true"><i></i><i></i></span></span></button>
-                            <button class="set-tile" type="button" data-theme-choice="light"><span class="set-prev prev-light"><span class="prev-time">12:34</span><span class="prev-line"></span></span><span class="set-tile-row"><span class="set-tile-name">Light</span><span class="set-dots" aria-hidden="true"><i></i><i></i></span></span></button>
-                            <button class="set-tile" type="button" data-theme-choice="graphite"><span class="set-prev prev-graphite"><span class="prev-time">12:34</span><span class="prev-line"></span></span><span class="set-tile-row"><span class="set-tile-name">Graphite</span><span class="set-dots" aria-hidden="true"><i></i><i></i></span></span></button>
-                            <button class="set-tile" type="button" data-theme-choice="paper"><span class="set-prev prev-paper"><span class="prev-time">12:34</span><span class="prev-line"></span></span><span class="set-tile-row"><span class="set-tile-name">Paper</span><span class="set-dots" aria-hidden="true"><i></i><i></i></span></span></button>
-                            <div class="set-sublabel">Colors<label class="set-more"><input type="checkbox" class="set-toggle sm" id="more-colors-switch" aria-label="More colors"><span id="more-colors-text">3 more</span></label></div>
+                            <div class="set-sublabel" data-group="classic">Classic</div>
+                            <button class="set-tile" type="button" data-theme-choice="animated" data-group="classic"><span class="set-prev prev-animated" id="prev-animated"><span class="prev-live" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8.5 5.8v12.4a.8.8 0 0 0 1.2.7l9.6-6.2a.8.8 0 0 0 0-1.4L9.7 5.1a.8.8 0 0 0-1.2.7z"/></svg>Live</span><span class="prev-time">12:34</span><span class="prev-line"></span></span><span class="set-tile-row"><span class="set-tile-name">Animated</span><span class="set-tile-note">your video</span></span></button>
+                            <button class="set-tile" type="button" data-theme-choice="dark" data-group="classic"><span class="set-prev prev-dark"><span class="prev-time">12:34</span><span class="prev-line"></span></span><span class="set-tile-row"><span class="set-tile-name">Dark</span><span class="set-dots" aria-hidden="true"><i></i><i></i></span></span></button>
+                            <button class="set-tile" type="button" data-theme-choice="light" data-group="classic"><span class="set-prev prev-light"><span class="prev-time">12:34</span><span class="prev-line"></span></span><span class="set-tile-row"><span class="set-tile-name">Light</span><span class="set-dots" aria-hidden="true"><i></i><i></i></span></span></button>
+                            <button class="set-tile" type="button" data-theme-choice="graphite" data-group="classic"><span class="set-prev prev-graphite"><span class="prev-time">12:34</span><span class="prev-line"></span></span><span class="set-tile-row"><span class="set-tile-name">Graphite</span><span class="set-dots" aria-hidden="true"><i></i><i></i></span></span></button>
+                            <button class="set-tile" type="button" data-theme-choice="paper" data-group="classic"><span class="set-prev prev-paper"><span class="prev-time">12:34</span><span class="prev-line"></span></span><span class="set-tile-row"><span class="set-tile-name">Paper</span><span class="set-dots" aria-hidden="true"><i></i><i></i></span></span></button>
+                            <div class="set-sublabel" data-group="colors">Colors<span class="set-sub-note">Flat colors</span><label class="set-more"><input type="checkbox" class="set-toggle sm" id="more-colors-switch" aria-label="More colors"><span id="more-colors-text"></span></label></div>
                             <!-- On a phone, where the sublabels are hidden -->
-                            <label class="set-more-row" for="more-colors-phone">More colors<input type="checkbox" class="set-toggle sm" id="more-colors-phone"></label>
-                            <button class="set-tile" type="button" data-theme-choice="blush"><span class="set-prev prev-blush"><span class="prev-time">12:34</span><span class="prev-line"></span></span><span class="set-tile-row"><span class="set-tile-name">Blush</span><span class="set-dots" aria-hidden="true"><i></i><i></i></span></span></button>
-                            <button class="set-tile" type="button" data-theme-choice="vanilla"><span class="set-prev prev-vanilla"><span class="prev-time">12:34</span><span class="prev-line"></span></span><span class="set-tile-row"><span class="set-tile-name">Vanilla</span><span class="set-dots" aria-hidden="true"><i></i><i></i></span></span></button>
-                            <button class="set-tile" type="button" data-theme-choice="olive"><span class="set-prev prev-olive"><span class="prev-time">12:34</span><span class="prev-line"></span></span><span class="set-tile-row"><span class="set-tile-name">Olive</span><span class="set-dots" aria-hidden="true"><i></i><i></i></span></span></button>
-                            <button class="set-tile" type="button" data-theme-choice="forest"><span class="set-prev prev-forest"><span class="prev-time">12:34</span><span class="prev-line"></span></span><span class="set-tile-row"><span class="set-tile-name">Forest</span><span class="set-dots" aria-hidden="true"><i></i><i></i></span></span></button>
-                            <button class="set-tile" type="button" data-theme-choice="deep-sea"><span class="set-prev prev-deep-sea"><span class="prev-time">12:34</span><span class="prev-line"></span></span><span class="set-tile-row"><span class="set-tile-name">Deep Sea</span><span class="set-dots" aria-hidden="true"><i></i><i></i></span></span></button>
-                            <button class="set-tile set-more-tile" type="button" data-theme-choice="plum"><span class="set-prev prev-plum"><span class="prev-time">12:34</span><span class="prev-line"></span></span><span class="set-tile-row"><span class="set-tile-name">Plum</span><span class="set-new">New</span><span class="set-dots" aria-hidden="true"><i></i><i></i></span></span></button>
-                            <button class="set-tile set-more-tile" type="button" data-theme-choice="slate"><span class="set-prev prev-slate"><span class="prev-time">12:34</span><span class="prev-line"></span></span><span class="set-tile-row"><span class="set-tile-name">Slate</span><span class="set-new">New</span><span class="set-dots" aria-hidden="true"><i></i><i></i></span></span></button>
-                            <button class="set-tile set-more-tile" type="button" data-theme-choice="butter"><span class="set-prev prev-butter"><span class="prev-time">12:34</span><span class="prev-line"></span></span><span class="set-tile-row"><span class="set-tile-name">Butter</span><span class="set-new">New</span><span class="set-dots" aria-hidden="true"><i></i><i></i></span></span></button>
-                            <button class="set-tile set-more-tile" type="button" data-theme-choice="lime"><span class="set-prev prev-lime"><span class="prev-time">12:34</span><span class="prev-line"></span></span><span class="set-tile-row"><span class="set-tile-name">Lime</span><span class="set-new">New</span><span class="set-dots" aria-hidden="true"><i></i><i></i></span></span></button>
-                            <div class="set-tile set-soon set-more-tile" aria-hidden="true"><span class="set-prev">Coming soon</span><span class="set-tile-row">&nbsp;</span></div>
+                            <label class="set-more-row" data-group="colors" for="more-colors-phone">More colors<input type="checkbox" class="set-toggle sm" id="more-colors-phone"></label>
+                            <button class="set-tile" type="button" data-theme-choice="blush" data-group="colors"><span class="set-prev prev-blush"><span class="prev-time">12:34</span><span class="prev-line"></span></span><span class="set-tile-row"><span class="set-tile-name">Blush</span><span class="set-dots" aria-hidden="true"><i></i><i></i></span></span></button>
+                            <button class="set-tile" type="button" data-theme-choice="vanilla" data-group="colors"><span class="set-prev prev-vanilla"><span class="prev-time">12:34</span><span class="prev-line"></span></span><span class="set-tile-row"><span class="set-tile-name">Vanilla</span><span class="set-dots" aria-hidden="true"><i></i><i></i></span></span></button>
+                            <button class="set-tile" type="button" data-theme-choice="olive" data-group="colors"><span class="set-prev prev-olive"><span class="prev-time">12:34</span><span class="prev-line"></span></span><span class="set-tile-row"><span class="set-tile-name">Olive</span><span class="set-dots" aria-hidden="true"><i></i><i></i></span></span></button>
+                            <button class="set-tile" type="button" data-theme-choice="forest" data-group="colors"><span class="set-prev prev-forest"><span class="prev-time">12:34</span><span class="prev-line"></span></span><span class="set-tile-row"><span class="set-tile-name">Forest</span><span class="set-dots" aria-hidden="true"><i></i><i></i></span></span></button>
+                            <button class="set-tile" type="button" data-theme-choice="deep-sea" data-group="colors"><span class="set-prev prev-deep-sea"><span class="prev-time">12:34</span><span class="prev-line"></span></span><span class="set-tile-row"><span class="set-tile-name">Deep Sea</span><span class="set-dots" aria-hidden="true"><i></i><i></i></span></span></button>
+                            <button class="set-tile set-more-tile" type="button" data-theme-choice="plum" data-group="colors"><span class="set-prev prev-plum"><span class="prev-time">12:34</span><span class="prev-line"></span></span><span class="set-tile-row"><span class="set-tile-name">Plum</span><span class="set-new">New</span><span class="set-dots" aria-hidden="true"><i></i><i></i></span></span></button>
+                            <button class="set-tile set-more-tile" type="button" data-theme-choice="slate" data-group="colors"><span class="set-prev prev-slate"><span class="prev-time">12:34</span><span class="prev-line"></span></span><span class="set-tile-row"><span class="set-tile-name">Slate</span><span class="set-new">New</span><span class="set-dots" aria-hidden="true"><i></i><i></i></span></span></button>
+                            <button class="set-tile set-more-tile" type="button" data-theme-choice="butter" data-group="colors"><span class="set-prev prev-butter"><span class="prev-time">12:34</span><span class="prev-line"></span></span><span class="set-tile-row"><span class="set-tile-name">Butter</span><span class="set-new">New</span><span class="set-dots" aria-hidden="true"><i></i><i></i></span></span></button>
+                            <button class="set-tile set-more-tile" type="button" data-theme-choice="lime" data-group="colors"><span class="set-prev prev-lime"><span class="prev-time">12:34</span><span class="prev-line"></span></span><span class="set-tile-row"><span class="set-tile-name">Lime</span><span class="set-new">New</span><span class="set-dots" aria-hidden="true"><i></i><i></i></span></span></button>
+                            <!-- Gradients: a mesh gradient with a fine grain, no video (app.css); "Show all" like More colors (appearance.js) -->
+                            <div class="set-sublabel" data-group="gradients">Gradients<span class="set-new">New</span><label class="set-more"><input type="checkbox" class="set-toggle sm" id="more-grads-switch" aria-label="All gradients"><span id="more-grads-text"></span></label></div>
+                            <label class="set-more-row" data-group="gradients" for="more-grads-phone">More gradients<input type="checkbox" class="set-toggle sm" id="more-grads-phone"></label>
+                            <button class="set-tile set-grad" type="button" data-theme-choice="sunrise" data-group="gradients"><span class="set-prev"><span class="prev-time">12:34</span><span class="prev-line"></span></span><span class="set-tile-row"><span class="set-tile-name">Sunrise</span><span class="set-dots" aria-hidden="true"><i></i><i></i></span></span></button>
+                            <button class="set-tile set-grad" type="button" data-theme-choice="ocean" data-group="gradients"><span class="set-prev"><span class="prev-time">12:34</span><span class="prev-line"></span></span><span class="set-tile-row"><span class="set-tile-name">Ocean</span><span class="set-dots" aria-hidden="true"><i></i><i></i></span></span></button>
+                            <button class="set-tile set-grad" type="button" data-theme-choice="aurora" data-group="gradients"><span class="set-prev"><span class="prev-time">12:34</span><span class="prev-line"></span></span><span class="set-tile-row"><span class="set-tile-name">Aurora</span><span class="set-dots" aria-hidden="true"><i></i><i></i></span></span></button>
+                            <button class="set-tile set-grad" type="button" data-theme-choice="lavender" data-group="gradients"><span class="set-prev"><span class="prev-time">12:34</span><span class="prev-line"></span></span><span class="set-tile-row"><span class="set-tile-name">Lavender</span><span class="set-dots" aria-hidden="true"><i></i><i></i></span></span></button>
+                            <button class="set-tile set-grad" type="button" data-theme-choice="dusk" data-group="gradients"><span class="set-prev"><span class="prev-time">12:34</span><span class="prev-line"></span></span><span class="set-tile-row"><span class="set-tile-name">Dusk</span><span class="set-dots" aria-hidden="true"><i></i><i></i></span></span></button>
+                            <button class="set-tile set-grad set-grad-more" type="button" data-theme-choice="mint" data-group="gradients"><span class="set-prev"><span class="prev-time">12:34</span><span class="prev-line"></span></span><span class="set-tile-row"><span class="set-tile-name">Mint</span><span class="set-dots" aria-hidden="true"><i></i><i></i></span></span></button>
+                        </div>
+                        <!-- Slow motion: the gradient drifts very slowly (app.css, data-grad-motion) -->
+                        <div class="set-row" id="grad-motion-row" data-row="grad-motion">
+                            <div class="set-row-text" data-off-why="Only on gradient themes"><label for="grad-motion-switch">Slow motion</label><p>The colors drift very slowly</p></div>
+                            <input type="checkbox" class="set-toggle" id="grad-motion-switch">
                         </div>
 
                         <!-- The Animated theme's video (animated-theme.js). Dimmed with another theme; a tap switches to Animated -->
-                        <div class="set-anim-label" id="anim-label" data-row="theme">Animated background <span>used by the Animated theme</span></div>
-                        <div class="set-anim" id="set-anim" role="group" aria-labelledby="anim-label" data-row="theme">
+                        <div class="set-anim-label" id="anim-label" data-row="theme" data-group="animated">Animated <span>Used by the Animated theme</span></div>
+                        <div class="set-anim" id="set-anim" role="group" aria-labelledby="anim-label" data-row="theme" data-group="animated">
                             <button class="set-tile" type="button" data-anim-scene="samurai"><span class="set-prev prev-samurai"></span><span class="set-tile-name">Samurai</span></button>
                             <button class="set-tile" type="button" data-anim-scene="rainy-garden"><span class="set-prev prev-rainy-garden"></span><span class="set-tile-name">Rainy garden</span></button>
                             <button class="set-tile" type="button" data-anim-scene="cherry-grove"><span class="set-prev prev-cherry-grove"></span><span class="set-tile-name">Cherry Grove</span></button>
                             <button class="set-tile" type="button" data-anim-scene="autumn"><span class="set-prev prev-autumn"></span><span class="set-tile-name">Autumn</span></button>
-                            <button class="set-tile" type="button" data-anim-scene="winter"><span class="set-prev prev-winter"></span><span class="set-tile-name">Winter</span></button>
                             <button class="set-tile" type="button" data-anim-scene="lofi-coffee"><span class="set-prev prev-lofi-coffee"></span><span class="set-tile-name">Lo-Fi Coffee</span></button>
                         </div>
 
                         <!-- Christmas Specials: same cards as above. A card stays disabled until its video is on the site (AES_XMAS_READY in aesthetic-mode.js) -->
-                        <div class="set-anim-label" id="xmas-label" data-row="theme">Christmas Specials <span>6 seasonal animated backgrounds</span></div>
-                        <div class="set-anim set-xmas" role="group" aria-labelledby="xmas-label" data-row="theme">
+                        <div class="set-anim-label" id="xmas-label" data-row="theme" data-group="christmas">Christmas specials <span>Seasonal</span></div>
+                        <div class="set-anim set-xmas" role="group" aria-labelledby="xmas-label" data-row="theme" data-group="christmas">
                             <button class="set-tile" type="button" data-anim-scene="christmas"><span class="set-prev prev-christmas"></span><span class="set-tile-name">Christmas</span></button>
                             <button class="set-tile" type="button" data-anim-scene="minecraft-fireplace"><span class="set-prev prev-minecraft-fireplace"></span><span class="set-tile-name">Minecraft Fireplace</span></button>
                             <button class="set-tile" type="button" data-anim-scene="adventure-time"><span class="set-prev prev-adventure-time"></span><span class="set-tile-name">Adventure Time</span></button>
-                            <button class="set-tile" type="button" data-anim-scene="forest-snowfall"><span class="set-prev prev-forest-snowfall"></span><span class="set-tile-name">Forest Snowfall</span></button>
                             <button class="set-tile" type="button" data-anim-scene="winter-evening"><span class="set-prev prev-winter-evening"></span><span class="set-tile-name">Winter Evening</span></button>
                             <button class="set-tile" type="button" data-anim-scene="northern-landscape"><span class="set-prev prev-northern-landscape"></span><span class="set-tile-name">Northern Landscape</span></button>
                         </div>
@@ -771,11 +781,12 @@
 
                     <!-- A wide screen: one glass panel with the open category (board "Settings, idea A"). Its rows are the same
                          elements as the sections above: settings.js moves each [data-row] to its [data-slot] here, and back on a phone -->
-                    <div class="set-card set-panel" id="set-panel" hidden>
+                    <div class="set-card set-panel" id="set-panel" data-theme-row="all" hidden>
                         <p class="set-results" id="set-results" role="status"></p>
                         <section class="set-page" data-sec="look" aria-labelledby="sp-h-look">
                             <div class="set-card-head"><h3 id="sp-h-look">Look</h3></div>
                             <i data-slot="theme"></i>
+                            <i data-slot="grad-motion"></i>
                             <div class="set-label">Color and style</div>
                             <i data-slot="accent"></i>
                             <i data-slot="glow"></i>
@@ -800,12 +811,22 @@
                             <i data-slot="weight"></i>
                             <i data-slot="format"></i>
                             <i data-slot="seconds"></i>
-                            <div class="set-row">
+                            <!-- Clock size: the big digits on the Clock tab and on Focus, computers only (appearance.js, --clock-scale in app.css) -->
+                            <div class="set-row sp-motion-row">
+                                <div class="set-row-text"><div id="sp-size-label">Clock size</div><p>On Clock and Focus</p></div>
+                                <div class="set-motion sp-motion" role="group" aria-labelledby="sp-size-label">
+                                    <button class="mo-tile" type="button" data-clock-size-choice="small"><span class="mo-prev cs-prev" aria-hidden="true"><span class="mo-num" style="--s: 0.6">24:13</span></span><span class="mo-name">Small<i class="mo-radio" aria-hidden="true"></i></span></button>
+                                    <button class="mo-tile" type="button" data-clock-size-choice="medium"><span class="mo-prev cs-prev" aria-hidden="true"><span class="mo-num" style="--s: 0.8">24:13</span></span><span class="mo-name">Medium<i class="mo-radio" aria-hidden="true"></i></span></button>
+                                    <button class="mo-tile" type="button" data-clock-size-choice="large"><span class="mo-prev cs-prev" aria-hidden="true"><span class="mo-num" style="--s: 1">24:13</span></span><span class="mo-name">Large<i class="mo-radio" aria-hidden="true"></i></span></button>
+                                </div>
+                            </div>
+                            <!-- Digit animation: the three preview cards, each looping its own animation (digit-motion.js) -->
+                            <div class="set-row sp-motion-row">
                                 <div class="set-row-text"><div id="sp-motion-label">Digit animation</div></div>
-                                <div class="seg" role="group" aria-labelledby="sp-motion-label">
-                                    <button type="button" data-motion-choice="classic">None</button>
-                                    <button type="button" data-motion-choice="blur">Blur</button>
-                                    <button type="button" data-motion-choice="swipe">Swipe</button>
+                                <div class="set-motion sp-motion" role="group" aria-labelledby="sp-motion-label">
+                                    <button class="mo-tile" type="button" data-motion-choice="classic"><span class="mo-prev" aria-hidden="true"><span class="mo-num" data-mo="classic" data-pre="24:1">24:13</span></span><span class="mo-name">Classic<i class="mo-radio" aria-hidden="true"></i></span></button>
+                                    <button class="mo-tile" type="button" data-motion-choice="blur"><span class="mo-prev" aria-hidden="true"><span class="mo-num" data-mo="blur" data-pre="24:1">24:13</span></span><span class="mo-name">Blur<i class="mo-radio" aria-hidden="true"></i></span></button>
+                                    <button class="mo-tile" type="button" data-motion-choice="swipe"><span class="mo-prev" aria-hidden="true"><span class="mo-num" data-mo="swipe" data-pre="24:1">24:13</span></span><span class="mo-name">Swipe<i class="mo-radio" aria-hidden="true"></i></span></button>
                                 </div>
                             </div>
                             <i data-slot="clock-shadow"></i>
@@ -1119,10 +1140,10 @@
     <script src="js/core/helpers.js?v=33"></script>
     <script src="js/core/dom.js?v=37"></script>
     <script src="js/features/navigation.js?v=45"></script>
-    <script src="js/features/appearance.js?v=56"></script>
+    <script src="js/features/appearance.js?v=60"></script>
     <script src="js/features/phone-bar.js?v=1"></script>
     <script src="js/core/toast.js?v=1"></script>
-    <script src="js/features/digit-motion.js?v=2"></script>
+    <script src="js/features/digit-motion.js?v=3"></script>
     <script src="js/features/clock.js?v=34"></script>
     <script src="js/features/timer.js?v=43"></script>
     <script src="js/features/focus-log.js?v=36"></script>
@@ -1133,14 +1154,14 @@
     <script src="js/features/calendar.js?v=38"></script>
     <script src="js/features/date-picker.js?v=34"></script>
     <script src="js/features/goals.js?v=36"></script>
-    <script src="js/features/settings.js?v=36"></script>
+    <script src="js/features/settings.js?v=38"></script>
     <script src="js/features/reminders.js?v=36"></script>
     <script src="js/features/coming-up.js?v=36"></script>
     <script src="js/features/timer-alerts.js?v=50"></script>
     <script src="js/features/miniplayer.js?v=5"></script>
     <script src="js/features/clean-mode.js?v=38"></script>
-    <script src="js/features/aesthetic-mode.js?v=60"></script>
-    <script src="js/features/animated-theme.js?v=52"></script>
+    <script src="js/features/aesthetic-mode.js?v=62"></script>
+    <script src="js/features/animated-theme.js?v=53"></script>
     <script src="js/features/goal-reached.js?v=36"></script>
     <script src="js/features/home.js?v=52"></script>
     <script src="js/features/task-notes.js?v=40"></script>
@@ -1148,7 +1169,7 @@
     <script src="js/features/tasks-cal.js?v=2"></script>
     <script src="js/features/countdown.js?v=4"></script>
     <script src="js/features/shortcuts.js?v=36"></script>
-    <script src="js/services/sync.js?v=59"></script>
+    <script src="js/services/sync.js?v=61"></script>
     <script src="js/services/auth.js?v=35"></script>
     <script src="js/features/profile.js?v=3"></script>
     <script src="js/features/share-week.js?v=1"></script>
