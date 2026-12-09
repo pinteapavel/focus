@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <!-- Google Analytics 4, only after "Accept" in the cookie banner (Consent Mode v2: everything denied by default) -->
+    <script src="js/consent.js?v=1"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Clockus</title>
     <meta name="description" content="Clockus is a calm focus timer: a pomodoro, clock, to-do list, calendar and stats in one app. Works offline, no account needed.">
@@ -31,11 +33,12 @@
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@1000&display=swap" rel="stylesheet">
     <!-- Bricolage Grotesque (clock font): one variable file for the weights the slider offers, 200 to 800 -->
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@200..800&display=swap" rel="stylesheet">
-    <script>try{var u=JSON.parse(localStorage.getItem('ui')||'{}');var r=document.documentElement;var first=true;try{for(var i=0;i<localStorage.length;i++){if(!/^sb-/.test(localStorage.key(i))){first=false;break}}}catch(e){first=false}window.clockusFirstVisit=first;var t=u.theme||(first?'animated':'dark');if(t==='wine')t='blush';if(t==='electric-blue')t='deep-sea';if(t==='system')t='dark';r.dataset.theme=t;r.dataset.bg='solid';var f=['sora','dmsans','bricolage'].indexOf(u.font)>-1?u.font:'sora';r.dataset.font=f;var w=u.weights&&u.weights[f];if(w)r.style.setProperty('--clock-weight',w);if(u.textWeight)r.style.setProperty('--w',u.textWeight);r.dataset.animations=u.animations===false?'off':'on';r.dataset.clockShadow=u.clockShadow==='on'?'on':'off';r.dataset.gradMotion=u.gradMotion===false?'off':'on';r.dataset.clockSize=['small','medium'].indexOf(u.clockSize)>-1?u.clockSize:'large';var mq=function(q){return window.matchMedia&&matchMedia(q).matches};var g=u.glass;if(mq('(prefers-reduced-transparency: reduce)'))g='off';else if(['off','soft','strong'].indexOf(g)<0)g=mq('(max-width: 600px)')?'soft':'strong';r.dataset.glass=g;if((navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=4)r.dataset.lowpower='';}catch(e){}</script>
+    <script>try{var u=JSON.parse(localStorage.getItem('ui')||'{}');var r=document.documentElement;var first=true;try{for(var i=0;i<localStorage.length;i++){if(!/^(sb-|cookieConsent$)/.test(localStorage.key(i))){first=false;break}}}catch(e){first=false}window.clockusFirstVisit=first;var t=u.theme||(first?'animated':'dark');if(t==='wine')t='blush';if(t==='electric-blue')t='deep-sea';if(t==='system')t='dark';r.dataset.theme=t;r.dataset.bg='solid';var f=['sora','dmsans','bricolage'].indexOf(u.font)>-1?u.font:'sora';r.dataset.font=f;var w=u.weights&&u.weights[f];if(w)r.style.setProperty('--clock-weight',w);if(u.textWeight)r.style.setProperty('--w',u.textWeight);r.dataset.animations=u.animations===false?'off':'on';r.dataset.clockShadow=u.clockShadow==='on'?'on':'off';r.dataset.gradMotion=u.gradMotion===false?'off':'on';r.dataset.clockSize=['small','medium'].indexOf(u.clockSize)>-1?u.clockSize:'large';var mq=function(q){return window.matchMedia&&matchMedia(q).matches};var g=u.glass;if(mq('(prefers-reduced-transparency: reduce)'))g='off';else if(['off','soft','strong'].indexOf(g)<0)g=mq('(max-width: 600px)')?'soft':'strong';r.dataset.glass=g;if((navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=4)r.dataset.lowpower='';}catch(e){}</script>
     <script>window.addEventListener('error',function(e){var el=document.getElementById('build-info');var msg=' \u00b7 Error: '+e.message+' ('+String(e.filename||'').split('/').pop().split('?')[0]+' line '+(e.lineno||'?')+')';if(el&&el.textContent.indexOf(msg)<0){el.textContent+=msg;}});</script>
     <link rel="stylesheet" href="css/app.css?v=111">
     <link rel="stylesheet" href="css/feedback.css?v=2">
     <link rel="stylesheet" href="css/glass.css?v=23">
+    <link rel="stylesheet" href="css/consent.css?v=1">
 </head>
 <body data-mode="focus" data-tab="clock">
     <header class="topbar">
@@ -747,6 +750,10 @@
                             <div class="set-row-text"><div>Export my data <span class="new-badge">New</span></div><p>Downloads one file with your tasks, settings and focus stats, so you can keep a copy.</p></div>
                             <button class="btn" id="export-btn" type="button">Export data</button>
                         </div>
+                        <div class="set-row" data-row="cookies">
+                            <div class="set-row-text"><div>Cookie preferences</div><p>Google Analytics cookies, only if you agree. <span data-cookie-state></span></p></div>
+                            <button class="btn" type="button" data-cookie-prefs>Change</button>
+                        </div>
                         <div class="set-row" data-row="reset">
                             <div class="set-row-text"><div>Reset on this device</div><p>Clears local data only. Your cloud copy stays.</p></div>
                             <button class="btn set-muted-btn" id="reset-btn-local" type="button">Reset</button>
@@ -884,6 +891,7 @@
                             </div>
                             <div class="set-label">Your data</div>
                             <i data-slot="export"></i>
+                            <i data-slot="cookies"></i>
                             <i data-slot="reset"></i>
                             <i data-slot="danger"></i>
                         </section>
@@ -1140,12 +1148,12 @@
     <script src="js/core/helpers.js?v=33"></script>
     <script src="js/core/dom.js?v=37"></script>
     <script src="js/features/navigation.js?v=45"></script>
-    <script src="js/features/appearance.js?v=60"></script>
+    <script src="js/features/appearance.js?v=61"></script>
     <script src="js/features/phone-bar.js?v=1"></script>
     <script src="js/core/toast.js?v=1"></script>
     <script src="js/features/digit-motion.js?v=3"></script>
     <script src="js/features/clock.js?v=34"></script>
-    <script src="js/features/timer.js?v=44"></script>
+    <script src="js/features/timer.js?v=45"></script>
     <script src="js/features/focus-log.js?v=37"></script>
     <script src="js/features/stats.js?v=37"></script>
     <script src="js/features/profiles.js?v=4"></script>
@@ -1170,10 +1178,10 @@
     <script src="js/features/countdown.js?v=4"></script>
     <script src="js/features/shortcuts.js?v=36"></script>
     <script src="js/services/sync.js?v=62"></script>
-    <script src="js/services/auth.js?v=35"></script>
+    <script src="js/services/auth.js?v=36"></script>
     <script src="js/features/profile.js?v=3"></script>
     <script src="js/features/share-week.js?v=1"></script>
-    <script src="js/features/onboarding.js?v=4"></script>
+    <script src="js/features/onboarding.js?v=5"></script>
     <script src="js/features/palette.js?v=3"></script>
     <script src="js/services/delete-account.js?v=1"></script>
     <script src="js/feedback.js?v=1"></script>

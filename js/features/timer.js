@@ -75,6 +75,8 @@ function render() {
 
 function startTimer() {
     if (running) return;
+    // Analytics, only with consent (js/consent.js): a new session, not Continue after a pause
+    if (!paused && (flow || mode === 'focus') && typeof clockusTrack === 'function') clockusTrack(flow ? 'start_flow' : 'start_focus');
     if (flow) {
         if (!paused) { remaining = 0; flowSince = Date.now(); }
         flowFrom = Date.now() - remaining;   // Continue picks up from the same time
@@ -104,6 +106,9 @@ function pauseTimer(at) {
 
 // In Flow this is End flow: the time is already counted (accrueFocus), so the session is saved; back to 00:00
 function resetTimer() {
+    if (flow && (running || paused) && typeof clockusTrack === 'function') {
+        clockusTrack('end_flow', { minutes: Math.round((running ? Date.now() - flowFrom : remaining) / 60000) });
+    }
     accrueFocus();
     clearInterval(tick);
     running = false;

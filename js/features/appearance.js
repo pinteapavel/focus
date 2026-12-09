@@ -268,6 +268,7 @@ function changeUi(key, value) {
 // an accent you chose yourself stays.
 themeTiles.forEach((b) => b.addEventListener('click', () => {
     const next = b.dataset.themeChoice;
+    if (next !== ui.theme && typeof clockusTrack === 'function') clockusTrack('theme_change', { theme: next });   // js/consent.js
     const wasDefault = (themeAccent(ui.theme) || DEFAULT_ACCENT).toLowerCase();
     if (ui.accent.toLowerCase() === wasDefault) ui.accent = themeAccent(next) || DEFAULT_ACCENT;
     changeUi('theme', next);

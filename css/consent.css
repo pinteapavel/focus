@@ -1,0 +1,47 @@
+/* Clockus — the cookie banner (js/consent.js): small, glass, at the bottom; Accept and Decline look the same.
+   Uses the glass tokens of glass.css, so it follows the theme on every page. */
+.ck-consent {
+    position: fixed;
+    left: 50%;
+    bottom: calc(16px + env(safe-area-inset-bottom));
+    z-index: 2147483000;   /* above the onboarding dim and the dialogs, so it can always be answered */
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    width: max-content;
+    max-width: calc(100% - 24px);
+    padding: 12px 12px 12px 20px;
+    transform: translateX(-50%);
+    border: 1px solid var(--glass-border, rgb(255 255 255 / 0.14));
+    border-radius: var(--glass-radius, 20px);
+    background: var(--glass-tint-strong, rgb(12 12 16 / 0.72));
+    box-shadow: inset 0 1px 0 var(--glass-highlight, rgb(255 255 255 / 0.1)), 0 12px 32px rgb(0 0 0 / 0.28);
+    -webkit-backdrop-filter: blur(var(--glass-blur, 24px)) saturate(var(--glass-saturate, 1.25));
+    backdrop-filter: blur(var(--glass-blur, 24px)) saturate(var(--glass-saturate, 1.25));
+    color: var(--text, #f2f2f2);
+    font-family: inherit;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+}
+.ck-consent[hidden] { display: none; }
+.ck-text { margin: 0; max-width: 460px; }
+.ck-text a { color: inherit; text-decoration: underline; text-underline-offset: 3px; opacity: 0.8; }
+.ck-btns { display: flex; flex: none; gap: 8px; }
+.ck-consent .ck-btn { min-width: 92px; margin: 0; padding: 9px 18px; font-size: 0.8125rem; }
+.ck-consent .ck-btn[aria-pressed="true"] { box-shadow: inset 0 0 0 1px currentColor; }
+
+/* No blur available, or less transparency asked: solid */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .ck-consent { background: var(--glass-solid, rgb(14 14 18 / 0.96)); }
+}
+@media (prefers-reduced-transparency: reduce) {
+    .ck-consent { background: var(--glass-solid, rgb(14 14 18 / 0.96)); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+/* Phones: full width, the buttons on their own row, each half */
+@media (max-width: 600px) {
+    .ck-consent { flex-direction: column; align-items: stretch; gap: 10px; width: calc(100% - 24px); padding: 14px; }
+    .ck-btns .ck-btn { flex: 1; min-height: 44px; }
+}
+/* Clockus Lite (the app on a phone): above the bottom bar */
+body.lite .ck-consent { bottom: calc(84px + env(safe-area-inset-bottom)); }

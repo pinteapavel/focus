@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <!-- Google Analytics 4, only after "Accept" in the cookie banner (Consent Mode v2: everything denied by default) -->
+    <script src="js/consent.js?v=1"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Privacy policy · Clockus</title>
     <meta name="description" content="How Clockus handles your data, in plain words.">
@@ -15,8 +17,9 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Sora:wght@100..800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/landing.css?v=10">
-    <link rel="stylesheet" href="css/privacy.css?v=3">
+    <link rel="stylesheet" href="css/privacy.css?v=4">
     <link rel="stylesheet" href="css/glass.css?v=8">
+    <link rel="stylesheet" href="css/consent.css?v=1">
 </head>
 <body>
     <header class="topbar">
@@ -38,7 +41,7 @@
             <p class="eyebrow">LEGAL</p>
             <h1>Privacy policy</h1>
             <p class="lead">How Clockus handles your data, in plain words.</p>
-            <p class="pv-updated">Last updated: <time datetime="2026-12-03">3 December 2026</time></p>
+            <p class="pv-updated">Last updated: <time datetime="2026-12-09">9 December 2026</time></p>
         </section>
 
         <div class="wrap pv-layout">
@@ -78,6 +81,7 @@
                 <section class="pv-sec" id="use">
                     <h2><span class="pv-num">03</span>How it is used</h2>
                     <p>To sign you in, to show your own data back to you, and to keep your devices in sync. Nothing else. Your data is not used for advertising and is not sold or shared for marketing.</p>
+                    <p>If you accept analytics cookies, Google Analytics also helps us see how Clockus is used, so we can make it better. See <a class="pv-mail" href="#storage">Cookies and storage</a>.</p>
                 </section>
 
                 <section class="pv-sec" id="others">
@@ -87,18 +91,30 @@
                         <li><strong>Supabase</strong> is the secure database where synced data is stored.</li>
                         <li><strong>GitHub Pages</strong> hosts the website. Like any web host, it can technically see standard connection details such as an IP address.</li>
                         <li><strong>GoatCounter</strong> counts visits anonymously, without cookies: it sees which pages are opened, not who opens them.</li>
+                        <li><strong>Google Analytics</strong> (by Google) measures how Clockus is used, only if you accept analytics cookies. See <a class="pv-mail" href="#storage">Cookies and storage</a>.</li>
                     </ul>
                 </section>
 
                 <section class="pv-sec" id="storage">
                     <h2><span class="pv-num">05</span>Cookies and storage</h2>
                     <p>Clockus uses your browser&rsquo;s own storage to remember your settings and to keep you signed in. There are no advertising cookies.</p>
+                    <p><strong>Google Analytics, only with your consent.</strong> When you first open Clockus, a small banner asks whether you accept analytics cookies. Until you choose Accept, Google Analytics is not loaded at all: nothing is sent to Google and no Analytics cookie is set. If you accept, Google Analytics sets its cookies (<code>_ga</code> and <code>_ga_&hellip;</code>) and collects:</p>
+                    <ul>
+                        <li>the pages you open, how long you stay and the site that sent you here,</li>
+                        <li>your device type, browser, operating system, screen size and language,</li>
+                        <li>your approximate location (country and city), worked out by Google from your IP address,</li>
+                        <li>a few events in Clockus: starting a focus session or a flow, ending a flow (with its length in minutes), changing the theme (its name), signing in, and opening the app from the welcome page.</li>
+                    </ul>
+                    <p>Your tasks, notes and the content of your account are never sent to Google Analytics. Advertising features, ad personalisation and Google Signals are turned off.</p>
+                    <p><strong>Withdrawing your consent.</strong> You can change your mind at any time: open <button class="pv-mail pv-link-btn" type="button" data-cookie-prefs>Cookie preferences</button> (also in <strong>Settings, Account and data</strong>) and choose Decline. Google Analytics then stops and its cookies are removed from this site. Your choice is remembered in your browser; clearing your browser data asks you again.</p>
+                    <p>How Google handles this data: <a class="pv-mail" href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google Privacy Policy</a> and <a class="pv-mail" href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">How Google uses information from sites that use its services</a>.</p>
                 </section>
 
                 <section class="pv-sec" id="choices">
                     <h2><span class="pv-num">06</span>Your choices</h2>
                     <ul>
                         <li>Use Clockus without an account, any time.</li>
+                        <li>Accept or decline analytics cookies, and change it whenever you want, with <strong>Cookie preferences</strong> in <strong>Settings, Account and data</strong> or on this page.</li>
                         <li>Sign out whenever you want, from <strong>Settings, Account and data</strong>.</li>
                         <li>Download your tasks and focus history with <strong>Export</strong>, in the same place.</li>
                         <li>Delete your account and your synced data yourself with <strong>Delete account</strong>, in the same place. It takes effect at once and cannot be undone.</li>

@@ -90,6 +90,10 @@
 .pv-sec li { position: relative; padding-left: 18px; }
 .pv-sec li::before { content: '·'; position: absolute; left: 4px; color: var(--muted); }
 .pv-sec strong { font-weight: 500; color: var(--text); }
+.pv-sec p + p, .pv-sec p + ul, .pv-sec ul + p { margin-top: 12px; }
+.pv-sec code { font: inherit; color: var(--text); }
+/* "Cookie preferences": a button that reads like the links around it (js/consent.js) */
+.pv-sec .pv-link-btn { display: inline; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; font: inherit; cursor: pointer; }
 
 /* The other legal page, at the bottom of the text */
 .pv-also { padding-top: 32px; font-size: 0.875rem; color: var(--muted); }

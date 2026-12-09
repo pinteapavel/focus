@@ -149,7 +149,8 @@ function obShow(i) {
 
 function obStart() {
     // The rest of the page: not clickable (the dim) and out of reach of Tab and screen readers (inert)
-    obInert = [...document.body.children].filter((el) => ![obTour, obBlock, obHole].includes(el) && !el.inert && el.tagName !== 'SCRIPT');
+    // the cookie banner (js/consent.js) stays usable: it is answered on the first visit, often during the tour
+    obInert = [...document.body.children].filter((el) => ![obTour, obBlock, obHole].includes(el) && !el.inert && el.tagName !== 'SCRIPT' && !el.classList.contains('ck-consent'));
     obInert.forEach((el) => { el.inert = true; });
     obBlock.hidden = false;
     obHole.hidden = false;

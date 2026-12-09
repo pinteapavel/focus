@@ -23,6 +23,7 @@ googleBtn.addEventListener('click', async () => {
         accountNote.textContent = 'Could not load the sign-in service. Check your connection.';
         return;
     }
+    try { sessionStorage.setItem('clockusSignIn', '1'); } catch {}   // sign_in is sent when Google sends you back
     const { error } = await sb.auth.signInWithOAuth({
         provider: 'google',
         options: { redirectTo: window.location.origin + window.location.pathname }
@@ -60,6 +61,10 @@ if (sb) {
         const next = session ? session.user : null;
         const changed = (next && next.id) !== (user && user.id);
         user = next;
+        // Analytics, only with consent (js/consent.js): once, after coming back from the Google sign-in
+        let fromSignIn = false;
+        try { fromSignIn = !!session && sessionStorage.getItem('clockusSignIn') === '1'; if (fromSignIn) sessionStorage.removeItem('clockusSignIn'); } catch {}
+        if (fromSignIn && typeof clockusTrack === 'function') clockusTrack('sign_in', { method: 'Google' });
         updateAccountUi();
         if (user && changed) setTimeout(loadCloud, 0);
     });
