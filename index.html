@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Clockus · Focus, without the noise</title>
-    <meta name="description" content="Clockus is a calm focus timer with a pomodoro, clock, to-do list and stats. No account needed.">
+    <meta name="description" content="Clockus is a calm focus timer: Pomodoro or Flow, a clock, tasks beside the timer, 20 themes with animated backgrounds, and stats with streaks. No account needed.">
     <meta name="theme-color" content="#000000">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="icon" href="favicon.ico" sizes="48x48">
@@ -15,14 +15,14 @@
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Clockus">
     <meta property="og:title" content="Clockus · Focus, without the noise">
-    <meta property="og:description" content="A calm pomodoro timer, clock and to-do list, with stats, streaks and sync.">
+    <meta property="og:description" content="A calm focus timer with Flow, tasks beside the timer, 20 themes, animated backgrounds, stats, streaks and sync.">
     <meta property="og:url" content="https://clockus.live/">
     <meta property="og:image" content="https://clockus.live/og-image.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Clockus · Focus, without the noise">
-    <meta name="twitter:description" content="A calm pomodoro timer, clock and to-do list, with stats, streaks and sync.">
+    <meta name="twitter:description" content="A calm focus timer with Flow, tasks beside the timer, 20 themes, animated backgrounds, stats, streaks and sync.">
     <meta name="twitter:image" content="https://clockus.live/og-image.png">
     <script>
         // After a Google sign-in the browser can come back here; pass the login on to the app
@@ -33,7 +33,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Sora:wght@100..800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/landing.css?v=11">
+    <link rel="stylesheet" href="css/landing.css?v=12">
     <link rel="stylesheet" href="css/feedback.css?v=2">
     <link rel="stylesheet" href="css/glass.css?v=8">
 </head>
@@ -61,8 +61,8 @@
             <div class="lite-preview" aria-hidden="true">
                 <span class="lite-dots"><i></i><i></i><i></i></span>
                 <img src="backgrounds/samurai.jpg" alt="" width="1920" height="1080" decoding="async">
-                <span class="lite-time">24:12</span>
-                <span class="lite-play">&#9654; 0:04</span>
+                <span class="lite-time">25:00</span>
+                <span class="lite-play">&#9654;</span>
             </div>
             <ul class="lite-tags" aria-label="Clockus is">
                 <li>Free</li><li>No ads</li><li>Works offline</li><li>Syncs</li>
@@ -74,9 +74,9 @@
         <section class="wrap hero">
             <div class="hero-text">
                 <p class="deleted-note" id="deleted-note" role="status" hidden>Your account was deleted.</p>
-                <p class="eyebrow">HOME · FOCUS · TO DO · CALENDAR · STATS</p>
+                <p class="eyebrow">HOME · FOCUS · STATS · SETTINGS</p>
                 <h1>Focus, without the noise.</h1>
-                <p class="lead">One calm place for your time: a clock that shows your day, a focus timer, your tasks, a calendar and the progress you are building.</p>
+                <p class="lead">One calm place for your time: a clock that shows your day, a focus timer with your tasks beside it, and the progress you are building.</p>
                 <div class="actions">
                     <a class="btn primary" href="app">Open Clockus</a>
                     <a class="btn" href="#features">See features</a>
@@ -84,20 +84,13 @@
                 <p class="note">No account needed. Works right in your browser.</p>
             </div>
             <div class="hero-visual" aria-hidden="true">
-                <div class="timer-card home-card">
-                    <div class="app-tabs">
-                        <span class="on"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>Home</span>
-                        <span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg></span>
-                        <span><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg></span>
-                        <span><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span>
-                        <span><svg viewBox="0 0 24 24"><path d="M5 20V12M10 20V6M15 20v-9M20 20V9"/></svg></span>
-                    </div>
-                    <div class="home-time">14:32</div>
-                    <div class="home-date">WEDNESDAY · 25 NOVEMBER</div>
-                    <div class="home-tiles">
-                        <div class="home-tile"><span class="tile-label">FOCUS TODAY</span><span class="tile-val">1h 20m</span><span class="tile-sub">of 2h goal</span></div>
-                        <div class="home-tile"><span class="tile-label">STREAK</span><span class="tile-val"><svg class="flame" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>12 days</span><span class="tile-sub">best 21</span></div>
-                        <div class="home-tile"><span class="tile-label">NEXT</span><span class="tile-val">16:00</span><span class="tile-sub">Chemistry homework</span></div>
+                <div class="hero-screen">
+                    <img class="hero-poster" src="backgrounds/samurai.jpg" alt="" width="1920" height="1080" decoding="async">
+                    <!-- The video gets its file from the script at the bottom: not on phones, not with reduced motion -->
+                    <video class="hero-video" id="hero-video" autoplay muted loop playsinline poster="backgrounds/samurai.jpg" hidden></video>
+                    <div class="hero-clock">
+                        <div class="hero-time" id="hero-time">14:32</div>
+                        <div class="hero-date" id="hero-date">WEDNESDAY · 9 DECEMBER</div>
                     </div>
                 </div>
             </div>
@@ -106,7 +99,7 @@
         <section class="section" id="features">
             <div class="wrap">
                 <p class="eyebrow">FEATURES</p>
-                <h2>Five tabs. One calm flow, from the first task to the last minute.</h2>
+                <h2>Four tabs. One calm flow, from the first task to the last minute.</h2>
                 <div class="grid tabs-grid">
                 <article class="card tab-card">
                     <div class="tab-preview" aria-hidden="true">
@@ -120,42 +113,151 @@
                     <div class="tab-preview" aria-hidden="true">
                         <div class="tp-clock">25:00</div>
                         <div class="tp-line"><div></div></div>
-                        <div class="tp-modes"><span class="on">Clean</span><span>Aesthetic</span></div>
+                        <div class="tp-modes"><span class="on">Timer</span><span>Flow</span></div>
                     </div>
                     <h3><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>Focus</h3>
-                    <p>A Pomodoro timer or Flow that counts up, Clean mode, gentle alerts and your own session length.</p>
-                </article>
-                <article class="card tab-card">
-                    <div class="tab-preview tp-tasks" aria-hidden="true">
-                        <div class="tp-task"><i></i><span>Chemistry homework</span><b></b></div>
-                        <div class="tp-task"><i></i><span>Read chapter 4</span></div>
-                        <div class="tp-task done"><i></i><span>Email teacher</span></div>
-                    </div>
-                    <h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg>To do</h3>
-                    <p>Tasks with notes and a top priority. Drag to reorder, search to find. Done tasks sink to the bottom.</p>
-                </article>
-                <article class="card tab-card">
-                    <div class="tab-preview" aria-hidden="true">
-                        <div class="tp-cal"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="m"></i><i></i><i></i><i></i><i></i><i class="m"></i><i></i><i class="t"></i><i></i><i></i><i></i></div>
-                    </div>
-                    <h3><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Calendar</h3>
-                    <p>See your tasks by day, drag them to move, and check what is coming up next.</p>
+                    <p>A Pomodoro timer or Flow that counts up, with your Tasks panel beside it, Clean mode and gentle alerts.</p>
                 </article>
                 <article class="card tab-card">
                     <div class="tab-preview" aria-hidden="true">
                         <div class="tp-bars"><i style="height:30%"></i><i style="height:55%"></i><i style="height:40%"></i><i style="height:70%"></i><i style="height:50%"></i><i class="m" style="height:90%"></i><i style="height:45%"></i></div>
                     </div>
                     <h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V12M10 20V6M15 20v-9M20 20V9"/></svg>Stats</h3>
-                    <p>Today, this week and every day, with records and a Focus map of the whole year.</p>
+                    <p>Today, this week and every day, with goals, records and a Focus map of the whole year.</p>
+                </article>
+                <article class="card tab-card">
+                    <div class="tab-preview tp-set" aria-hidden="true">
+                        <div class="tp-row"><span>Theme</span><i class="tp-sw" style="--c:#b8e548"></i></div>
+                        <div class="tp-row"><span>Clock size</span><b>Large</b></div>
+                        <div class="tp-row"><span>Animations</span><i class="tp-tg"></i></div>
+                    </div>
+                    <h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Settings</h3>
+                    <p>Themes and backgrounds, fonts, the size and animation of the clock, alerts and shortcuts.</p>
                 </article>
                 </div>
+                <div class="keys">
+                    <p class="extra-title">KEYBOARD SHORTCUTS</p>
+                    <ul class="key-list">
+                        <li><kbd>Space</kbd>Start / pause</li>
+                        <li><kbd>R</kbd>Reset</li>
+                        <li><kbd>F</kbd>Clean mode</li>
+                        <li><kbd>W</kbd>Timer or Flow</li>
+                        <li><kbd>N</kbd>New task</li>
+                        <li><kbd>T</kbd>Today, in Tasks</li>
+                        <li><kbd>&larr;</kbd><kbd>&rarr;</kbd>Change week</li>
+                        <li><kbd>S</kbd>Skip break</li>
+                        <li><kbd>Esc</kbd>Close</li>
+                        <li><kbd>Ctrl</kbd><kbd>K</kbd>Command palette</li>
+                    </ul>
+                </div>
                 <ul class="chips">
-                <li>Space · R · N shortcuts</li>
                 <li>Timer alerts</li>
                 <li>Daily and weekly goals</li>
                 <li>Sign in with Google to sync</li>
+                <li>Works offline</li>
                 <li>Free, no ads</li>
                 </ul>
+            </div>
+        </section>
+
+        <section class="section" id="tasks">
+            <div class="wrap">
+                <p class="eyebrow">FOCUS + TASKS</p>
+                <h2>Your tasks, right next to the timer.</h2>
+                <p class="lead small">Open the Tasks panel and the timer glides to the left. Close it and the timer is back in the centre. Press N to add a task from anywhere.</p>
+                <div class="ft-pair">
+                    <figure class="ft-shot">
+                        <div class="ft-screen" aria-hidden="true">
+                            <div class="ft-timer">
+                                <div class="ft-time">25:00</div>
+                                <div class="ft-line"><i></i></div>
+                                <div class="ft-task">Working on · Chemistry homework</div>
+                                <div class="ft-btns"><span class="pill primary">Start</span><span class="pill">Reset</span></div>
+                            </div>
+                            <span class="ft-open">Tasks</span>
+                        </div>
+                        <figcaption>Tasks closed: the timer in the centre</figcaption>
+                    </figure>
+                    <figure class="ft-shot">
+                        <div class="ft-screen is-open" aria-hidden="true">
+                            <div class="ft-timer">
+                                <div class="ft-time">25:00</div>
+                                <div class="ft-line"><i></i></div>
+                                <div class="ft-task">Working on · Chemistry homework</div>
+                                <div class="ft-btns"><span class="pill primary">Start</span><span class="pill">Reset</span></div>
+                            </div>
+                            <div class="ft-panel">
+                                <div class="ft-week">
+                                    <span>Mon<b>7</b><i></i></span><span>Tue<b>8</b><i></i></span><span class="today">Wed<b>9</b><i></i></span><span>Thu<b>10</b><i></i></span><span>Fri<b>11</b><i></i></span><span>Sat<b>12</b></span><span>Sun<b>13</b></span>
+                                </div>
+                                <div class="ft-group">TODAY</div>
+                                <div class="tp-task"><i></i><span>Chemistry homework</span><b></b></div>
+                                <div class="tp-task"><i></i><span>Read chapter 4</span></div>
+                                <div class="ft-group">THIS WEEK</div>
+                                <div class="tp-task"><i></i><span>History essay</span></div>
+                                <div class="tp-task done"><i></i><span>Email teacher</span></div>
+                            </div>
+                        </div>
+                        <figcaption>Tasks open: the timer on the left, your list on the right</figcaption>
+                    </figure>
+                </div>
+                <div class="grid ft-parts">
+                    <article class="card">
+                        <h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg>To do</h3>
+                        <p>Part of the Tasks panel. Tasks with notes and one top priority. Drag to reorder, search with /, done tasks move down.</p>
+                    </article>
+                    <article class="card">
+                        <h3><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Calendar</h3>
+                        <p>At the top of the Tasks panel: a week strip that unfolds into a month. Tap a day to see its tasks, or drag a task onto a day.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section class="section" id="flow">
+            <div class="wrap split">
+                <div class="split-text">
+                    <p class="eyebrow">FLOW</p>
+                    <h2>Or just keep going.</h2>
+                    <p class="lead small">Flow counts up instead of down, for work that doesn&rsquo;t fit in 25 minutes. Pause, then Continue or End flow. Flow time counts toward your stats, daily target and streak, just like the timer.</p>
+                    <ul class="chips">
+                        <li>Press W for Timer or Flow</li>
+                        <li>Pauses itself after 15 minutes away</li>
+                    </ul>
+                </div>
+                <div class="hero-visual flow-visual" aria-hidden="true">
+                    <div class="timer-card">
+                        <div class="mini-tabs"><span>Timer</span><span class="on">Flow</span></div>
+                        <div class="timer-clock">42:00</div>
+                        <div class="timer-status">&uarr; Counting up</div>
+                        <div class="timer-buttons"><span class="pill primary">Continue</span><span class="pill">End flow</span></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section" id="your-clock">
+            <div class="wrap">
+                <p class="eyebrow">YOUR CLOCK</p>
+                <h2>Three sizes. Three ways for a digit to change.</h2>
+                <div class="clock-grid">
+                    <div class="extra-card">
+                        <p class="extra-title">CLOCK SIZE</p>
+                        <ul class="opt-row">
+                            <li><div class="opt-prev" aria-hidden="true"><span style="--s:0.6">14:32</span></div>Small</li>
+                            <li><div class="opt-prev" aria-hidden="true"><span style="--s:0.8">14:32</span></div>Medium</li>
+                            <li><div class="opt-prev" aria-hidden="true"><span style="--s:1">14:32</span></div>Large</li>
+                        </ul>
+                    </div>
+                    <div class="extra-card">
+                        <p class="extra-title">DIGIT ANIMATION</p>
+                        <ul class="opt-row">
+                            <li><div class="opt-prev an-classic" aria-hidden="true"><span>14:3<span class="an-d"><i>2</i><i>3</i></span></span></div>Classic</li>
+                            <li><div class="opt-prev an-blur" aria-hidden="true"><span>14:3<span class="an-d"><i>2</i><i>3</i></span></span></div>Blur</li>
+                            <li><div class="opt-prev an-swipe" aria-hidden="true"><span>14:3<span class="an-d"><i>2</i><i>3</i></span></span></div>Swipe</li>
+                        </ul>
+                    </div>
+                </div>
             </div>
         </section>
 
@@ -163,18 +265,35 @@
             <div class="wrap">
                 <p class="eyebrow">THEMES</p>
                 <h2 class="themes-title">Make it yours.</h2>
-                <p class="lead small">Ten themes, animated backgrounds, frosted glass panels, seasonal specials, and an accent color that is all yours.</p>
+                <p class="lead small">20 themes, 10 animated backgrounds with five Christmas specials, frosted glass panels, and an accent color that is all yours.</p>
+                <p class="group-title">CLASSIC <b>5</b></p>
                 <ul class="theme-row">
                     <li><div aria-hidden="true" class="theme-tile th-animated"><span>12:34</span></div>Animated</li>
                     <li><div aria-hidden="true" class="theme-tile" style="--bg:#000;--fg:#f2f2f2"><span>12:34</span></div>Dark</li>
                     <li><div aria-hidden="true" class="theme-tile" style="--bg:#fff;--fg:#111"><span>12:34</span></div>Light</li>
                     <li><div aria-hidden="true" class="theme-tile" style="--bg:#1c1c1e;--fg:#f2f2f2"><span>12:34</span></div>Graphite</li>
                     <li><div aria-hidden="true" class="theme-tile" style="--bg:#f4efe6;--fg:#2a2620"><span>12:34</span></div>Paper</li>
+                </ul>
+                <p class="group-title">COLORS <b>9</b></p>
+                <ul class="theme-row">
                     <li><div aria-hidden="true" class="theme-tile" style="--bg:#7b3b4b;--fg:#dfd4d8"><span>12:34</span></div>Blush</li>
                     <li><div aria-hidden="true" class="theme-tile" style="--bg:#f0e7d5;--fg:#212842"><span>12:34</span></div>Vanilla</li>
                     <li><div aria-hidden="true" class="theme-tile" style="--bg:#d2db76;--fg:#2d371d"><span>12:34</span></div>Olive</li>
                     <li><div aria-hidden="true" class="theme-tile" style="--bg:#00311f;--fg:#fff7e6"><span>12:34</span></div>Forest</li>
                     <li><div aria-hidden="true" class="theme-tile" style="--bg:#156874;--fg:#ede6e6"><span>12:34</span></div>Deep Sea</li>
+                    <li><div aria-hidden="true" class="theme-tile" style="--bg:#37192c;--fg:#fff3e5"><span>12:34</span></div>Plum</li>
+                    <li><div aria-hidden="true" class="theme-tile" style="--bg:#40434e;--fg:#f8f4ef"><span>12:34</span></div>Slate</li>
+                    <li><div aria-hidden="true" class="theme-tile" style="--bg:#ffedab;--fg:#301c1b"><span>12:34</span></div>Butter</li>
+                    <li><div aria-hidden="true" class="theme-tile" style="--bg:#b8e548;--fg:#30343f"><span>12:34</span></div>Lime</li>
+                </ul>
+                <p class="group-title">GRADIENTS <b>6</b> <span class="extra-tag">New</span></p>
+                <ul class="theme-row">
+                    <li><div aria-hidden="true" class="theme-tile th-grad th-sunrise"><span>12:34</span></div>Sunrise</li>
+                    <li><div aria-hidden="true" class="theme-tile th-grad th-ocean"><span>12:34</span></div>Ocean</li>
+                    <li><div aria-hidden="true" class="theme-tile th-grad th-aurora"><span>12:34</span></div>Aurora</li>
+                    <li><div aria-hidden="true" class="theme-tile th-grad th-lavender"><span>12:34</span></div>Lavender</li>
+                    <li><div aria-hidden="true" class="theme-tile th-grad th-dusk"><span>12:34</span></div>Dusk</li>
+                    <li><div aria-hidden="true" class="theme-tile th-grad th-mint"><span>12:34</span></div>Mint</li>
                 </ul>
                 <div class="theme-extras">
                     <div class="extra-card">
@@ -184,13 +303,21 @@
                         </div>
                     </div>
                     <div class="extra-card">
-                        <p class="extra-title"><span>ANIMATED BACKGROUNDS</span><span class="extra-tag">+ Christmas Specials</span></p>
+                        <p class="extra-title"><span>ANIMATED BACKGROUNDS <b>5</b></span></p>
                         <ul class="bg-row">
                             <li><img src="backgrounds/samurai.jpg" alt="" loading="lazy" decoding="async">Samurai</li>
                             <li><img src="backgrounds/rainy-garden.jpg" alt="" loading="lazy" decoding="async">Rainy garden</li>
                             <li><img src="backgrounds/cherry-grove.jpg" alt="" loading="lazy" decoding="async">Cherry Grove</li>
                             <li><img src="backgrounds/autumn.jpg" alt="" loading="lazy" decoding="async">Autumn</li>
+                            <li><img src="backgrounds/lofi-coffee.jpg" alt="" loading="lazy" decoding="async">Lo-Fi Coffee</li>
+                        </ul>
+                        <p class="extra-title xmas-title"><span>CHRISTMAS SPECIALS <b>5</b></span></p>
+                        <ul class="bg-row">
                             <li><img src="backgrounds/christmas.jpg" alt="" loading="lazy" decoding="async">Christmas</li>
+                            <li><img src="backgrounds/minecraft-fireplace.jpg" alt="" loading="lazy" decoding="async">Minecraft Fireplace</li>
+                            <li><img src="backgrounds/adventure-time.jpg" alt="" loading="lazy" decoding="async">Adventure Time</li>
+                            <li><img src="backgrounds/winter-evening.jpg" alt="" loading="lazy" decoding="async">Winter Evening</li>
+                            <li><img src="backgrounds/northern-landscape.jpg" alt="" loading="lazy" decoding="async">Northern Landscape</li>
                         </ul>
                     </div>
                 </div>
@@ -202,7 +329,7 @@
                 <div class="split-text">
                     <p class="eyebrow">PROGRESS</p>
                     <h2>See your focus grow.</h2>
-                    <p class="lead small">Set a daily and weekly goal. Every day you focus adds a square to your Focus map, keeps your flame lit and builds your records.</p>
+                    <p class="lead small">Set a daily and weekly goal. Every day you focus adds a square to your Focus map, keeps your flame lit and builds your records. At the end of each week, your week comes as a card to download or share.</p>
                     <div class="progress-tiles">
                     <div class="goal-chip">
                         <div class="goal-label">DAILY GOAL</div>
@@ -212,6 +339,13 @@
                     <div class="streak-chip">
                         <svg width="34" height="34" viewBox="0 0 24 24" fill="#8458c8" stroke="#d6c8ed" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
                         <div><div class="streak-n">12 days</div><div class="streak-sub">Best: 21</div></div>
+                    </div>
+                    <div class="week-card" role="img" aria-label="Sample weekly card: 11 hours 40 minutes of focus, 18 sessions">
+                        <div class="week-head"><span>YOUR WEEK IS READY</span><span>30 Nov – 6 Dec</span></div>
+                        <div class="week-body">
+                            <div><div class="week-n">11h 40m</div><div class="week-sub">18 sessions · +1h 50m vs last week</div></div>
+                            <div class="week-bars"><i style="height:45%"></i><i style="height:70%"></i><i style="height:35%"></i><i style="height:90%"></i><i style="height:60%"></i><i style="height:25%"></i><i style="height:15%"></i></div>
+                        </div>
                     </div>
                     </div>
                 </div>
@@ -239,6 +373,8 @@
             </div>
         </section>
     </main>
+
+    <p class="wrap support">Enjoying Clockus? <a href="https://buymeacoffee.com/clockus" target="_blank" rel="noopener">Buy me a coffee</a></p>
 
     <footer class="footer">
         <div class="wrap footer-inner">
@@ -277,6 +413,36 @@
                     copied(false);
                 }
             });
+        })();
+    </script>
+    <script>
+        // Hero: the video of the Samurai background (computer only, not with reduced motion: then the poster stays),
+        // and a live clock over it, hours and minutes only, changed at the start of each minute.
+        (function () {
+            var video = document.getElementById('hero-video');
+            var time = document.getElementById('hero-time');
+            var date = document.getElementById('hero-date');
+            var calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+            var wide = window.matchMedia('(min-width: 701px)');
+            var days = ['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'];
+            var months = ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'];
+            function pad(n) { return (n < 10 ? '0' : '') + n; }
+            function tick() {
+                var now = new Date();
+                time.textContent = pad(now.getHours()) + ':' + pad(now.getMinutes());
+                date.textContent = days[now.getDay()] + ' · ' + now.getDate() + ' ' + months[now.getMonth()];
+                setTimeout(tick, 60000 - now.getSeconds() * 1000 - now.getMilliseconds() + 20);
+            }
+            function play() {
+                if (calm.matches || !wide.matches) { video.pause(); video.hidden = true; return; }
+                if (!video.getAttribute('src')) video.src = 'backgrounds/samurai.mp4';
+                video.hidden = false;
+                var p = video.play();
+                if (p && p.catch) p.catch(function () {});
+            }
+            tick();
+            play();
+            [calm, wide].forEach(function (q) { q.addEventListener ? q.addEventListener('change', play) : q.addListener(play); });
         })();
     </script>
     <script src="js/feedback.js?v=1"></script>

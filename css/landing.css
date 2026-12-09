@@ -260,42 +260,9 @@ h2 {
 .footer-links a { color: var(--muted); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--line-strong); transition: color 0.2s; }
 .footer-links a:hover, .footer-links a[aria-current="page"] { color: var(--text); }
 
-/* ---------- Hero: the Home tab ---------- */
-.home-card { padding: 28px; }
-
-.app-tabs {
-    display: inline-flex;
-    align-items: center;
-    gap: 2px;
-    padding: 4px;
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    font-size: 0.6875rem;
-}
-
-.app-tabs span { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px; color: var(--muted); }
-.app-tabs .on { padding: 6px 14px; background: var(--text); color: #000; }
-.app-tabs svg, .tab-card h3 svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-
-.home-time {
-    margin: 36px 0 10px;
-    font-size: clamp(4.2rem, 18vw, 6rem);
-    font-weight: 300;
-    letter-spacing: -0.045em;
-    font-variant-numeric: tabular-nums;
-    line-height: 1;
-}
-
-.home-date { font-size: 0.6875rem; letter-spacing: 0.14em; color: var(--muted); }
-.home-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 32px; text-align: left; }
-.home-tile { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; }
-.tile-label { font-size: 0.5625rem; letter-spacing: 0.12em; color: var(--muted); }
-.tile-val { display: flex; align-items: center; gap: 4px; font-size: 1.125rem; font-weight: 400; letter-spacing: -0.02em; }
-.tile-sub { overflow: hidden; font-size: 0.6875rem; color: var(--muted); text-overflow: ellipsis; white-space: nowrap; }
-.flame { flex: none; width: 15px; height: 15px; fill: var(--p3); stroke: var(--p1); stroke-width: 1.5; }
-
-/* ---------- Features: the five tabs ---------- */
-.tabs-grid { grid-template-columns: repeat(5, 1fr); gap: 14px; }
+/* ---------- Features: the four tabs ---------- */
+.tabs-grid { grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.tab-card h3 svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .tab-card { padding: 14px 14px 20px; }
 .tab-card h3 { display: flex; align-items: center; gap: 8px; margin: 18px 0 8px; font-size: 0.9375rem; }
 .tab-card h3 svg { width: 15px; height: 15px; color: var(--p2); }
@@ -339,7 +306,7 @@ h2 {
 
 /* ---------- Themes ---------- */
 .themes-title { margin-bottom: 16px; }
-.theme-row { display: grid; grid-template-columns: repeat(10, 1fr); gap: 12px; margin-top: 36px; }
+.theme-row { display: grid; grid-template-columns: repeat(10, 1fr); gap: 12px; }
 .theme-row li { font-size: 0.6875rem; color: var(--muted); }
 
 .theme-tile {
@@ -360,16 +327,16 @@ h2 {
 .theme-tile::after { content: ''; position: absolute; left: 30%; right: 30%; bottom: 12px; height: 2px; border-radius: 2px; background: currentColor; opacity: 0.35; }
 .th-animated { background: linear-gradient(rgba(0, 0, 0, 0.25), rgba(0, 0, 0, 0.25)), url('../backgrounds/autumn.jpg') center / cover; color: #f2f2f2; }
 
-.theme-extras { display: grid; grid-template-columns: 1fr 2.6fr; gap: 14px; margin-top: 20px; }
+.theme-extras { display: grid; grid-template-columns: 1fr 2.6fr; gap: 14px; align-items: start; margin-top: 28px; }
 .extra-card { padding: 20px; border: 1px solid var(--line); border-radius: 16px; }
 .extra-title { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 16px; font-size: 0.625rem; letter-spacing: 0.12em; color: var(--muted); }
 .extra-tag { letter-spacing: 0.02em; color: var(--p2); }
 .accent-dots { display: flex; flex-wrap: wrap; gap: 10px; }
 .accent-dots i { width: 18px; height: 18px; border-radius: 50%; background: var(--c); }
 .accent-dots i.on { box-shadow: 0 0 0 2px var(--bg), 0 0 0 3px var(--text); }
-.bg-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
-.bg-row li { min-width: 0; font-size: 0.6875rem; color: var(--muted); }
-.bg-row img { display: block; width: 100%; height: 52px; margin-bottom: 6px; border-radius: 8px; object-fit: cover; }
+.bg-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+.bg-row li { min-width: 0; overflow: hidden; font-size: 0.6875rem; color: var(--muted); text-overflow: ellipsis; white-space: nowrap; }
+.bg-row img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; margin-bottom: 6px; border-radius: 8px; object-fit: cover; }
 
 /* ---------- Progress: daily goal ---------- */
 .progress-tiles { display: flex; flex-wrap: wrap; gap: 12px; }
@@ -380,9 +347,166 @@ h2 {
 .goal-bar { width: 150px; height: 3px; margin-top: 10px; border-radius: 3px; background: var(--line); }
 .goal-bar div { width: 66%; height: 100%; border-radius: 3px; background: var(--p3); }
 
+/* ---------- Hero: a real background, playing, and the time over it (hours and minutes only) ---------- */
+.hero .hero-visual { width: 540px; }
+.hero-screen { position: relative; aspect-ratio: 16 / 10; overflow: hidden; border: 1px solid var(--line); border-radius: 24px; background: #05050a; }
+.hero-poster, .hero-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.hero-video[hidden] { display: none; }
+.hero-clock { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; background: rgba(0, 0, 0, 0.16); color: #fff; }
+.hero-time { font-size: clamp(4rem, 8vw, 6.5rem); font-weight: 500; letter-spacing: -0.045em; line-height: 1; font-variant-numeric: tabular-nums; text-shadow: 0 2px 24px rgba(0, 0, 0, 0.45); }
+.hero-date { margin-top: 12px; font-size: 0.6875rem; letter-spacing: 0.14em; color: rgba(255, 255, 255, 0.82); text-shadow: 0 1px 8px rgba(0, 0, 0, 0.5); }
+
+/* ---------- Features: Settings preview and the shortcuts ---------- */
+.tp-set { align-items: stretch; gap: 9px; }
+.tp-row { display: flex; justify-content: space-between; align-items: center; font-size: 0.625rem; color: var(--muted); }
+.tp-row b { font-weight: 400; color: var(--text); }
+.tp-sw { width: 12px; height: 12px; border-radius: 50%; background: var(--c); }
+.tp-tg { position: relative; width: 22px; height: 12px; border-radius: 999px; background: var(--p3); }
+.tp-tg::after { content: ''; position: absolute; top: 2px; right: 2px; width: 8px; height: 8px; border-radius: 50%; background: #fff; }
+
+.keys { margin-top: 20px; padding: 20px; border: 1px solid var(--line); border-radius: 16px; }
+.key-list { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px 20px; }
+.key-list li { display: flex; align-items: center; gap: 8px; font-size: 0.75rem; color: var(--muted); }
+kbd { display: inline-grid; place-items: center; min-width: 26px; height: 24px; padding: 0 7px; border: 1px solid var(--line-strong); border-radius: 6px; font: inherit; font-size: 0.6875rem; color: var(--text); }
+kbd + kbd { margin-left: -4px; }
+
+/* ---------- Focus + Tasks: the panel closed, then open ---------- */
+.ft-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.ft-shot { margin: 0; min-width: 0; }
+.ft-shot figcaption { margin-top: 12px; font-size: 0.75rem; color: var(--muted); }
+.ft-screen {
+    position: relative;
+    display: flex;
+    align-items: center;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: radial-gradient(60% 50% at 30% 110%, rgba(91, 33, 182, 0.28), transparent), #050505;
+}
+.ft-timer { width: 100%; text-align: center; }
+.is-open .ft-timer { width: 54%; }
+.ft-time { font-size: clamp(2.2rem, 4.4vw, 3.4rem); font-weight: 500; letter-spacing: -0.045em; line-height: 1; font-variant-numeric: tabular-nums; }
+.ft-line { width: 56%; height: 1px; margin: 16px auto 12px; background: var(--line); }
+.ft-line i { display: block; width: 40%; height: 1px; background: var(--text); }
+.ft-task { font-size: 0.625rem; color: var(--muted); white-space: nowrap; }
+.ft-btns { display: flex; justify-content: center; gap: 8px; margin-top: 14px; }
+.ft-btns .pill { padding: 5px 14px; font-size: 0.625rem; }
+.ft-open { position: absolute; top: 12px; right: 12px; padding: 4px 12px; border: 1px solid var(--line-strong); border-radius: 999px; font-size: 0.625rem; color: var(--muted); }
+.ft-panel {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    bottom: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    width: 42%;
+    padding: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.05);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+}
+.ft-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; margin-bottom: 2px; }
+.ft-week span { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 0; border-radius: 6px; font-size: 0.4375rem; color: var(--muted); }
+.ft-week b { font-size: 0.625rem; font-weight: 400; color: var(--text); }
+.ft-week i { width: 3px; height: 3px; border-radius: 50%; background: var(--p2); }
+.ft-week .today { box-shadow: inset 0 0 0 1px var(--line-strong); }
+.ft-group { margin-top: 3px; font-size: 0.4375rem; letter-spacing: 0.12em; color: var(--muted); }
+.ft-parts { grid-template-columns: 1fr 1fr; margin-top: 20px; }
+.ft-parts h3 { display: flex; align-items: center; gap: 8px; font-size: 0.9375rem; }
+.ft-parts h3 svg { width: 15px; height: 15px; fill: none; stroke: var(--p2); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- Flow ---------- */
+#flow .chips { margin-top: 0; }
+.flow-visual { width: 440px; }
+
+/* ---------- Your clock: three sizes, three digit animations (looping, minutes only) ---------- */
+.clock-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.opt-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.opt-row li { font-size: 0.6875rem; color: var(--muted); }
+.opt-prev {
+    display: grid;
+    place-items: center;
+    height: 96px;
+    margin-bottom: 8px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    color: var(--text);
+    font-size: 2.4rem;
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+.opt-prev > span { font-size: calc(1em * var(--s, 1)); }
+.an-d { position: relative; display: inline-block; height: 1em; overflow: hidden; vertical-align: top; }
+.an-d i { display: block; font-style: normal; }
+.an-d i + i { position: absolute; inset: 0; opacity: 0; }
+.an-d i { animation: 4s infinite; }
+.an-d i + i { animation-delay: -2s; }
+.an-classic i { animation-name: an-classic; animation-timing-function: step-end; }
+.an-blur i { animation-name: an-blur; }
+.an-swipe i { animation-name: an-swipe; animation-timing-function: ease-in-out; }
+@keyframes an-classic { 0% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes an-blur { 0% { opacity: 0; filter: blur(8px); } 12%, 50% { opacity: 1; filter: blur(0); } 50.01%, 100% { opacity: 0; } }
+@keyframes an-swipe {
+    0% { opacity: 1; transform: translateY(-100%); }
+    8%, 50% { opacity: 1; transform: translateY(0); }
+    58%, 99% { opacity: 1; transform: translateY(100%); }
+    100% { opacity: 0; transform: translateY(100%); }
+}
+
+/* ---------- Themes: groups, and the gradients made in CSS (the same meshes and grain as the app) ---------- */
+.group-title { display: flex; align-items: center; gap: 10px; margin: 28px 0 12px; font-size: 0.625rem; letter-spacing: 0.12em; color: var(--muted); }
+.group-title b, .extra-title b { font-weight: 300; color: var(--text); }
+.group-title .extra-tag { padding: 2px 8px; border: 1px solid var(--p3); border-radius: 999px; }
+.themes-title + .lead + .group-title { margin-top: 36px; }
+.xmas-title { margin-top: 18px; }
+.th-grad {
+    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.175'/%3E%3C/svg%3E");
+    background-blend-mode: overlay, normal, normal, normal;
+}
+.th-sunrise { --fg: #fff; background: var(--grain), radial-gradient(at 15% 20%, #ffb38a 0, transparent 55%), radial-gradient(at 85% 30%, #f58fb0 0, transparent 55%), radial-gradient(at 50% 100%, #c86fa8 0, transparent 60%), #f4a09a; }
+.th-ocean { --fg: #fff; background: var(--grain), radial-gradient(at 20% 80%, #19c3c0 0, transparent 55%), radial-gradient(at 80% 20%, #1f4fa8 0, transparent 55%), radial-gradient(at 60% 70%, #127a9a 0, transparent 50%), #0d2d5e; }
+.th-aurora { --fg: #fff; background: var(--grain), radial-gradient(at 25% 30%, #2fd59a 0, transparent 45%), radial-gradient(at 75% 40%, #8a4ee0 0, transparent 50%), radial-gradient(at 50% 100%, #1a3a6a 0, transparent 60%), #0b1026; }
+.th-lavender { --fg: #2c2240; background: var(--grain), radial-gradient(at 20% 25%, #e7d8ff 0, transparent 55%), radial-gradient(at 80% 75%, #c8b4f5 0, transparent 55%), radial-gradient(at 80% 15%, #fde9dc 0, transparent 50%), #ddd0f7; }
+.th-dusk { --fg: #fff1e6; background: var(--grain), radial-gradient(at 20% 90%, #e0703c 0, transparent 50%), radial-gradient(at 75% 25%, #5a2a5e 0, transparent 55%), radial-gradient(at 40% 40%, #9a3a4e 0, transparent 50%), #2a1530; }
+.th-mint { --fg: #163a34; background: var(--grain), radial-gradient(at 15% 25%, #bff3d9 0, transparent 55%), radial-gradient(at 85% 70%, #a9d8f5 0, transparent 55%), radial-gradient(at 60% 10%, #e6fbef 0, transparent 50%), #c4eee0; }
+
+/* ---------- Progress: the weekly card ---------- */
+.week-card { flex: 1 1 100%; padding: 16px 20px; border: 1px solid var(--line); border-radius: 16px; background: linear-gradient(135deg, rgba(91, 33, 182, 0.16), transparent 70%); }
+.week-head { display: flex; justify-content: space-between; gap: 12px; font-size: 0.625rem; letter-spacing: 0.12em; color: var(--muted); }
+.week-body { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-top: 8px; }
+.week-n { font-size: 1.625rem; font-weight: 400; letter-spacing: -0.03em; }
+.week-sub { margin-top: 2px; font-size: 0.75rem; color: var(--muted); }
+.week-bars { display: flex; align-items: flex-end; gap: 4px; height: 44px; }
+.week-bars i { width: 8px; border-radius: 2px; background: var(--p3); }
+
+/* ---------- Support: one quiet line above the footer ---------- */
+.support { padding-top: 8px; padding-bottom: 40px; font-size: 0.8125rem; text-align: center; color: var(--muted); }
+.support a { color: var(--text); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--line-strong); }
+
+@media (max-width: 1100px) {
+    .key-list { grid-template-columns: repeat(3, 1fr); }
+}
+
+@media (max-width: 960px) {
+    .tabs-grid { grid-template-columns: repeat(2, 1fr); }
+    .ft-pair, .clock-grid { grid-template-columns: 1fr; }
+    .hero .hero-visual, .flow-visual { width: 100%; max-width: 540px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hero-video { display: none; }
+    .an-d i { animation: none; }
+}
+
 /* ---------- Responsive ---------- */
 @media (max-width: 1100px) {
-    .tabs-grid { grid-template-columns: repeat(3, 1fr); }
     .theme-row { grid-template-columns: repeat(5, 1fr); }
     .theme-extras { grid-template-columns: 1fr; }
 }
@@ -404,10 +528,6 @@ h2 {
     .section { padding: 56px 0; }
     .grid, .tabs-grid { grid-template-columns: 1fr; }
     .timer-card { padding: 28px 20px; }
-    .home-card { padding: 22px 14px; }
-    .home-tiles { gap: 6px; }
-    .home-tile { padding: 10px; }
-    .tile-val { font-size: 0.9375rem; }
     .theme-row { gap: 8px; }
     .theme-tile { height: 52px; font-size: 0.8125rem; }
     .bg-row { grid-template-columns: repeat(3, 1fr); }
@@ -449,7 +569,7 @@ h2 {
 .lite-hero { display: none; }
 @media (max-width: 700px) {
     .lite-hero { display: flex; flex-direction: column; gap: 16px; padding-top: 28px; padding-bottom: 40px; }
-    .hero, #features, #themes, #progress, .closing { display: none; }
+    .hero, #features, #tasks, #flow, #your-clock, #themes, #progress, .closing { display: none; }
     .lite-hero h1 { margin: 0; }
     .lite-preview {
         position: relative;
