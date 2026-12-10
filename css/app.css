@@ -5007,3 +5007,220 @@ body.lite .set-row.lite-off .set-row-text > div::after {
     color: var(--muted);
 }
 body.lite #theme-label::after { content: " · Dark and Light here, the rest on your computer"; font-size: 0.7rem; color: var(--muted); text-transform: none; letter-spacing: 0; }
+
+/* ---------- Friends, in the profile pop-up (friends.js, board "Friends, in the profile") ----------
+   Between the stats and Open Stats: a request on top, then friends (focusing first) with today's hours on the right. */
+.pf-friends { margin: 18px 14px 0; padding: 12px 12px 6px; border: 1px solid var(--line); border-radius: 16px; }
+.pf-friends[hidden] { display: none; }
+.pf-fr-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.pf-fr-title { margin: 0; font-size: 0.85rem; font-weight: var(--w-hi); }
+.pf-fr-now { flex: 1; font-size: 0.72rem; color: var(--muted); }
+.pf-fr-add { margin-left: auto; height: 28px; padding: 0 12px; background: none; color: var(--text); border: 1px solid var(--line-strong); border-radius: 999px; font: inherit; font-size: 0.75rem; cursor: pointer; }
+.pf-fr-add:hover { background: var(--hover); }
+
+.pf-fr-req { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; padding: 8px 8px 8px 10px; background: var(--hover); border-radius: 12px; font-size: 0.75rem; }
+.pf-fr-req-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pf-fr-req-text b { font-weight: var(--w-hi); }
+.pf-fr-accept { height: 26px; padding: 0 12px; background: var(--text); color: var(--on-text); border: 0; border-radius: 999px; font: inherit; font-size: 0.72rem; cursor: pointer; }
+.pf-fr-decline { width: 26px; height: 26px; padding: 0; background: none; color: var(--muted); border: 0; border-radius: 50%; font: inherit; font-size: 1.05rem; line-height: 1; cursor: pointer; }
+.pf-fr-decline:hover { color: var(--text); background: var(--hover); }
+.pf-fr-accept:disabled, .pf-fr-decline:disabled { opacity: 0.5; }
+
+.pf-fr-list { margin: 0; padding: 0; list-style: none; }
+.pf-fr-row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 6px 4px; background: none; color: var(--text); border: 0; border-radius: 10px; font: inherit; text-align: left; cursor: pointer; }
+.pf-fr-row:hover { background: var(--hover); }
+.pf-fr-who { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+.pf-fr-name { overflow: hidden; font-size: 0.82rem; text-overflow: ellipsis; white-space: nowrap; }
+.pf-fr-status { overflow: hidden; font-size: 0.7rem; color: var(--muted); text-overflow: ellipsis; white-space: nowrap; }
+.pf-fr-hours { flex: none; font-size: 0.78rem; font-variant-numeric: tabular-nums; color: var(--muted); }
+.pf-fr-empty { margin: 2px 0 8px; font-size: 0.75rem; line-height: 1.5; color: var(--muted); }
+.pf-fr-empty[hidden] { display: none; }
+.pf-fr-state { margin: 2px 0 8px; font-size: 0.75rem; color: var(--muted); }
+.pf-fr-state[hidden], .pf-fr-add[hidden], .pf-fr-retry[hidden] { display: none; }
+.pf-fr-retry { padding: 0; background: none; color: var(--text); border: 0; font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.pf-fr-all { display: block; margin: 2px auto 4px; padding: 4px 10px; background: none; color: var(--muted); border: 0; border-radius: 999px; font: inherit; font-size: 0.72rem; cursor: pointer; }
+.pf-fr-all:hover { color: var(--text); }
+.pf-fr-all[hidden] { display: none; }
+.pf-out-friends { margin: -4px 0 0; color: var(--text); }
+
+/* A friend's picture, and the status dot beside it (the avatar clips, so the dot is outside it) */
+.fr-av-wrap, .fr-pro-av-wrap { position: relative; flex: none; display: inline-flex; }
+.pf-avatar.fr-av { width: 32px; height: 32px; box-shadow: none; font-size: 0.85rem; }
+.pf-avatar.fr-av.sm { width: 22px; height: 22px; font-size: 0.65rem; }
+.fr-dot { position: absolute; right: -1px; bottom: -1px; width: 10px; height: 10px; background: #8a8a8a; border: 2px solid var(--panel); border-radius: 50%; }
+.fr-dot[data-s="focus"], .fr-dot[data-s="flow"] { background: #34c77b; }
+.fr-dot[data-s="break"] { background: #f0a43a; }
+.fr-dot[data-s="idle"] { background: var(--panel); box-shadow: inset 0 0 0 2px #34c77b; }
+
+/* The two small windows */
+.fr-card { width: min(100%, 380px); padding: 20px; }
+.fr-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.fr-title { margin: 0; font-size: 1rem; font-weight: var(--w-hi); }
+.fr-label { display: block; margin: 14px 0 8px; font-size: 0.75rem; color: var(--muted); }
+.fr-head + .fr-label { margin-top: 0; }
+.fr-code-row { display: flex; gap: 8px; }
+.fr-code { flex: 1; display: flex; align-items: center; height: 48px; padding: 0 14px; background: var(--field); border: 1px solid var(--line-strong); border-radius: 12px; font-size: 1.15rem; font-weight: var(--w-hi); letter-spacing: 0.08em; font-variant-numeric: tabular-nums; user-select: all; }
+.fr-icon-btn { display: grid; place-items: center; width: 48px; height: 48px; padding: 0; background: none; color: var(--text); border: 1px solid var(--line-strong); border-radius: 50%; cursor: pointer; }
+.fr-icon-btn:hover { background: var(--hover); }
+.fr-icon-btn svg { width: 18px; height: 18px; }
+.fr-wide { width: 100%; margin-top: 10px; }
+.fr-send { display: flex; gap: 8px; }
+.fr-send .pf-input { flex: 1; min-width: 0; text-transform: uppercase; }
+.fr-send .pf-input::placeholder { text-transform: none; }
+.fr-send .btn { padding: 0 20px; }
+.fr-msg { min-height: 1.2em; margin: 8px 0 0; font-size: 0.78rem; color: var(--text); }
+.fr-note { margin: 6px 0 0; font-size: 0.72rem; line-height: 1.5; color: var(--muted); }
+.fr-note[hidden] { display: none; }
+
+.fr-pro { position: relative; padding: 0 0 18px; overflow: hidden; }
+.fr-pro-banner { height: 84px; }
+.fr-pro-x { position: absolute; top: 16px; right: 16px; background: rgb(0 0 0 / 0.25); color: #fff; }
+.fr-pro-x:hover { background: rgb(0 0 0 / 0.4); color: #fff; }
+.fr-pro-top { display: flex; align-items: flex-end; gap: 12px; margin-top: -28px; padding: 0 18px; }
+.fr-pro-top .pf-avatar.fr-av { width: 56px; height: 56px; box-shadow: 0 0 0 3px var(--panel); font-size: 1.3rem; }
+.fr-pro-top .fr-dot { width: 14px; height: 14px; right: 1px; bottom: 1px; }
+.fr-pro-id { min-width: 0; padding-bottom: 2px; }
+.fr-pro-name { margin: 0; overflow: hidden; font-size: 1rem; font-weight: var(--w-hi); text-overflow: ellipsis; white-space: nowrap; }
+.fr-pro-status { margin: 2px 0 0; overflow: hidden; font-size: 0.75rem; color: var(--muted); text-overflow: ellipsis; white-space: nowrap; }
+.fr-pro-stats .pf-stat dt { font-size: 0.72rem; }
+.fr-pro-maps, .fr-pro > .fr-note { padding: 0 18px; }
+.fr-pro-maps[hidden] { display: none; }
+.fr-map { display: grid; grid-template-rows: repeat(7, 1fr); grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3px; }
+.fr-map i { aspect-ratio: 1; border-radius: 3px; }
+.fr-map i.fr-later { background: transparent; box-shadow: inset 0 0 0 1px var(--line); }
+.fr-pro-actions { display: flex; align-items: center; justify-content: space-between; margin-top: 16px; padding: 0 18px; }
+.fr-nudge { padding: 8px 18px; font-size: 0.85rem; }
+.fr-nudge:disabled { opacity: 0.55; cursor: default; }
+.fr-remove { padding: 6px 4px; background: none; color: #e5707e; border: 0; font: inherit; font-size: 0.8rem; cursor: pointer; }
+.fr-remove:hover, .fr-remove.confirm { text-decoration: underline; text-underline-offset: 3px; }
+
+@media (max-width: 600px) {
+    .pf-friends { margin: 14px 18px 0; }
+    .pf-fr-row { min-height: 48px; }
+    .pf-fr-add, .pf-fr-accept { height: 36px; }
+    .pf-fr-decline { width: 36px; height: 36px; }
+    .fr-send .btn, .fr-wide, .fr-nudge { min-height: 44px; }
+    .fr-pro-banner { display: block; }   /* the pop-up hides its own banner on a phone; the friend window keeps it */
+}
+
+/* ---------- Focus together: rooms and invites (rooms.js, boards "Invite a friend to focus together" and "Focus room") ---------- */
+/* The pill next to Timer | Flow, and in a room the capsule in its place */
+.room-pill, .room-capsule {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 31px;
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    font: inherit;
+    font-size: 0.78rem;
+}
+.room-pill { padding: 0 14px; cursor: pointer; }
+.room-pill svg { flex: none; width: 14px; height: 14px; }
+.room-pill:hover { background: var(--hover); }
+.room-pill[hidden], .room-capsule[hidden] { display: none; }
+.room-capsule { gap: 8px; padding: 3px 4px 3px 6px; white-space: nowrap; }
+.room-avs { display: inline-flex; }
+.room-avs .fr-av-wrap + .fr-av-wrap { margin-left: -8px; }
+.pf-avatar.fr-av.xs { width: 24px; height: 24px; font-size: 0.62rem; box-shadow: 0 0 0 2px var(--panel); }
+.room-avs .fr-dot { width: 8px; height: 8px; border-width: 1.5px; }
+.room-sep { color: var(--muted); }
+.room-cap-btn { padding: 4px 8px; background: none; color: var(--text); border: 0; border-radius: 999px; font: inherit; cursor: pointer; }
+.room-cap-btn:hover { background: var(--hover); }
+.room-leave { padding: 4px 11px; border: 1px solid var(--line-strong); }
+
+/* Clean mode: only "N here" */
+.room-here { display: none; position: fixed; top: 24px; left: 50%; z-index: 6; padding: 4px 12px; transform: translateX(-50%); background: var(--panel); color: var(--muted); border: 1px solid var(--line); border-radius: 999px; font-size: 0.72rem; }
+body.clean.in-room[data-tab="focus"] .room-here:not([hidden]) { display: block; }
+
+/* The "In the room" card, on the right of Focus (not with the Tasks panel open, not in Clean mode) */
+.room-card {
+    display: none;
+    position: fixed;
+    top: 132px;
+    right: 24px;
+    z-index: 6;
+    flex-direction: column;
+    gap: 2px;
+    width: 232px;
+    padding: 12px 14px;
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--line-strong);
+    border-radius: 16px;
+}
+body.in-room[data-tab="focus"]:not(.clean):not(.tasks-open):not(.lite) .room-card:not([hidden]) { display: flex; }
+.room-card { text-align: left; }
+.room-card-title { margin: 0 0 4px; font-size: 0.66rem; letter-spacing: 0.1em; color: var(--muted); }
+.room-row { position: relative; display: flex; align-items: center; gap: 8px; padding: 5px 0; }
+.room-name { flex: 1; min-width: 0; overflow: hidden; font-size: 0.78rem; text-overflow: ellipsis; white-space: nowrap; }
+.room-time { font-size: 0.72rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.room-time.focus { color: #4fbf82; }
+.room-time.break { color: #d9a441; }
+.room-time.idle { color: var(--muted); }
+.room-react { position: absolute; left: 14px; top: -6px; font-size: 1rem; animation: room-pop 2.5s ease-out forwards; pointer-events: none; }
+@keyframes room-pop { 0% { opacity: 0; transform: translateY(6px) scale(0.6); } 15% { opacity: 1; transform: none; } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(-8px); } }
+:root[data-animations="off"] .room-react { animation: none; }
+@media (prefers-reduced-motion: reduce) { .room-react { animation: none; } }
+.room-alone { margin: 2px 0 4px; font-size: 0.72rem; line-height: 1.5; color: var(--muted); }
+.room-alone[hidden] { display: none; }
+.room-reacts { display: flex; gap: 6px; margin-top: 6px; }
+.room-reacts button { padding: 3px 10px; background: none; border: 1px solid var(--line-strong); border-radius: 999px; font-size: 0.85rem; line-height: 1.4; cursor: pointer; }
+.room-reacts button:hover { background: var(--hover); }
+
+/* The invite list */
+.room-inv-card { width: min(100%, 380px); }
+.room-inv-intro { margin: -6px 0 8px; }
+.room-inv-list { display: flex; flex-direction: column; margin-top: 4px; }
+.room-inv-row { display: flex; align-items: center; gap: 10px; padding: 7px 2px; }
+.room-inv-row.off { opacity: 0.55; }
+.room-inv-state { flex: none; font-size: 0.72rem; color: var(--muted); }
+.room-inv-state.in { color: #4fbf82; }
+.room-inv-btn { flex: none; height: 28px; padding: 0 14px; background: var(--text); color: var(--on-text); border: 0; border-radius: 999px; font: inherit; font-size: 0.78rem; cursor: pointer; }
+.room-inv-btn:disabled { opacity: 0.5; }
+.room-inv-foot { display: flex; align-items: center; gap: 8px; margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 0.75rem; color: var(--muted); }
+.room-inv-foot span { flex: 1; }
+.room-inv-foot .btn { padding: 7px 14px; font-size: 0.8rem; }
+.room-link-text { word-break: break-all; }
+.room-link-text:empty { display: none; }
+
+/* A room link opened: You are invited, full, ended */
+.room-join-card { position: relative; width: min(100%, 400px); padding: 26px 28px; }
+.room-join-x { position: absolute; top: 12px; right: 12px; }
+.room-join-card .rj { display: none; flex-direction: column; gap: 12px; }
+#room-join-modal[data-state="loading"] .rj-loading,
+#room-join-modal[data-state="invited"] .rj-invited,
+#room-join-modal[data-state="full"] .rj-full,
+#room-join-modal[data-state="ended"] .rj-ended,
+#room-join-modal[data-state="error"] .rj-error { display: flex; }
+.room-join-eyebrow { margin: 0; font-size: 0.7rem; letter-spacing: 0.12em; color: var(--muted); }
+.room-join-title { margin: 0; padding-right: 28px; font-size: 1.1rem; font-weight: var(--w); line-height: 1.35; }
+.room-join-who { display: flex; align-items: center; gap: 10px; font-size: 0.78rem; color: var(--muted); }
+.room-join-form { display: flex; flex-direction: column; }
+.room-join-form .fr-label { margin-top: 0; }
+.room-join-actions { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+.room-join-google { padding: 0; background: none; color: var(--muted); border: 0; font: inherit; font-size: 0.8rem; cursor: pointer; }
+.room-join-google:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+.room-join-google[hidden] { display: none; }
+.room-own { align-self: flex-start; }
+
+/* "Focus together" on an online friend in the profile pop-up: in place of today's hours on hover or focus */
+.pf-fr-list li { position: relative; }
+.pf-fr-together { position: absolute; right: 4px; top: 50%; padding: 5px 12px; transform: translateY(-50%); background: var(--text); color: var(--on-text); border: 0; border-radius: 999px; font: inherit; font-size: 0.72rem; white-space: nowrap; cursor: pointer; opacity: 0; pointer-events: none; }
+.pf-fr-list li.has-together:is(:hover, :focus-within) .pf-fr-together { opacity: 1; pointer-events: auto; }
+.pf-fr-list li.has-together:is(:hover, :focus-within) .pf-fr-hours { visibility: hidden; }
+@media (hover: none) {
+    .pf-fr-together { opacity: 1; pointer-events: auto; }
+    .pf-fr-list li.has-together .pf-fr-hours { visibility: hidden; }
+}
+
+/* Clockus Lite (phone): the Timer | Flow row is hidden; in a room the capsule shows on its own */
+body.lite.in-room[data-tab="focus"] #mode-pills { display: flex; }   /* #id: the Lite rule above hides it with an id in :is() */
+body.lite .mode-pills :is(.flow-switch, .room-pill) { display: none; }
+@media (max-width: 600px) {
+    .room-capsule { min-height: 40px; }
+    .room-cap-btn { min-height: 36px; }
+    .room-inv-btn, .room-reacts button { min-height: 40px; }
+}

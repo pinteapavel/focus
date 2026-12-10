@@ -190,6 +190,10 @@ function applyRemoteSettings(data, opts = {}) {
             if (typeof tcSyncMode === 'function') tcSyncMode();
         }
         if (GLASS_LEVELS.includes(data.ui.glass)) ui.glass = data.ui.glass;   // Glass (appearance.js)
+        if (data.ui.friends && typeof data.ui.friends === 'object') {   // What friends see (friends.js)
+            ui.friends = data.ui.friends;
+            if (typeof frPrivacyChanged === 'function') setTimeout(frPrivacyChanged, 0);
+        }
         if (/^#[0-9a-f]{6}$/i.test(data.ui.accent)) ui.accent = data.ui.accent;
         migrateTheme(ui);   // appearance.js
         if (!THEMES.includes(ui.theme)) ui.theme = 'dark';

@@ -35,7 +35,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@200..800&display=swap" rel="stylesheet">
     <script>try{var u=JSON.parse(localStorage.getItem('ui')||'{}');var r=document.documentElement;var first=true;try{for(var i=0;i<localStorage.length;i++){if(!/^(sb-|cookieConsent$)/.test(localStorage.key(i))){first=false;break}}}catch(e){first=false}window.clockusFirstVisit=first;var t=u.theme||(first?'animated':'dark');if(t==='wine')t='blush';if(t==='electric-blue')t='deep-sea';if(t==='system')t='dark';r.dataset.theme=t;r.dataset.bg='solid';var f=['sora','dmsans','bricolage'].indexOf(u.font)>-1?u.font:'sora';r.dataset.font=f;var w=u.weights&&u.weights[f];if(w)r.style.setProperty('--clock-weight',w);if(u.textWeight)r.style.setProperty('--w',u.textWeight);r.dataset.animations=u.animations===false?'off':'on';r.dataset.clockShadow=u.clockShadow==='on'?'on':'off';r.dataset.gradMotion=u.gradMotion===false?'off':'on';r.dataset.clockSize=['small','medium'].indexOf(u.clockSize)>-1?u.clockSize:'large';var mq=function(q){return window.matchMedia&&matchMedia(q).matches};var g=u.glass;if(mq('(prefers-reduced-transparency: reduce)'))g='off';else if(['off','soft','strong'].indexOf(g)<0)g=mq('(max-width: 600px)')?'soft':'strong';r.dataset.glass=g;if((navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=4)r.dataset.lowpower='';}catch(e){}</script>
     <script>window.addEventListener('error',function(e){var el=document.getElementById('build-info');var msg=' \u00b7 Error: '+e.message+' ('+String(e.filename||'').split('/').pop().split('?')[0]+' line '+(e.lineno||'?')+')';if(el&&el.textContent.indexOf(msg)<0){el.textContent+=msg;}});</script>
-    <link rel="stylesheet" href="css/app.css?v=111">
+    <link rel="stylesheet" href="css/app.css?v=114">
     <link rel="stylesheet" href="css/feedback.css?v=2">
     <link rel="stylesheet" href="css/glass.css?v=23">
     <link rel="stylesheet" href="css/consent.css?v=1">
@@ -75,6 +75,7 @@
                 <div class="pf-out" id="pf-out">
                     <span class="pf-out-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span>
                     <h2 class="pf-out-title">Sign in to Clockus</h2>
+                    <p class="pf-out-text pf-out-friends">Sign in to add friends.</p>
                     <p class="pf-out-text" id="am-note">Keep your progress on every device, join rooms and study groups with friends.</p>
                     <button class="btn primary am-action pf-google" id="am-signin" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.6 12.3c0-.8-.1-1.5-.2-2.3H12v4.3h5.9a5 5 0 0 1-2.2 3.3v2.8h3.6c2.1-1.9 3.3-4.8 3.3-8.1z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.8c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.9A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.8 14.1a6.6 6.6 0 0 1 0-4.2V7H2.1a11 11 0 0 0 0 10l3.7-2.9z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2A11 11 0 0 0 2.1 7l3.7 2.9C6.7 7.3 9.1 5.4 12 5.4z"/></svg>Continue with Google</button>
                     <p class="am-legal">By continuing you agree to the <a href="terms.html" target="_blank" rel="noopener">Terms</a> and the <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a>.</p>
@@ -99,6 +100,19 @@
                         <div class="pf-stat"><dt><span class="pf-long">Day streak</span><span class="pf-short">Streak</span></dt><dd><span class="pf-icon" data-icon="flame"></span><span id="pf-streak"></span></dd></div>
                         <div class="pf-stat"><dt><span class="pf-long">Tasks done</span><span class="pf-short">Done</span></dt><dd><span class="pf-icon" data-icon="check"></span><span id="pf-done"></span></dd></div>
                     </dl>
+                    <!-- Friends (friends.js): a request on top, friends sorted by who is focusing now, today's hours on the right -->
+                    <section class="pf-friends" id="pf-friends" aria-labelledby="pf-fr-title" hidden>
+                        <div class="pf-fr-head">
+                            <h3 class="pf-fr-title" id="pf-fr-title">Friends</h3>
+                            <span class="pf-fr-now" id="pf-fr-now"></span>
+                            <button class="pf-fr-add" id="pf-fr-add" type="button"><span aria-hidden="true">+</span> Add</button>
+                        </div>
+                        <div class="pf-fr-reqs" id="pf-fr-reqs"></div>
+                        <ul class="pf-fr-list" id="pf-fr-list"></ul>
+                        <p class="pf-fr-state" id="pf-fr-state" role="status"><span id="pf-fr-state-text">Loading friends…</span> <button class="pf-fr-retry" id="pf-fr-retry" type="button" hidden>Try again</button></p>
+                        <p class="pf-fr-empty" id="pf-fr-empty" hidden>No friends yet. Add someone with their code.</p>
+                        <button class="pf-fr-all" id="pf-fr-all" type="button" hidden></button>
+                    </section>
                     <button class="pf-open" id="pf-open" type="button"><span class="pf-open-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>Open Stats</button>
                     <!-- Support Clockus: a quieter outlined button (SUPPORT_URL in profile.js) -->
                     <a class="pf-coffee" id="pf-coffee" href="https://buymeacoffee.com/clockus" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8.5 3.5c-.6.8.6 1.4 0 2.2M11.5 3.5c-.6.8.6 1.4 0 2.2"/></svg>Buy me a coffee<svg class="pf-ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 5h5v5M19 5l-8 8"/><path d="M17 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h4"/></svg><span class="visually-hidden"> (opens in a new tab)</span></a>
@@ -166,6 +180,15 @@
             <div class="seg flow-switch" id="flow-switch" role="group" aria-label="Timer or Flow (W)">
                 <button type="button" data-timer-choice="timer" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7"/><path d="M12 10v3.5l2 1.5M10 3h4"/></svg>Timer</button>
                 <button type="button" data-timer-choice="flow" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12c2.5-4 5.5-4 8 0s5.5 4 8 0"/></svg>Flow</button>
+            </div>
+            <!-- Focus together (rooms.js): the pill opens the invite list; in a room, the capsule takes its place -->
+            <button class="room-pill" id="room-pill" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="3.5"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M16 5.5a3.5 3.5 0 0 1 0 7M18 20a6 6 0 0 0-2.5-4.8"/></svg>Focus together</button>
+            <div class="room-capsule" id="room-capsule" role="group" hidden>
+                <span class="room-avs" id="room-avs" aria-hidden="true"></span>
+                <span class="room-count" id="room-count"></span>
+                <span class="room-sep" aria-hidden="true">·</span>
+                <button class="room-cap-btn" id="room-inv-open" type="button">Invite</button>
+                <button class="room-cap-btn room-leave" id="room-leave" type="button">Leave</button>
             </div>
         </div>
         <!-- Focus: the top priority task and its countdown, above the timer (countdown.js) -->
@@ -746,6 +769,24 @@
                             <div class="set-row-text"><div>Sync status</div><p id="sync-when">Sign in to sync.</p></div>
                             <span class="sync-pill" id="sync-pill"><i aria-hidden="true"></i><span id="sync-status">Not signed in</span></span>
                         </div>
+                        <!-- What friends see (friends.js): saved and synced with the other settings (ui.friends) -->
+                        <div class="set-label" data-row="fr-label">What friends see</div>
+                        <div class="set-row" data-row="fr-share-status">
+                            <div class="set-row-text"><div>My status</div><p>Focusing, in flow, on break or offline</p></div>
+                            <input type="checkbox" class="set-toggle" id="fr-share-status" aria-label="My status">
+                        </div>
+                        <div class="set-row" data-row="fr-share-task">
+                            <div class="set-row-text"><div>What I&rsquo;m working on</div><p>The current task&rsquo;s name</p></div>
+                            <input type="checkbox" class="set-toggle" id="fr-share-task" aria-label="What I&rsquo;m working on">
+                        </div>
+                        <div class="set-row" data-row="fr-share-hours">
+                            <div class="set-row-text"><div>My focus hours</div><p>Today, this week, streak and the map</p></div>
+                            <input type="checkbox" class="set-toggle" id="fr-share-hours" aria-label="My focus hours">
+                        </div>
+                        <div class="set-row" data-row="fr-share-requests">
+                            <div class="set-row-text"><div>Friend requests</div><p>Allow new requests by code or link</p></div>
+                            <input type="checkbox" class="set-toggle" id="fr-share-requests" aria-label="Friend requests">
+                        </div>
                         <div class="set-row" data-row="export">
                             <div class="set-row-text"><div>Export my data <span class="new-badge">New</span></div><p>Downloads one file with your tasks, settings and focus stats, so you can keep a copy.</p></div>
                             <button class="btn" id="export-btn" type="button">Export data</button>
@@ -889,6 +930,11 @@
                                 <div class="set-row-text"><div>Support Clockus</div></div>
                                 <a class="btn" id="sp-support" target="_blank" rel="noopener">Buy me a coffee</a>
                             </div>
+                            <i data-slot="fr-label"></i>
+                            <i data-slot="fr-share-status"></i>
+                            <i data-slot="fr-share-task"></i>
+                            <i data-slot="fr-share-hours"></i>
+                            <i data-slot="fr-share-requests"></i>
                             <div class="set-label">Your data</div>
                             <i data-slot="export"></i>
                             <i data-slot="cookies"></i>
@@ -918,6 +964,96 @@
         </div>
     </div>
 
+    <!-- Focus together: "N here" in Clean mode, the "In the room" card, the invite list, and a room link opened (rooms.js) -->
+    <span class="room-here" id="room-here" hidden></span>
+    <aside class="room-card" id="room-card" aria-label="In the room" hidden>
+        <p class="room-card-title">IN THE ROOM</p>
+        <div class="room-list" id="room-list"></div>
+        <p class="room-alone" id="room-alone">Waiting for others. Invite them or share the link.</p>
+        <div class="room-reacts" role="group" aria-label="Reactions">
+            <button type="button" data-room-react="🔥" aria-label="Send fire">🔥</button>
+            <button type="button" data-room-react="☕" aria-label="Send coffee">☕</button>
+            <button type="button" data-room-react="👏" aria-label="Send applause">👏</button>
+        </div>
+    </aside>
+    <div class="goals-modal fr-modal" id="room-invite-modal" hidden>
+        <div class="ge-card fr-card room-inv-card" role="dialog" aria-modal="true" aria-labelledby="room-inv-title">
+            <div class="fr-head"><h2 class="fr-title" id="room-inv-title">Focus together</h2><button class="pf-x" id="room-inv-x" type="button" data-room-close aria-label="Close">&times;</button></div>
+            <p class="fr-note room-inv-intro">Invite friends into your room. Everyone keeps their own timer.</p>
+            <p class="fr-note" id="room-inv-signin" hidden>Sign in to invite your friends. Anyone can join with the link.</p>
+            <p class="fr-note" id="room-inv-empty" hidden>No friends yet. Add them in your profile with their code.</p>
+            <div class="room-inv-list" id="room-inv-list"></div>
+            <div class="room-inv-foot"><span>Not on Clockus yet?</span><button class="btn" id="room-copy" type="button">Copy room link</button></div>
+            <p class="fr-note room-link-text" id="room-link-text"></p>
+        </div>
+    </div>
+    <div class="goals-modal fr-modal" id="room-join-modal" data-state="loading" hidden>
+        <div class="ge-card fr-card room-join-card" role="dialog" aria-modal="true" aria-label="Focus room">
+            <button class="pf-x room-join-x" type="button" data-room-close aria-label="Close">&times;</button>
+            <div class="rj rj-loading"><p class="room-join-eyebrow">OPENING THE ROOM…</p></div>
+            <div class="rj rj-invited">
+                <p class="room-join-eyebrow">YOU ARE INVITED</p>
+                <h2 class="room-join-title" id="room-join-title"></h2>
+                <div class="room-join-who"><span class="room-avs" id="room-join-avs" aria-hidden="true"></span><span id="room-join-count"></span></div>
+                <form class="room-join-form" id="room-join-form">
+                    <label class="fr-label" for="room-join-name">Your name</label>
+                    <input class="pf-input" id="room-join-name" type="text" maxlength="40" autocomplete="nickname">
+                    <div class="room-join-actions">
+                        <button class="btn primary" id="room-join-go" type="submit">Join room</button>
+                        <button class="room-join-google" id="room-join-google" type="button">or sign in with Google</button>
+                    </div>
+                    <p class="fr-msg" id="room-join-msg" role="status"></p>
+                </form>
+                <p class="fr-note">No account needed. Your name is only shown to people in this room.</p>
+            </div>
+            <div class="rj rj-full"><h2 class="room-join-title">This room is full</h2><p class="fr-note">8 of 8 people are here. Ask the host to make room.</p></div>
+            <div class="rj rj-ended"><h2 class="room-join-title">This room has ended</h2><p class="fr-note">The link is no longer active.</p><button class="btn primary room-own" id="room-own" type="button">Start your own room</button></div>
+            <div class="rj rj-error"><h2 class="room-join-title">Couldn’t open the room</h2><p class="fr-note">Check your connection and try again.</p></div>
+        </div>
+    </div>
+    <!-- Friends: Add a friend, and a friend's profile (friends.js) -->
+    <div class="goals-modal fr-modal" id="fr-add-modal" hidden>
+        <div class="ge-card fr-card" role="dialog" aria-modal="true" aria-labelledby="fr-add-title">
+            <div class="fr-head"><h2 class="fr-title" id="fr-add-title">Add a friend</h2><button class="pf-x" type="button" data-fr-close aria-label="Close">&times;</button></div>
+            <p class="fr-label">Your friend code</p>
+            <div class="fr-code-row">
+                <output class="fr-code" id="fr-code"></output>
+                <button class="fr-icon-btn" id="fr-copy-code" type="button" aria-label="Copy code" title="Copy code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button>
+            </div>
+            <button class="btn fr-wide" id="fr-copy-link" type="button">Copy invite link</button>
+            <label class="fr-label" for="fr-input">Or enter a friend&rsquo;s code</label>
+            <form class="fr-send" id="fr-send">
+                <input class="pf-input" id="fr-input" type="text" placeholder="ANA-&hellip;" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="16">
+                <button class="btn primary" type="submit">Send</button>
+            </form>
+            <p class="fr-msg" id="fr-msg" role="status"></p>
+            <p class="fr-note">They get a request in their profile and choose to accept. Nobody can find you by name or email.</p>
+        </div>
+    </div>
+    <div class="goals-modal fr-modal" id="fr-pro-modal" hidden>
+        <div class="ge-card fr-card fr-pro" role="dialog" aria-modal="true" aria-labelledby="fr-pro-name">
+            <div class="pf-banner fr-pro-banner" id="fr-pro-banner" aria-hidden="true"></div>
+            <button class="pf-x fr-pro-x" id="fr-pro-x" type="button" data-fr-close aria-label="Close">&times;</button>
+            <div class="fr-pro-top">
+                <span class="fr-pro-av-wrap"><span class="pf-avatar fr-av" id="fr-pro-av" aria-hidden="true"></span><i class="fr-dot" id="fr-pro-dot" aria-hidden="true"></i></span>
+                <div class="fr-pro-id"><h2 class="fr-pro-name" id="fr-pro-name"></h2><p class="fr-pro-status" id="fr-pro-status"></p></div>
+            </div>
+            <dl class="pf-stats fr-pro-stats">
+                <div class="pf-stat"><dt>Today</dt><dd id="fr-pro-today"></dd></div>
+                <div class="pf-stat"><dt>This week</dt><dd id="fr-pro-week"></dd></div>
+                <div class="pf-stat"><dt>Day streak</dt><dd id="fr-pro-streak"></dd></div>
+            </dl>
+            <div class="fr-pro-maps" id="fr-pro-maps">
+                <p class="fr-label">Last 12 weeks</p>
+                <div class="fr-map" id="fr-pro-map" role="img"></div>
+            </div>
+            <p class="fr-note" id="fr-pro-private" hidden></p>
+            <div class="fr-pro-actions">
+                <button class="btn fr-nudge" id="fr-nudge" type="button">Nudge 👋</button>
+                <button class="fr-remove" id="fr-remove" type="button">Remove friend</button>
+            </div>
+        </div>
+    </div>
     <!-- Share your week: the week as an image, drawn on a canvas in the browser; nothing is uploaded (share-week.js) -->
     <div class="goals-modal sw-modal" id="sw-modal" hidden>
         <div class="ge-card sw-card" role="dialog" aria-modal="true" aria-labelledby="sw-title">
@@ -1177,9 +1313,11 @@
     <script src="js/features/tasks-cal.js?v=2"></script>
     <script src="js/features/countdown.js?v=4"></script>
     <script src="js/features/shortcuts.js?v=36"></script>
-    <script src="js/services/sync.js?v=62"></script>
-    <script src="js/services/auth.js?v=36"></script>
+    <script src="js/services/sync.js?v=63"></script>
+    <script src="js/services/auth.js?v=38"></script>
     <script src="js/features/profile.js?v=3"></script>
+    <script src="js/features/friends.js?v=4"></script>
+    <script src="js/features/rooms.js?v=1"></script>
     <script src="js/features/share-week.js?v=1"></script>
     <script src="js/features/onboarding.js?v=5"></script>
     <script src="js/features/palette.js?v=3"></script>

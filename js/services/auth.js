@@ -16,6 +16,8 @@ function updateAccountUi() {
     if (typeof renderSettingsSummary === 'function') renderSettingsSummary();
     if (typeof renderAccountMenu === 'function') renderAccountMenu();
     if (typeof renderDangerZone === 'function') renderDangerZone();   // delete-account.js
+    if (typeof friendsUserChanged === 'function') friendsUserChanged();   // friends.js
+    if (typeof roomsUserChanged === 'function') roomsUserChanged();   // rooms.js: invites to focus together
 }
 
 googleBtn.addEventListener('click', async () => {
