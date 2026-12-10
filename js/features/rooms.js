@@ -139,6 +139,18 @@ setInterval(() => {
     });
 }, 1000);
 
+// ---------- Errors: the real one in the console ("Rooms: …"), and whether it is really the connection ----------
+let roomLastOffline = false;
+function roomError(where, e) {
+    const msg = e && (e.message || e.error_description || e.error) ? (e.message || e.error_description || e.error) : String(e);
+    const extra = e && typeof e === 'object' ? [e.code && `code ${e.code}`, e.details, e.hint].filter(Boolean).join(' · ') : '';
+    // PGRST202 / PGRST205 / 42883 / 42P01: the room functions or tables are missing, docs/sql/rooms.sql was not run
+    const missing = e && /^(PGRST202|PGRST205|42883|42P01)$/.test(e.code || '') ? ' (run docs/sql/rooms.sql in Supabase › SQL Editor)' : '';
+    console.error(`Rooms: ${where}: ${msg}${extra ? ` (${extra})` : ''}${missing}`);
+    roomLastOffline = !navigator.onLine || (e instanceof TypeError && /fetch|network/i.test(msg));
+}
+const roomFailText = () => (roomLastOffline ? 'Check your connection and try again.' : 'Try again in a moment.');
+
 // ---------- Joining and leaving ----------
 function roomSave() {
     try {
@@ -157,14 +169,14 @@ function roomReadPeople(ch) {
 // Opens the channel, waits for who is already there, then joins if there is room. Resolves to
 // 'joined' | 'full' | 'ended' | 'error'.
 async function roomEnter(code, name) {
-    if (!sb) return 'error';
+    if (!sb) { roomError('could not open the room', new Error('the Supabase library did not load')); return 'error'; }
     let info = null;
     try {
         const { data, error } = await sb.rpc('room_info', { p_code: code });
         if (error) throw error;
         info = data;
     } catch (e) {
-        console.warn('Rooms: could not open the room', (e && e.message) || e);
+        roomError('could not open the room (room_info)', e);
         return 'error';
     }
     if (!info || !info.exists || info.ended) return 'ended';
@@ -177,26 +189,32 @@ async function roomEnter(code, name) {
     return new Promise((resolve) => {
         let done = false;
         const finish = (res) => { if (!done) { done = true; resolve(res); } };
+        // The first time: full (8 others already here), or in. Called on the first "sync", or 1.5 s after subscribing
+        // when none came (Supabase sends no presence to an empty room until someone is in it).
+        const enter = () => {
+            if (room !== r || r.ready || done) return;
+            r.people = roomReadPeople(ch);
+            if (Object.keys(r.people).filter((k) => k !== roomClient).length >= ROOM_MAX) {
+                room = null;
+                sb.removeChannel(ch);
+                finish('full');
+                return;
+            }
+            r.ready = true;
+            roomTrack(true);
+            roomSave();
+            const ping = () => sb.rpc('room_ping', { p_code: code }).then(({ error }) => { if (error) roomError('could not keep the room going (room_ping)', error); }, (e) => roomError('could not keep the room going (room_ping)', e));
+            r.ping = setInterval(ping, 60000);
+            ping();
+            finish('joined');
+            roomRender();
+        };
         ch.on('presence', { event: 'sync' }, () => {
             if (room !== r) return;
+            if (!r.ready) { enter(); return; }
             const before = r.people;
             r.people = roomReadPeople(ch);
             for (const k of Object.keys(before)) if (before[k].react && r.people[k]) r.people[k].react = before[k].react;
-            if (!r.ready) {
-                // Full: 8 others already here
-                if (Object.keys(r.people).filter((k) => k !== roomClient).length >= ROOM_MAX) {
-                    room = null;
-                    sb.removeChannel(ch);
-                    finish('full');
-                    return;
-                }
-                r.ready = true;
-                roomTrack(true);
-                roomSave();
-                r.ping = setInterval(() => sb.rpc('room_ping', { p_code: code }).then(() => {}, () => {}), 60000);
-                sb.rpc('room_ping', { p_code: code }).then(() => {}, () => {});
-                finish('joined');
-            }
             roomRender();
         });
         // Small toasts when someone comes or goes (names only, no sound); not for the people already there
@@ -211,23 +229,36 @@ async function roomEnter(code, name) {
             if (p && !roomReadPeople(ch)[key]) showToast({ type: 'info', title: `${p.name || 'Someone'} left the room`, id: `room-out-${key}`, duration: 3000 });
         });
         ch.on('broadcast', { event: 'react' }, ({ payload }) => roomGotReact(payload));
-        ch.subscribe((status) => {
+        ch.subscribe((status, err) => {
             if (room !== r) return;
             if (status === 'SUBSCRIBED') {
+                if (!r.ready) setTimeout(enter, 1500);
                 if (r.offline) {
                     r.offline = false;
                     closeToastById('room-offline');
                     roomTrack(true);
                 }
             } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
-                if (!r.ready) { room = null; sb.removeChannel(ch); finish('error'); return; }
+                if (!r.ready) {
+                    roomError(`could not join the room channel (Realtime ${status})`, err || new Error(status === 'CHANNEL_ERROR' ? 'the channel was refused' : 'no answer from Realtime'));
+                    room = null;
+                    sb.removeChannel(ch);
+                    finish('error');
+                    return;
+                }
                 if (!r.offline) {
                     r.offline = true;
                     showToast({ type: 'warning', title: 'You’re offline. Reconnecting…', text: 'Your own timer keeps running.', id: 'room-offline', duration: 0 });
                 }
             }
         });
-        setTimeout(() => { if (!done && room === r) { room = null; sb.removeChannel(ch); finish('error'); } }, 15000);
+        setTimeout(() => {
+            if (done || room !== r) return;
+            roomError('could not join the room channel', new Error('Realtime did not answer in 15 seconds'));
+            room = null;
+            sb.removeChannel(ch);
+            finish('error');
+        }, 15000);
     });
 }
 
@@ -270,6 +301,7 @@ document.querySelectorAll('[data-room-react]').forEach((b) => b.addEventListener
 
 // ---------- Starting: create a room if needed, then the invite list ----------
 async function roomStart() {
+    roomLastOffline = false;
     if (!user) {
         setAccountMenu(true);
         showToast({ type: 'info', title: 'Sign in to focus together', text: 'Friends can join with just a name.' });
@@ -282,13 +314,21 @@ async function roomStart() {
             if (error) throw error;
             code = data;
         } catch (e) {
-            console.warn('Rooms: could not create a room', (e && e.message) || e);
-            showToast({ type: 'error', title: 'Couldn’t start a room', text: 'Check your connection and try again.' });
+            roomError('could not create a room (create_room)', e);
+            showToast(roomLastOffline
+                ? { type: 'error', title: 'Couldn’t start a room', text: roomFailText() }
+                : { type: 'error', title: 'Couldn’t start a room. Try again in a moment.' });
             return;
         }
         if (code === 'limit') { showToast({ type: 'warning', title: 'You’ve started a lot of rooms today', text: 'Try again tomorrow.', duration: 6000 }); return; }
         const res = await roomEnter(code, displayName());
-        if (res !== 'joined') { showToast({ type: 'error', title: 'Couldn’t start a room', text: 'Check your connection and try again.' }); return; }
+        if (res !== 'joined') {
+            if (res !== 'error') console.error(`Rooms: the new room ${code} could not be joined (${res})`);
+            showToast(roomLastOffline
+                ? { type: 'error', title: 'Couldn’t start a room', text: roomFailText() }
+                : { type: 'error', title: 'Couldn’t start a room. Try again in a moment.' });
+            return;
+        }
         showTab('focus');
     }
     roomOpenInvite();
@@ -446,6 +486,7 @@ async function roomShowJoin(code, state) {
     // Peek at who is there, without joining
     let people = {};
     try {
+        if (!sb) throw new Error('the Supabase library did not load (check the connection, or a blocker)');
         const { data, error } = await sb.rpc('room_info', { p_code: code });
         if (error) throw error;
         if (!data || !data.exists || data.ended) { roomJoinState('ended'); return; }
@@ -455,7 +496,8 @@ async function roomShowJoin(code, state) {
             ch.on('presence', { event: 'sync' }, () => { clearTimeout(t); resolve(roomReadPeople(ch)); }).subscribe();
         });
         sb.removeChannel(ch);
-    } catch {
+    } catch (e) {
+        roomError('could not open the room link (room_info)', e);
         roomJoinState('error');
         return;
     }

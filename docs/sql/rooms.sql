@@ -6,7 +6,7 @@
 -- A room ends when nobody has been in it for 2 minutes (the people inside "ping" it every minute); rooms unused
 -- for 24 hours are deleted the next time anyone creates a room, so no scheduled job is needed.
 -- The room channel is a normal (public) Realtime channel: the 8-character code is the key, like the link itself.
--- In Supabase › Realtime › Settings, public channels must stay allowed (do not turn on "private channels only").
+-- Run it as a whole: SQL Editor runs it in one go, so if one line fails nothing is half-made; fix and run again.
 
 -- ---------- 1. Rooms ----------
 create table if not exists public.rooms (
@@ -149,3 +149,34 @@ grant execute on function public.room_info(text) to anon, authenticated;   -- gu
 grant execute on function public.room_ping(text) to anon, authenticated;
 grant execute on function public.invite_to_room(uuid, text) to authenticated;
 grant execute on function public.my_room_invites() to authenticated;
+
+-- ---------- 4. Realtime: the room channels "room:<code>" ----------
+-- The app opens room channels as public channels (guests have no account), and your project allows them, so these
+-- policies are not needed today. They make the same rule explicit and keep rooms working if you ever turn on
+-- "private channels only" in Realtime › Settings: anyone with the code may listen and send presence / reactions,
+-- only while the room is still going. The check goes through a function, because guests cannot read public.rooms.
+create or replace function public.room_is_live(p_topic text)
+returns boolean language sql security definer set search_path = '' stable as $$
+    select exists (select 1 from public.rooms r
+                   where 'room:' || r.code = p_topic and r.last_active > now() - interval '2 minutes');
+$$;
+revoke all on function public.room_is_live(text) from public;
+grant execute on function public.room_is_live(text) to anon, authenticated;
+
+drop policy if exists "room channels: listen" on realtime.messages;
+create policy "room channels: listen" on realtime.messages
+    for select to anon, authenticated using (
+        realtime.messages.extension in ('presence', 'broadcast')
+        and realtime.topic() like 'room:%'
+        and public.room_is_live(realtime.topic())
+    );
+drop policy if exists "room channels: send" on realtime.messages;
+create policy "room channels: send" on realtime.messages
+    for insert to anon, authenticated with check (
+        realtime.messages.extension in ('presence', 'broadcast')
+        and realtime.topic() like 'room:%'
+        and public.room_is_live(realtime.topic())
+    );
+
+-- Invites need no channel policy: they arrive as row changes of room_invites (added to supabase_realtime above),
+-- and Realtime sends each person only the rows the "room invites: mine" policy lets them read.
