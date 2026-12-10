@@ -505,6 +505,68 @@ kbd + kbd { margin-left: -4px; }
     .an-d i { animation: none; }
 }
 
+/* ---------- Focus with friends: the friends list and a room, drawn in HTML (no pictures of people) ---------- */
+.ff-pair { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: 20px; align-items: stretch; }
+.ff-card, .ff-room { min-width: 0; border: 1px solid var(--line); border-radius: 16px; }
+.ff-card { display: flex; flex-direction: column; justify-content: center; gap: 4px; padding: 20px; }
+.ff-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.ff-title { font-size: 0.875rem; font-weight: 400; }
+.ff-now { flex: 1; font-size: 0.6875rem; color: var(--muted); }
+.ff-add { padding: 4px 12px; border: 1px solid var(--line-strong); border-radius: 999px; font-size: 0.6875rem; }
+.ff-row { display: flex; align-items: center; gap: 12px; padding: 7px 0; }
+.ff-av { position: relative; flex: none; display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--c); color: #fff; font-size: 0.8125rem; }
+.ff-av.xs { width: 22px; height: 22px; font-size: 0.5625rem; }
+.ff-dot { position: absolute; right: -1px; bottom: -1px; width: 10px; height: 10px; border: 2px solid var(--bg); border-radius: 50%; }
+.ff-dot.focus { background: #34c77b; }
+.ff-dot.break { background: #f0a43a; }
+.ff-dot.off { background: #6f6f6f; }
+.ff-who { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+.ff-who b { font-size: 0.8125rem; font-weight: 400; }
+.ff-who small { overflow: hidden; font-size: 0.6875rem; color: var(--muted); text-overflow: ellipsis; white-space: nowrap; }
+.ff-h { flex: none; font-size: 0.75rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.ff-room {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    min-height: 320px;
+    padding: 18px 20px 24px;
+    overflow: hidden;
+    background: radial-gradient(60% 55% at 40% 110%, rgba(91, 33, 182, 0.28), transparent), #050505;
+}
+.ff-capsule { display: inline-flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; max-width: 100%; padding: 4px 6px 4px 6px; border: 1px solid var(--line-strong); border-radius: 999px; font-size: 0.6875rem; }
+.ff-avs { display: inline-flex; }
+.ff-avs .ff-av + .ff-av { margin-left: -7px; box-shadow: 0 0 0 2px #050505; }
+.ff-sep { color: var(--muted); }
+.ff-leave { padding: 3px 10px; border: 1px solid var(--line-strong); border-radius: 999px; }
+.ff-main { display: flex; flex: 1; flex-direction: column; justify-content: center; align-items: center; width: 100%; padding-right: 210px; }
+.ff-time { font-size: clamp(3rem, 7vw, 4.75rem); font-weight: 500; letter-spacing: -0.045em; line-height: 1; font-variant-numeric: tabular-nums; }
+.ff-line { width: 60%; max-width: 260px; height: 1px; margin-top: 18px; background: var(--line); }
+.ff-line i { display: block; width: 45%; height: 1px; background: var(--text); }
+.ff-in { position: absolute; top: 62px; right: 18px; width: 190px; padding: 10px 12px; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 14px; background: rgba(255, 255, 255, 0.05); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.ff-in-title { margin-bottom: 4px; font-size: 0.5625rem; letter-spacing: 0.1em; color: var(--muted); }
+.ff-in-row { display: flex; align-items: center; gap: 8px; padding: 4px 0; font-size: 0.6875rem; }
+.ff-in-name { flex: 1; }
+.ff-in-t { font-variant-numeric: tabular-nums; }
+.ff-in-t.focus { color: #4fbf82; }
+.ff-in-t.break { color: #d9a441; }
+.ff-reacts { display: flex; gap: 6px; margin-top: 6px; }
+.ff-reacts span { padding: 2px 9px; border: 1px solid var(--line-strong); border-radius: 999px; font-size: 0.75rem; }
+.ff-points { grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 20px; }
+.ff-points h3 { font-size: 0.9375rem; }
+#friends .note { margin-top: 18px; }
+
+@media (max-width: 960px) {
+    .ff-pair { grid-template-columns: 1fr; }
+}
+@media (max-width: 620px) {
+    .ff-room { min-height: 0; }
+    .ff-main { padding: 10px 0 0; }
+    .ff-in { position: static; width: 100%; }
+}
+
 /* ---------- Responsive ---------- */
 @media (max-width: 1100px) {
     .theme-row { grid-template-columns: repeat(5, 1fr); }

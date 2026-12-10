@@ -6,7 +6,7 @@
     <script src="js/consent.js?v=1" data-landing></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Clockus · Focus, without the noise</title>
-    <meta name="description" content="Clockus is a calm focus timer: Pomodoro or Flow, a clock, tasks beside the timer, 20 themes with animated backgrounds, and stats with streaks. No account needed.">
+    <meta name="description" content="Clockus is a calm focus timer: Pomodoro or Flow, a clock, tasks beside the timer, 20 themes with animated backgrounds, stats with streaks, and focus with friends. No account needed.">
     <meta name="theme-color" content="#000000">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="icon" href="favicon.ico" sizes="48x48">
@@ -17,14 +17,14 @@
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Clockus">
     <meta property="og:title" content="Clockus · Focus, without the noise">
-    <meta property="og:description" content="A calm focus timer with Flow, tasks beside the timer, 20 themes, animated backgrounds, stats, streaks and sync.">
+    <meta property="og:description" content="A calm focus timer with Flow, tasks beside the timer, 20 themes, animated backgrounds, stats, streaks, sync and focus with friends.">
     <meta property="og:url" content="https://clockus.live/">
     <meta property="og:image" content="https://clockus.live/og-image.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Clockus · Focus, without the noise">
-    <meta name="twitter:description" content="A calm focus timer with Flow, tasks beside the timer, 20 themes, animated backgrounds, stats, streaks and sync.">
+    <meta name="twitter:description" content="A calm focus timer with Flow, tasks beside the timer, 20 themes, animated backgrounds, stats, streaks, sync and focus with friends.">
     <meta name="twitter:image" content="https://clockus.live/og-image.png">
     <script>
         // After a Google sign-in the browser can come back here; pass the login on to the app
@@ -35,7 +35,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Sora:wght@100..800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/landing.css?v=12">
+    <link rel="stylesheet" href="css/landing.css?v=13">
     <link rel="stylesheet" href="css/feedback.css?v=2">
     <link rel="stylesheet" href="css/glass.css?v=8">
     <link rel="stylesheet" href="css/consent.css?v=1">
@@ -49,6 +49,7 @@
             </a>
             <nav class="nav-links" aria-label="Main">
                 <a class="link" href="#features">Features</a>
+                <a class="link" href="#friends">Friends</a>
                 <a class="link" href="#themes">Themes</a>
                 <a class="link" href="#progress">Progress</a>
                 <a class="btn primary small" href="app" aria-label="Open Clockus">Open<span class="open-rest"> Clockus</span></a>
@@ -156,6 +157,7 @@
                 <ul class="chips">
                 <li>Timer alerts</li>
                 <li>Daily and weekly goals</li>
+                <li>Focus with friends</li>
                 <li>Sign in with Google to sync</li>
                 <li>Works offline</li>
                 <li>Free, no ads</li>
@@ -236,6 +238,44 @@
                         <div class="timer-buttons"><span class="pill primary">Continue</span><span class="pill">End flow</span></div>
                     </div>
                 </div>
+            </div>
+        </section>
+
+        <section class="section" id="friends">
+            <div class="wrap">
+                <p class="eyebrow">FRIENDS</p>
+                <h2>Focus with friends.</h2>
+                <p class="lead small">Add friends with a code, see who is focusing right now, and focus together in a room, each with your own timer.</p>
+                <div class="ff-pair">
+                    <div class="ff-card" role="img" aria-label="Sample friends list: Ana and Mihai focusing, Ioana on break, Radu offline, with today's hours">
+                        <div class="ff-head"><span class="ff-title">Friends</span><span class="ff-now">2 focusing now</span><span class="ff-add">+ Add</span></div>
+                            <div class="ff-row"><span class="ff-av" style="--c:#d14a6f">A<i class="ff-dot focus"></i></span><span class="ff-who"><b>Ana</b><small>Focusing · 32 min</small></span><span class="ff-h">2h 10m</span></div>
+                            <div class="ff-row"><span class="ff-av" style="--c:#4f7be0">M<i class="ff-dot focus"></i></span><span class="ff-who"><b>Mihai</b><small>In flow · 1h 05m</small></span><span class="ff-h">3h 40m</span></div>
+                            <div class="ff-row"><span class="ff-av" style="--c:#1f9d8a">I<i class="ff-dot break"></i></span><span class="ff-who"><b>Ioana</b><small>On break</small></span><span class="ff-h">1h 25m</span></div>
+                            <div class="ff-row"><span class="ff-av" style="--c:#e07a3e">R<i class="ff-dot off"></i></span><span class="ff-who"><b>Radu</b><small>Offline · 3h ago</small></span><span class="ff-h">0m</span></div>
+                    </div>
+                    <div class="ff-room" role="img" aria-label="Sample focus room: three people focusing together, each with their own timer">
+                        <div class="ff-capsule"><span class="ff-avs"><span class="ff-av xs" style="--c:#8458c8">Y</span><span class="ff-av xs" style="--c:#d14a6f">A</span><span class="ff-av xs" style="--c:#1f9d8a">I</span></span>3 focusing together<span class="ff-sep">·</span><span>Invite</span><span class="ff-leave">Leave</span></div>
+                        <div class="ff-main">
+                            <div class="ff-time">24:00</div>
+                            <div class="ff-line"><i></i></div>
+                        </div>
+                        <div class="ff-in">
+                            <p class="ff-in-title">IN THE ROOM</p>
+                            <div class="ff-in-row"><span class="ff-av xs" style="--c:#8458c8">Y</span><span class="ff-in-name">You</span><span class="ff-in-t focus">24:00</span></div>
+                            <div class="ff-in-row"><span class="ff-av xs" style="--c:#d14a6f">A</span><span class="ff-in-name">Ana</span><span class="ff-in-t focus">12:00</span></div>
+                            <div class="ff-in-row"><span class="ff-av xs" style="--c:#1f9d8a">I</span><span class="ff-in-name">Ioana</span><span class="ff-in-t break">Break 3:00</span></div>
+                            <div class="ff-reacts"><span>🔥</span><span>☕</span><span>👏</span></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="grid ff-points">
+                    <article class="card"><h3>Add friends by code or link</h3><p>Everyone has a short friend code and an invite link. Nobody can find you by name or email.</p></article>
+                    <article class="card"><h3>See who&rsquo;s focusing now</h3><p>Focusing, in flow, on break or offline, with how much they did today.</p></article>
+                    <article class="card"><h3>Invite them into a room</h3><p>Up to 8 people, each with their own timer. Anyone with the room link can join with just a name.</p></article>
+                    <article class="card"><h3>Private by default</h3><p>You choose what friends see: your status, your task, your hours. No chat, just a nudge or a 🔥.</p></article>
+                </div>
+                <p class="note">Friends and rooms need a free Google sign-in.</p>
             </div>
         </section>
 

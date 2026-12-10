@@ -6,7 +6,9 @@
 //   clockus.live/app.html?friend=CODE, which opens "Add a friend" filled in (after signing in). No search by name or email.
 // - Requests are never automatic: a request sits on top of Friends with Accept and ✕ (declining is silent).
 // - Live status (Focusing, In flow, On break, Online, or Offline with how long ago): Supabase Realtime Presence on one
-//   private channel per person, "friend:<id>"; only that person may send on it and only accepted friends may listen.
+//   private channel per person, "friend:<id>:<presence_key>"; only that person may send on it and only accepted friends
+//   who may see the status may listen. The key is a secret (your own row, or my_friends() for those friends) and changes
+//   when a friend is removed, so a public channel with the same name cannot be guessed either.
 // - Today, this week, the streak and the last 12 weeks come from the friend's own numbers (friend_profiles), written by
 //   their app every minute while open, and shown only if they share them (my_friends() hides the rest).
 // - Nudge: one 👋 per friend per day; the friend sees a small toast ("Ana nudged you to focus").
@@ -27,7 +29,8 @@ let frList = [];           // my_friends(): requests and friends
 let frAll = false;         // "See all" open
 let frPresence = {};       // friend id -> { s: 'focus' | 'flow' | 'break' | 'idle', since, task }
 let frMine = null;         // my presence channel
-let frChans = new Map();   // friend id -> their presence channel
+let frMineTopic = '';      // its name, "friend:<my id>:<my key>"
+let frChans = new Map();   // friend id -> { ch, topic }: their presence channel
 let frDb = null;           // new requests and nudges, as they happen
 let frLastRow = '';
 let frLastPush = 0;
@@ -104,12 +107,26 @@ function frMyState() {
 }
 
 function frTrack(force) {
+    if (!frPriv().status) { frLeaveMine(); return; }   // "My status" off: no presence at all (see frLeaveMine)
     if (!frMine) return;
     const st = frMyState();
-    const key = st ? `${st.s}|${Math.round(st.since / 60000)}|${st.task || ''}` : 'off';
+    const key = `${st.s}|${Math.round(st.since / 60000)}|${st.task || ''}`;
     if (!force && key === frLastTrack) return;
     frLastTrack = key;
-    try { if (st) frMine.track(st); else frMine.untrack(); } catch {}
+    try { frMine.track(st); } catch {}
+}
+
+// "My status" off: leave my own friend:… channel altogether. Leaving takes my presence away on the server; nothing is
+// tracked or untracked on it any more. Turned on again: frStatusSwitch() joins it again.
+function frLeaveMine() {
+    if (frMine && sb) sb.removeChannel(frMine);
+    frMine = null;
+    frMineTopic = '';
+    frLastTrack = '';
+}
+function frStatusSwitch() {
+    if (frPriv().status) frJoinMine().then(() => frTrack(true));
+    else frLeaveMine();
 }
 
 // ---------- Loading ----------
@@ -135,8 +152,7 @@ async function frSetup() {
         const { data: s } = await sb.auth.getSession();
         if (s && s.session) await sb.realtime.setAuth(s.session.access_token);   // private channels need the person's token
     } catch {}
-    frMine = sb.channel(`friend:${uid}`, { config: { private: true, presence: { key: uid } } });
-    frMine.subscribe((status) => { if (status === 'SUBSCRIBED') frTrack(true); });
+    await frJoinMine();
     frDb = sb.channel(`friends-db:${uid}`)
         .on('postgres_changes', { event: '*', schema: 'public', table: 'friendships' }, () => frLoad())
         .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'friend_nudges', filter: `to_id=eq.${uid}` }, () => frNudges())
@@ -164,6 +180,7 @@ async function frLoad() {
         }
         frState = 'ok';
         frList = Array.isArray(data) ? data : [];
+        frJoinMine();   // my key changes when a friend removes me (or I remove one)
         frJoinFriends();
         frRender();
         if (frShown) {
@@ -174,18 +191,54 @@ async function frLoad() {
     try { await frLoading; } finally { frLoading = null; }
 }
 
-// Listen to the status of each friend who shares it; leave the ones that are gone
+// My own status channel, "friend:<my id>:<my presence_key>" (the key is read from my own row; it can change)
+let frJoiningMine = null;
+async function frJoinMine() {
+    if (frJoiningMine) return frJoiningMine;
+    frJoiningMine = (async () => {
+        const uid = user && user.id;
+        if (!sb || !uid) return;
+        if (!frPriv().status) { frLeaveMine(); return; }   // "My status" off: no channel
+        let key = '';
+        try {
+            const { data, error } = await sb.from('friend_profiles').select('presence_key').eq('user_id', uid).maybeSingle();
+            if (error) throw error;
+            key = data && typeof data.presence_key === 'string' ? data.presence_key : '';
+        } catch (e) {
+            console.warn('Friends: could not read my status key', (e && e.message) || e);
+            return;   // keep the channel I have
+        }
+        if (!user || user.id !== uid) return;
+        if (!frPriv().status) { frLeaveMine(); return; }   // switched off while the key was being read
+        if (!key) console.warn('Friends: no presence_key yet: run the updated docs/sql/friends.sql in Supabase');
+        const topic = key ? `friend:${uid}:${key}` : '';
+        if (topic === frMineTopic) return;
+        if (frMine) sb.removeChannel(frMine);
+        frMine = null;
+        frMineTopic = topic;
+        frLastTrack = '';
+        if (!topic) return;   // no key: my status is not sent anywhere
+        frMine = sb.channel(topic, { config: { private: true, presence: { key: uid } } });
+        frMine.subscribe((status) => { if (status === 'SUBSCRIBED') frTrack(true); });
+    })();
+    try { await frJoiningMine; } finally { frJoiningMine = null; }
+}
+
+// Listen to the status of each friend who shares it, on their channel with their key; leave the ones that are gone
+// or whose key changed
 function frJoinFriends() {
-    const want = new Set(frList.filter((f) => f.state === 'accepted' && f.shares_status).map((f) => f.user));
-    frChans.forEach((ch, id) => {
-        if (want.has(id)) return;
+    const want = new Map(frList
+        .filter((f) => f.state === 'accepted' && f.shares_status && typeof f.presence_key === 'string' && f.presence_key)
+        .map((f) => [f.user, `friend:${f.user}:${f.presence_key}`]));
+    frChans.forEach(({ ch, topic }, id) => {
+        if (want.get(id) === topic) return;
         sb.removeChannel(ch);
         frChans.delete(id);
         delete frPresence[id];
     });
-    want.forEach((id) => {
+    want.forEach((topic, id) => {
         if (frChans.has(id)) return;
-        const ch = sb.channel(`friend:${id}`, { config: { private: true } });
+        const ch = sb.channel(topic, { config: { private: true } });
         ch.on('presence', { event: 'sync' }, () => {
             const state = ch.presenceState();
             const metas = state[id] || [];
@@ -194,7 +247,7 @@ function frJoinFriends() {
             if (frShown && frShown.user === id) frFillProfile(frShown);
         });
         ch.subscribe();
-        frChans.set(id, ch);
+        frChans.set(id, { ch, topic });
     });
 }
 
@@ -208,7 +261,7 @@ async function frNudges() {
 
 function frTeardown() {
     if (sb) {
-        frChans.forEach((ch) => sb.removeChannel(ch));
+        frChans.forEach(({ ch }) => sb.removeChannel(ch));
         if (frMine) sb.removeChannel(frMine);
         if (frDb) sb.removeChannel(frDb);
     }
@@ -220,6 +273,7 @@ function frTeardown() {
     frState = 'loading';
     frCode = '';
     frLastRow = frLastTrack = '';
+    frMineTopic = '';
     frAll = false;
     frCloseProfile();
     frCloseAdd();
@@ -550,12 +604,12 @@ function frPrivacyChanged() {
     if (FR_SWITCHES.every(([id, k]) => $(id).checked === p[k]) && frLastRow) return;
     FR_SWITCHES.forEach(([id, k]) => { $(id).checked = p[k]; });
     frPushProfile(true);
-    frTrack(true);
+    frStatusSwitch();   // "My status": join or leave my friend:… channel
 }
 FR_SWITCHES.forEach(([id, k]) => $(id).addEventListener('change', () => {
     changeUi('friends', Object.assign(frPriv(), { [k]: $(id).checked }));   // appearance.js: saved and synced
     frPushProfile(true);
-    frTrack(true);
+    frStatusSwitch();   // "My status": join or leave my friend:… channel
 }));
 FR_SWITCHES.forEach(([id, k]) => { $(id).checked = frPriv()[k]; });
 

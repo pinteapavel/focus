@@ -6,6 +6,11 @@
 -- The tables can only be read for your own rows; every change goes through the functions below (security definer),
 -- which take your id from your session (auth.uid()), never from the page.
 --
+-- Live status: each person's channel is "friend:<id>:<presence_key>". The key is a secret only you (your own row) and
+-- your accepted friends who may see your status (through my_friends()) can learn, and it changes when a friend is
+-- removed. So even a public channel with the same name cannot be guessed, and the private channel is checked by the
+-- Realtime policies at the end. Rooms (rooms.sql) use other channels and are not affected.
+--
 -- After running it, also check in Supabase:
 --   Realtime › Settings: Realtime Authorization works with private channels (the app uses private: true).
 -- Deleting an account (delete-account.sql) removes all of this too (on delete cascade).
@@ -27,6 +32,7 @@ create table if not exists public.friend_profiles (
     week_ms bigint,
     streak int,
     map jsonb,                                       -- minutes per day for the last 12 weeks, from a Monday
+    presence_key text not null default replace(gen_random_uuid()::text, '-', ''),   -- the secret part of your status channel
     last_seen timestamptz not null default now(),
     updated_at timestamptz not null default now()
 );
@@ -37,6 +43,8 @@ do $$ begin
         alter table public.friend_profiles rename column code to friend_code;
     end if;
 end $$;
+-- An earlier version had no presence_key: add it (every existing row gets its own random key)
+alter table public.friend_profiles add column if not exists presence_key text not null default replace(gen_random_uuid()::text, '-', '');
 alter table public.friend_profiles enable row level security;
 
 drop policy if exists "own friend profile: read" on public.friend_profiles;
@@ -47,6 +55,7 @@ create policy "own friend profile: update" on public.friend_profiles
     for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
 
 -- The row is created by friend_setup() (it makes the friend_code); the page may change everything except the friend_code
+-- and the presence_key (you can read your own key, never set it)
 revoke all on public.friend_profiles from anon, authenticated;
 grant select on public.friend_profiles to authenticated;
 grant update (name, photo, banner, accent, allow_requests, share_status, share_task, share_hours,
@@ -175,7 +184,8 @@ begin
     return case when found then 'accepted' else 'gone' end;
 end $$;
 
--- Remove a friend (or take back a request you sent)
+-- Remove a friend (or take back a request you sent). Both of you get a new presence_key, so neither can keep
+-- listening to the other's status with the old one; your other friends get the new key from my_friends().
 create or replace function public.remove_friend(p_other uuid)
 returns void language plpgsql security definer set search_path = '' as $$
 declare
@@ -184,6 +194,10 @@ begin
     if me is null then raise exception 'Not signed in' using errcode = '42501'; end if;
     delete from public.friendships
     where least(requester, addressee) = least(me, p_other) and greatest(requester, addressee) = greatest(me, p_other);
+    if found then
+        update public.friend_profiles set presence_key = replace(gen_random_uuid()::text, '-', '')
+        where user_id in (me, p_other);
+    end if;
 end $$;
 
 -- One nudge per friend per day. Returns: sent, already, not_friends
@@ -220,6 +234,8 @@ begin
         'banner', case when f.status = 'accepted' or f.addressee = me then p.banner end,
         'accent', case when f.status = 'accepted' or f.addressee = me then p.accent end,
         'shares_status', f.status = 'accepted' and coalesce(p.share_status, false),
+        -- the secret of their status channel: only for accepted friends who show their status
+        'presence_key', case when f.status = 'accepted' and p.share_status then p.presence_key end,
         'last_seen', case when f.status = 'accepted' and p.share_status then p.last_seen end,
         'hours', case when f.status = 'accepted' and p.share_hours then
                      jsonb_build_object('day', p.day, 'today', p.today_ms, 'week', p.week_ms, 'streak', p.streak, 'map', p.map) end,
@@ -259,25 +275,41 @@ grant execute on function public.nudge_friend(uuid) to authenticated;
 grant execute on function public.my_friends() to authenticated;
 grant execute on function public.my_nudges() to authenticated;
 
--- ---------- 5. Live status: Realtime Presence on one private channel per person, "friend:<user id>" ----------
--- Only you may send your status on your channel; only you and your accepted friends may listen to it.
+-- ---------- 5. Live status: Realtime Presence on one private channel per person, "friend:<user id>:<presence_key>" ----------
+-- Only you may send your status on your channel; only you and your accepted friends who may see your status may listen.
+-- The checks go through functions, because a friend's key is not readable from friend_profiles (only your own row is).
+create or replace function public.friend_topic_mine(p_topic text)
+returns boolean language sql security definer set search_path = '' stable as $$
+    select exists (select 1 from public.friend_profiles p
+                   where p.user_id = auth.uid() and p_topic = 'friend:' || p.user_id::text || ':' || p.presence_key);
+$$;
+create or replace function public.friend_topic_allowed(p_topic text)
+returns boolean language sql security definer set search_path = '' stable as $$
+    select public.friend_topic_mine(p_topic) or exists (
+        select 1 from public.friendships f
+        join public.friend_profiles p
+          on p.user_id = case when f.requester = auth.uid() then f.addressee else f.requester end
+        where f.status = 'accepted'
+          and auth.uid() in (f.requester, f.addressee)
+          and p.share_status
+          and p_topic = 'friend:' || p.user_id::text || ':' || p.presence_key);
+$$;
+revoke all on function public.friend_topic_mine(text) from public, anon;
+revoke all on function public.friend_topic_allowed(text) from public, anon;
+grant execute on function public.friend_topic_mine(text) to authenticated;
+grant execute on function public.friend_topic_allowed(text) to authenticated;
+
 drop policy if exists "friend presence: listen" on realtime.messages;
 create policy "friend presence: listen" on realtime.messages
     for select to authenticated using (
         realtime.messages.extension in ('presence', 'broadcast')   -- listening; nothing is broadcast, but joining checks both
-        and (
-            realtime.topic() = 'friend:' || auth.uid()::text
-            or exists (
-                select 1 from public.friendships f
-                where f.status = 'accepted'
-                  and auth.uid() in (f.requester, f.addressee)
-                  and realtime.topic() = 'friend:' || (case when f.requester = auth.uid() then f.addressee else f.requester end)::text
-            )
-        )
+        and realtime.topic() like 'friend:%'
+        and public.friend_topic_allowed(realtime.topic())
     );
 drop policy if exists "friend presence: send own" on realtime.messages;
 create policy "friend presence: send own" on realtime.messages
     for insert to authenticated with check (
         realtime.messages.extension = 'presence'
-        and realtime.topic() = 'friend:' || auth.uid()::text
+        and realtime.topic() like 'friend:%'
+        and public.friend_topic_mine(realtime.topic())
     );
