@@ -70,8 +70,10 @@ function frStats() {
     return { day: dayKey(), today_ms: Math.round(totals[dayKey()] || 0), week_ms: Math.round(week), streak: homeStreak(totals), map };
 }
 
+const FR_ONLINE_MS = 2 * 60000;   // a friend seen in the last 2 minutes counts as Online, even before Presence arrives
 async function frPushProfile(force) {
     if (!sb || !user || !frReady) return;
+    if (!force && Date.now() - frLastPush < 60000) return;   // at most once a minute (also keeps last_seen fresh)
     const p = frPriv();
     const hours = p.hours ? frStats() : { day: null, today_ms: null, week_ms: null, streak: null, map: null };
     const row = Object.assign({
@@ -85,12 +87,24 @@ async function frPushProfile(force) {
         share_hours: p.hours
     }, hours);
     const json = JSON.stringify(row);
-    // At most once a minute (the numbers grow while the timer runs); unchanged, once every 5 minutes, so "Offline · 3h ago" stays right
-    const since = Date.now() - frLastPush;
-    if (!force && (since < 60000 || (json === frLastRow && since < 5 * 60000))) return;
     const now = new Date().toISOString();
+    frLastPush = Date.now();   // also when it fails, so a broken connection is not tried every 5 seconds
     const { error } = await sb.from('friend_profiles').update(Object.assign(row, { last_seen: now, updated_at: now })).eq('user_id', user.id);
-    if (!error) { frLastRow = json; frLastPush = Date.now(); }
+    if (error) console.warn('Friends: could not update my profile and last_seen', error.message || error);
+    else frLastRow = json;
+}
+
+// The console line for a status channel (the secret key shortened, so it is not copied around)
+const frShowTopic = (topic) => topic.replace(/:([0-9a-f]{4})[0-9a-f]+$/i, ':$1…');
+function frLogSub(who, topic) {
+    return (status, err) => {
+        const why = err && (err.message || String(err));
+        const hint = status === 'CHANNEL_ERROR' && /unauthori[sz]ed|permission/i.test(why || '')
+            ? ' (refused by the Realtime policies "friend presence: …" in docs/sql/friends.sql)'
+            : status === 'TIMED_OUT' ? ' (no answer from Realtime)' : '';
+        const line = `Friends: ${who} ${frShowTopic(topic)}: ${status}${why ? ` (${why})` : ''}${hint}`;
+        if (status === 'SUBSCRIBED') console.info(line); else console.warn(line);
+    };
 }
 
 // My live status, from the timer (timer.js). Paused or stopped: Online.
@@ -113,7 +127,12 @@ function frTrack(force) {
     const key = `${st.s}|${Math.round(st.since / 60000)}|${st.task || ''}`;
     if (!force && key === frLastTrack) return;
     frLastTrack = key;
-    try { frMine.track(st); } catch {}
+    try {
+        const ch = frMine;
+        Promise.resolve(ch.track(st)).then((res) => {
+            if (res && res !== 'ok' && ch === frMine) console.warn(`Friends: my status was not sent on ${frShowTopic(frMineTopic)} (${res})`);
+        }, (e) => console.warn('Friends: my status was not sent', (e && e.message) || e));
+    } catch (e) { console.warn('Friends: my status was not sent', (e && e.message) || e); }
 }
 
 // "My status" off: leave my own friend:… channel altogether. Leaving takes my presence away on the server; nothing is
@@ -219,7 +238,11 @@ async function frJoinMine() {
         frLastTrack = '';
         if (!topic) return;   // no key: my status is not sent anywhere
         frMine = sb.channel(topic, { config: { private: true, presence: { key: uid } } });
-        frMine.subscribe((status) => { if (status === 'SUBSCRIBED') frTrack(true); });
+        const log = frLogSub('my status channel', topic);
+        frMine.subscribe((status, err) => {
+            log(status, err);
+            if (status === 'SUBSCRIBED') frTrack(true);
+        });
     })();
     try { await frJoiningMine; } finally { frJoiningMine = null; }
 }
@@ -246,7 +269,7 @@ function frJoinFriends() {
             frRender();
             if (frShown && frShown.user === id) frFillProfile(frShown);
         });
-        ch.subscribe();
+        ch.subscribe(frLogSub(`status channel of ${(frList.find((x) => x.user === id) || {}).name || 'a friend'}`, topic));
         frChans.set(id, { ch, topic });
     });
 }
@@ -297,6 +320,7 @@ function frStatus(f) {
     if (p && p.s === 'break') return { rank: 1, s: 'break', text: 'On break' };
     if (p) return { rank: 2, s: 'idle', text: 'Online' };
     const seen = f.last_seen ? Date.parse(f.last_seen) : 0;
+    if (f.shares_status && seen && Date.now() - seen < FR_ONLINE_MS) return { rank: 2, s: 'idle', text: 'Online' };
     return { rank: 3, s: 'off', text: seen ? `Offline · ${frAgo(seen)}` : 'Offline' };
 }
 
@@ -614,7 +638,9 @@ FR_SWITCHES.forEach(([id, k]) => $(id).addEventListener('change', () => {
 FR_SWITCHES.forEach(([id, k]) => { $(id).checked = frPriv()[k]; });
 
 // ---------- Keeping it current ----------
-setInterval(() => { frTrack(); if (!document.hidden) frPushProfile(); }, 5000);
+setInterval(() => { frTrack(); frPushProfile(); }, 5000);
+// The list once a minute: who was seen lately, and new status keys (a friend removed and added again) without a reload
+setInterval(() => { if (user && frReady && !document.hidden) frLoad(); }, 60000);
 setInterval(() => { if (!accountMenu.hidden || frShown) { frRender(); if (frShown) frFillProfile(frShown); } }, 30000);   // "32 min" moves on
 document.addEventListener('visibilitychange', () => {
     if (document.hidden || !user) return;
