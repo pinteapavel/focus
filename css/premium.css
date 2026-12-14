@@ -1,0 +1,326 @@
+/* Clockus — the five premium themes and Clockus Plus (boards "Premium themes, 5 ideas" and "Clockus Plus").
+   Loaded after glass.css. The effects live in one layer behind the page (#pfx, premium-fx.js): CSS only, plus a small
+   script for the cursor light and the session. Slow loops (10–40 s), paused when the tab is hidden, and with reduced
+   motion (or Animations off) the light and the particles stop and only the still look remains.
+   The themes: obsidian (Lucent Obsidian), nacre (Nacre), molten (Molten Gold), nebula (Nebula), frost (Frost). */
+
+@property --pfx-p { syntax: '<number>'; inherits: true; initial-value: 0; }   /* how far the session is, 0 → 1 */
+
+/* ---------- 1. Colours of each theme ---------- */
+:root[data-theme="obsidian"][data-bg] { --bg: #040607; --text: #e3d9fc; --pfx-glow: #bf40fa; color-scheme: dark; }
+:root[data-theme="nacre"][data-bg] { --bg: #f4eef6; --text: #4a4264; --pfx-glow: #8b7fb3; color-scheme: light; }
+:root[data-theme="molten"][data-bg] { --bg: #0b0805; --text: #f3d084; --pfx-glow: #e8b85a; color-scheme: dark; }
+:root[data-theme="nebula"][data-bg] { --bg: #04030a; --text: #ffffff; --pfx-glow: #b79cff; color-scheme: dark; }
+:root[data-theme="frost"][data-bg] { --bg: #3f7fae; --text: #ffffff; --pfx-glow: #ffffff; color-scheme: dark; }
+
+:root[data-premium][data-bg] {
+    --muted: color-mix(in srgb, var(--text) 70%, var(--bg));
+    --line: color-mix(in srgb, var(--text) 16%, transparent);
+    --line-strong: color-mix(in srgb, var(--text) 38%, transparent);
+    --on-text: var(--bg);
+    --panel: color-mix(in srgb, var(--text) 7%, var(--bg));
+    --field: color-mix(in srgb, var(--bg) 85%, transparent);
+    --hover: color-mix(in srgb, var(--text) 10%, transparent);
+    --glass-tint: color-mix(in srgb, color-mix(in srgb, var(--text) 6%, var(--bg)) 55%, transparent);
+    --glass-tint-strong: color-mix(in srgb, var(--bg) 82%, transparent);
+    --glass-tint-nested: color-mix(in srgb, var(--text) 6%, transparent);
+    --glass-solid: color-mix(in srgb, color-mix(in srgb, var(--text) 6%, var(--bg)) 96%, transparent);
+    --glass-border: color-mix(in srgb, var(--text) 22%, transparent);
+}
+:root[data-premium="nacre"][data-bg] { --muted: color-mix(in srgb, var(--text) 82%, var(--bg)); }
+:root[data-premium="frost"][data-bg] { --muted: var(--text); --on-text: #0b2a45; }   /* white on light blue: no lighter grey */
+
+/* The still base under the effects (also what is left with reduced motion) */
+:root[data-premium="obsidian"][data-bg] body { background: radial-gradient(at 50% 120%, #5b2a62 0, transparent 60%) fixed, #040607; }
+:root[data-premium="nacre"][data-bg] body { background: conic-gradient(from 200deg at 55% 45%, #fff0f6, #e9d6ff, #cfe9ff, #d8f7ea, #fff1d6, #ffd9ec, #fff0f6) fixed; }
+:root[data-premium="molten"][data-bg] body { background: radial-gradient(at 50% 115%, #6a4210 0, transparent 55%) fixed, radial-gradient(at 12% 8%, #2a1c0a 0, transparent 45%) fixed, #0b0805; }
+:root[data-premium="nebula"][data-bg] body { background: #04030a; }
+:root[data-premium="frost"][data-bg] body { background: radial-gradient(at 18% 12%, #a9d4f2 0, transparent 42%) fixed, radial-gradient(at 85% 85%, #1f5a86 0, transparent 55%) fixed, #3f7fae; }
+
+/* ---------- 2. Special digits (the clock on Home, the timer on Focus) ---------- */
+:root[data-premium="obsidian"] :is(#clock, #rt-main) {
+    background: linear-gradient(180deg, #ffffff 0%, #e3d9fc 40%, #bf40fa 52%, #e3d9fc 64%, #ffffff 100%);
+    background-size: 100% 220%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 0 20px #bf40fa55) drop-shadow(0 2px 0 #000);
+    animation: pfx-molten 10s ease-in-out infinite;
+}
+:root[data-premium="nacre"] :is(#clock, #rt-main) { color: #4a4264; text-shadow: -1px -1px 0 #ffffff, 1px 2px 3px #6a5f8a66; }   /* engraved into the pearl */
+:root[data-premium="molten"] :is(#clock, #rt-main) {
+    background: linear-gradient(180deg, #fff3cf 0%, #f0c46a 22%, #9a6418 45%, #f6d68c 62%, #b9791f 80%, #fff0c2 100%);
+    background-size: 100% 300%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 0 16px #e8b85a40);
+    animation: pfx-molten 10s ease-in-out infinite;
+}
+:root[data-premium="nebula"] :is(#clock, #rt-main) { color: #ffffff; text-shadow: 0 0 24px #b79cff88; }
+:root[data-premium="frost"] :is(#clock, #rt-main) {
+    background: linear-gradient(180deg, #ffffff 0%, #e4f4ff 55%, #bfe2fb 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 0 14px #ffffffaa) drop-shadow(0 1px 0 #2a6a9a);
+}
+/* the digits of the digit animation are spans: they take the parent's look */
+:root[data-premium]:is([data-premium="obsidian"], [data-premium="molten"], [data-premium="frost"]) :is(#clock, #rt-main) * { color: transparent; }
+/* The digit that changes is drawn by two layers (digit-motion.js: ::before and ::after) that would take the transparent
+   colour: during its 0.35 s they get a solid colour from the gradient */
+:root[data-premium="obsidian"] :is(#clock, #rt-main) .dm-go::before, :root[data-premium="obsidian"] :is(#clock, #rt-main) .dm-go::after, :root[data-premium="obsidian"] :is(#clock, #rt-main) .dm-sw::before, :root[data-premium="obsidian"] :is(#clock, #rt-main) .dm-sw::after { -webkit-text-fill-color: #e3d9fc; }
+:root[data-premium="molten"] :is(#clock, #rt-main) .dm-go::before, :root[data-premium="molten"] :is(#clock, #rt-main) .dm-go::after, :root[data-premium="molten"] :is(#clock, #rt-main) .dm-sw::before, :root[data-premium="molten"] :is(#clock, #rt-main) .dm-sw::after { -webkit-text-fill-color: #f0c46a; }
+:root[data-premium="frost"] :is(#clock, #rt-main) .dm-go::before, :root[data-premium="frost"] :is(#clock, #rt-main) .dm-go::after, :root[data-premium="frost"] :is(#clock, #rt-main) .dm-sw::before, :root[data-premium="frost"] :is(#clock, #rt-main) .dm-sw::after { -webkit-text-fill-color: #eef8ff; }
+:root[data-premium] .progress { background: color-mix(in srgb, var(--pfx-glow) 19%, transparent); }
+:root[data-premium] .progress-bar { background: var(--pfx-glow); box-shadow: 0 0 12px var(--pfx-glow); }
+:root[data-premium="nacre"] .progress-bar { box-shadow: none; }
+
+/* ---------- 3. The effects layer ---------- */
+.pfx { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; transition: --pfx-p 6s linear; }
+.pfx.melting { transition: --pfx-p 25s linear; }   /* Frost melts slowly on a break */
+.pfx[hidden] { display: none; }
+.pfx > *, .pfx-galaxy > * { position: absolute; }
+.pfx-grain {
+    inset: 0;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.35'/%3E%3C/svg%3E");
+    mix-blend-mode: overlay;
+    opacity: 0.3;
+}
+/* The light that follows the cursor (premium-fx.js sets --mx / --my); it fades when the mouse rests */
+.pfx-light { inset: 0; background: radial-gradient(560px circle at var(--mx, 50%) var(--my, 35%), var(--pfx-light, transparent), transparent 62%); opacity: 0; transition: opacity 1.2s ease; }
+.pfx.moving .pfx-light { opacity: 1; transition-duration: 0.3s; }
+.pfx-star { clip-path: polygon(50% 0%, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0% 50%, 40% 40%); animation: pfx-twinkle 4s ease-in-out infinite; }
+.pfx-dust { bottom: -6px; width: 3px; height: 3px; border-radius: 50%; animation: pfx-rise 13s linear infinite; }
+
+/* Lucent Obsidian */
+.pfx[data-theme="obsidian"] { --pfx-light: #bf40fa33; }
+.pfx-ob-beam { left: -30%; top: -40%; width: 90%; height: 180%; background: radial-gradient(ellipse at center, #5b2a62cc 0, #5b2a6200 60%); filter: blur(30px); animation: pfx-beam 18s ease-in-out infinite; }
+.pfx-ob-beam2 { right: -25%; top: -30%; width: 80%; height: 160%; background: radial-gradient(ellipse at center, #bf40fa77 0, #bf40fa00 60%); filter: blur(40px); animation: pfx-beam2 22s ease-in-out infinite; }
+.pfx-ob-glow { left: 25%; right: 25%; top: 25%; height: 50%; background: radial-gradient(#bf40fa40, transparent 65%); filter: blur(10px); animation: pfx-breathe 6s ease-in-out infinite; }
+.pfx-ob-ring { aspect-ratio: 1.6; border-radius: 50%; border-top: 1px solid #e3d9fc16; }
+.pfx-ob-sheen { inset: -20%; background: linear-gradient(115deg, transparent 47%, #e3d9fc0c 50%, transparent 53%); animation: pfx-sheen 12s ease-in-out infinite; }
+.pfx[data-theme="obsidian"] .pfx-star { background: #e3d9fc; filter: drop-shadow(0 0 6px #bf40fa); }
+.pfx[data-theme="obsidian"] .pfx-dust { background: #bf40fa; box-shadow: 0 0 8px #bf40fa; }
+
+/* Nacre */
+.pfx[data-theme="nacre"] { --pfx-light: #ffffffaa; }
+.pfx-na-base { inset: -20%; background: conic-gradient(from 200deg at 55% 45%, #fff0f6, #e9d6ff, #cfe9ff, #d8f7ea, #fff1d6, #ffd9ec, #fff0f6); animation: pfx-hue 20s ease-in-out infinite; }
+.pfx-na-rings { inset: -10%; background: repeating-radial-gradient(ellipse at 30% 120%, #ffffff00 0 10px, #ffffffaa 11px, #c9b8ff55 12.5px, #ffffff00 14px); opacity: 0.55; animation: pfx-ripple 12s ease-in-out infinite; }
+.pfx-na-glow { left: 22%; right: 22%; top: 22%; height: 56%; background: radial-gradient(#ffffffcc, transparent 65%); animation: pfx-breathe 6s ease-in-out infinite; }
+.pfx-na-holo { inset: -50%; background: linear-gradient(115deg, transparent 38%, #ff9fd02a 44%, #9fd8ff33 50%, #c6ffde2a 56%, transparent 62%); mix-blend-mode: screen; animation: pfx-holo 9s ease-in-out infinite; }
+.pfx-bubble {
+    bottom: -40px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 32% 30%, #ffffffee 0 12%, #ffffff22 30%, transparent 62%), conic-gradient(from var(--a, 0deg), #ff9fd099, #9fd8ff99, #c6ffde99, #fff1a899, #ff9fd099);
+    -webkit-mask: radial-gradient(circle, transparent 58%, #000 60%);
+    mask: radial-gradient(circle, transparent 58%, #000 60%);
+    animation: pfx-bubble 15s linear infinite;
+}
+
+/* Molten Gold */
+.pfx[data-theme="molten"] { --pfx-light: #ffcf7a2e; }
+.pfx-mo-glow { left: 15%; right: 15%; bottom: -35%; height: 75%; background: radial-gradient(#e8b85a55, transparent 65%); animation: pfx-breathe 6s ease-in-out infinite; transition: filter 1s; }
+.pfx-ember { bottom: -6px; width: 3px; height: 3px; border-radius: 50%; background: #ffd27a; box-shadow: 0 0 8px #ffb23a; animation: pfx-ember 10s linear infinite; transition: filter 1s; }
+.pfx-mo-sweep { inset: 0; background: linear-gradient(105deg, transparent 38%, #fff3cf00 42%, #fff3cf66 50%, #fff3cf00 58%, transparent 62%); transform: translateX(-120%); opacity: 0; }
+.pfx.sweep .pfx-mo-sweep { animation: pfx-sweep 1.8s ease-in-out 1; }
+.pfx.sweep :is(.pfx-ember, .pfx-mo-glow) { filter: brightness(1.9) saturate(1.2); }   /* the embers flare up */
+
+/* Nebula: grows brighter as the session goes on */
+.pfx[data-theme="nebula"] { --pfx-light: #b79cff2a; }
+.pfx-ne-far, .pfx-ne-near { inset: -10%; }
+.pfx-ne-far { animation: pfx-par1 30s ease-in-out infinite; }
+.pfx-ne-near { animation: pfx-par2 30s ease-in-out infinite; }
+.pfx-galaxy { left: 50%; top: 50%; width: calc(38vmin + 52vmin * var(--pfx-p)); aspect-ratio: 1; transform: translate(-50%, -50%); opacity: calc(0.3 + 0.5 * var(--pfx-p)); }
+.pfx-galaxy > i { inset: 0; border-radius: 50%; background: conic-gradient(from 0deg, #8a3fd000, #8a3fd0aa, #2457b000, #e05aa888, #8a3fd000, #2457b0aa, #8a3fd000); filter: blur(28px); animation: pfx-spin 60s linear infinite; }
+.pfx-ne-drift { inset: -20%; opacity: calc(0.41 + 0.59 * var(--pfx-p)); background: radial-gradient(at 62% 40%, #8a3fd088 0, transparent 38%), radial-gradient(at 35% 62%, #2457b088 0, transparent 40%); animation: pfx-drift 24s ease-in-out infinite; }
+.pfx-shoot { top: 18%; left: -20%; width: 140px; height: 1px; background: linear-gradient(90deg, transparent, #fff); transform: rotate(-18deg); opacity: 0; animation: pfx-shoot 14s linear infinite; }
+.pfx[data-theme="nebula"] .pfx-star { background: #ffffff; filter: drop-shadow(0 0 6px #b79cff); }
+.pfx[data-theme="nebula"] .pfx-dust { background: #e8d9ff; box-shadow: 0 0 6px #b79cff; }
+
+/* Frost: the glass freezes from the corners while you focus, and melts on a break */
+.pfx[data-theme="frost"] { --pfx-light: #ffffff40; }
+.pfx-fr-corners {
+    inset: 0;
+    opacity: 0.6;
+    background:
+        radial-gradient(ellipse at 0% 0%, #ffffff99 0, #ffffff00 calc(11% + 45% * var(--pfx-p))),
+        radial-gradient(ellipse at 100% 100%, #ffffff88 0, #ffffff00 calc(10% + 40% * var(--pfx-p))),
+        radial-gradient(ellipse at 100% 0%, #ffffffa0 0, #ffffff00 calc(7% + 36% * var(--pfx-p))),
+        radial-gradient(ellipse at 0% 100%, #ffffffa0 0, #ffffff00 calc(7% + 36% * var(--pfx-p)));
+}
+.pfx-fr-crystals {
+    inset: 0;
+    background: repeating-conic-gradient(from 0deg at 0% 0%, #ffffff00 0deg 3deg, #ffffff1a 3deg 4deg), repeating-conic-gradient(from 0deg at 100% 100%, #ffffff00 0deg 3deg, #ffffff16 3deg 4deg);
+    -webkit-mask: radial-gradient(circle at 0 0, #000 0, transparent calc(12% + 26% * var(--pfx-p))), radial-gradient(circle at 100% 100%, #000 0, transparent calc(10% + 24% * var(--pfx-p)));
+    mask: radial-gradient(circle at 0 0, #000 0, transparent calc(12% + 26% * var(--pfx-p))), radial-gradient(circle at 100% 100%, #000 0, transparent calc(10% + 24% * var(--pfx-p)));
+}
+.pfx-fr-glow { left: 25%; right: 25%; top: 25%; height: 50%; background: radial-gradient(#ffffff55, transparent 65%); animation: pfx-breathe 6s ease-in-out infinite; }
+.pfx-snow { top: -12px; background: #ffffff; clip-path: polygon(50% 0%, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0% 50%, 40% 40%); filter: drop-shadow(0 0 6px #bfe6ff); animation: pfx-fall 12s linear infinite; }
+
+/* Hidden tab: everything holds still */
+.pfx.paused, .pfx.paused *, :root[data-pfx-paused] :is(#clock, #rt-main) { animation-play-state: paused !important; }
+
+@keyframes pfx-twinkle { 0%, 100% { opacity: 0.15; transform: scale(0.5) rotate(0deg); } 50% { opacity: 1; transform: scale(1) rotate(45deg); } }
+@keyframes pfx-rise { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(-100vh) translateX(-12px); opacity: 0; } }
+@keyframes pfx-ember { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(-70vh) translateX(14px); opacity: 0; } }
+@keyframes pfx-bubble { 0% { transform: translate(0, 0); opacity: 0; } 10% { opacity: 1; } 50% { transform: translate(14px, -50vh); } 100% { transform: translate(-8px, -105vh); opacity: 0; } }
+@keyframes pfx-fall { 0% { transform: translateY(0) rotate(0deg); opacity: 0; } 10% { opacity: 0.9; } 100% { transform: translate(30px, 105vh) rotate(180deg); opacity: 0; } }
+@keyframes pfx-spin { to { transform: rotate(360deg); } }
+@keyframes pfx-beam { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(18%, 8%); } }
+@keyframes pfx-beam2 { 0%, 100% { transform: translate(0, 0); opacity: 0.7; } 50% { transform: translate(-16%, 10%); opacity: 1; } }
+@keyframes pfx-holo { 0% { transform: translateX(-35%); } 60%, 100% { transform: translateX(35%); } }
+@keyframes pfx-ripple { 0%, 100% { opacity: 0.55; transform: scale(1); } 50% { opacity: 0.95; transform: scale(1.04); } }
+@keyframes pfx-sheen { 0% { transform: translateX(-60%); } 55%, 100% { transform: translateX(60%); } }
+@keyframes pfx-hue { 0%, 100% { filter: hue-rotate(0deg); } 50% { filter: hue-rotate(35deg); } }
+@keyframes pfx-molten { 0%, 100% { background-position: 50% 0%; } 50% { background-position: 50% 100%; } }
+@keyframes pfx-breathe { 0%, 100% { opacity: 0.55; transform: scale(1); } 50% { opacity: 1; transform: scale(1.12); } }
+@keyframes pfx-drift { 0%, 100% { transform: translate(-6%, 0); } 50% { transform: translate(8%, 5%); } }
+@keyframes pfx-par1 { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(2%, 1%); } }
+@keyframes pfx-par2 { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(5%, 2.5%); } }
+@keyframes pfx-shoot { 0%, 82% { transform: translate(0, 0) rotate(-18deg); opacity: 0; } 84% { opacity: 1; } 92%, 100% { transform: translate(110vw, -35vh) rotate(-18deg); opacity: 0; } }
+@keyframes pfx-sweep { 0% { transform: translateX(-120%); opacity: 1; } 100% { transform: translateX(120%); opacity: 1; } }
+
+/* Reduced motion, or Animations off: no light, no particles moving, only the still look */
+@media (prefers-reduced-motion: reduce) {
+    .pfx *, :root[data-premium] :is(#clock, #rt-main) { animation: none !important; }
+    .pfx :is(.pfx-light, .pfx-dust, .pfx-ember, .pfx-bubble, .pfx-snow, .pfx-shoot, .pfx-mo-sweep) { display: none; }
+}
+:root[data-animations="off"] :is(.pfx *, [data-premium] #clock, [data-premium] #rt-main) { animation: none !important; }
+:root[data-animations="off"] .pfx :is(.pfx-light, .pfx-dust, .pfx-ember, .pfx-bubble, .pfx-snow, .pfx-shoot, .pfx-mo-sweep) { display: none; }
+
+/* ---------- 4. Settings › Look › Theme: the Premium row ---------- */
+.pr-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.pr-head .pr-note { margin-left: 0; color: var(--muted); }
+.plus-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; color: #f3d084; border: 1px solid #f3d08466; border-radius: 999px; font-size: 0.6rem; letter-spacing: 0.1em; text-transform: uppercase; }
+:root:is([data-theme="light"], [data-theme="paper"], [data-theme="vanilla"], [data-theme="olive"], [data-theme="butter"], [data-theme="lime"], [data-theme="lavender"], [data-theme="mint"], [data-theme="nacre"]) .plus-chip { color: #8a5a10; border-color: #8a5a1066; }
+.pr-get, .plus-gold {
+    padding: 6px 14px;
+    background: linear-gradient(135deg, #fff3cf, #f0c46a 45%, #c9902f);
+    color: #241603;
+    border: 0;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 0.75rem;
+    letter-spacing: 0;
+    text-transform: none;
+    white-space: nowrap;
+    cursor: pointer;
+}
+.pr-get { margin-left: auto; }
+.pr-get:hover, .plus-gold:hover { filter: brightness(1.06); }
+.pr-unlocked { margin-left: auto; color: #e8b85a; font-size: 0.72rem; letter-spacing: 0; text-transform: none; }
+.pr-unlocked[hidden], .pr-get[hidden] { display: none; }
+.set-premium { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px 12px; }
+.set-panel .set-premium { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.set-premium .set-tile { gap: 7px; text-align: left; }
+.set-premium .set-prev { position: relative; display: grid; place-items: center; height: auto; aspect-ratio: 1.75; overflow: hidden; border-radius: 12px; }
+.pr-prev .prev-time { position: relative; font-size: 1.15rem; font-weight: 600; letter-spacing: -0.03em; }
+.pr-lock { position: absolute; top: 6px; right: 6px; display: grid; place-items: center; width: 20px; height: 20px; background: rgb(0 0 0 / 0.45); color: #fff; border-radius: 50%; }
+.pr-lock svg { width: 11px; height: 11px; }
+.set-premium.unlocked .pr-lock { display: none; }
+.pr-obsidian { background: radial-gradient(at 70% 20%, #bf40fa66 0, transparent 55%), radial-gradient(at 50% 120%, #5b2a62 0, transparent 60%), #040607; }
+.pr-obsidian .prev-time { background: linear-gradient(180deg, #fff, #e3d9fc 40%, #bf40fa 52%, #e3d9fc 64%, #fff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.pr-nacre { background: repeating-radial-gradient(ellipse at 30% 120%, #ffffff00 0 6px, #ffffff99 7px, #ffffff00 9px), conic-gradient(from 200deg at 55% 45%, #fff0f6, #e9d6ff, #cfe9ff, #d8f7ea, #fff1d6, #ffd9ec, #fff0f6); }
+.pr-nacre .prev-time { color: #4a4264; text-shadow: -1px -1px 0 #fff, 1px 1px 2px #6a5f8a66; }
+.pr-molten { background: radial-gradient(at 50% 115%, #6a4210 0, transparent 60%), #0b0805; }
+.pr-molten .prev-time { background: linear-gradient(180deg, #fff3cf, #f0c46a 30%, #9a6418 50%, #f6d68c 70%, #fff0c2); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.pr-nebula { background: radial-gradient(1px 1px at 20% 30%, #fff 50%, transparent), radial-gradient(1px 1px at 75% 20%, #fff 50%, transparent), radial-gradient(1px 1px at 60% 80%, #fff 50%, transparent), radial-gradient(1px 1px at 35% 75%, #fff 50%, transparent), radial-gradient(at 62% 40%, #8a3fd099 0, transparent 40%), radial-gradient(at 35% 62%, #2457b099 0, transparent 42%), #04030a; }
+.pr-nebula .prev-time { color: #fff; text-shadow: 0 0 12px #b79cff; }
+.pr-frost { background: radial-gradient(ellipse at 0% 0%, #ffffffaa 0, #ffffff00 34%), radial-gradient(ellipse at 100% 100%, #ffffff88 0, #ffffff00 30%), radial-gradient(at 18% 12%, #a9d4f2 0, transparent 42%), radial-gradient(at 85% 85%, #1f5a86 0, transparent 55%), #3f7fae; }
+.pr-frost .prev-time { color: #fff; text-shadow: 0 0 10px #ffffffaa, 0 1px 0 #2a6a9a; }
+.set-premium .set-tile.on .set-prev { border-color: #e8b85a; box-shadow: inset 0 0 0 1px #e8b85a; }
+
+/* ---------- 5. "Premium preview" pill, bottom centre ---------- */
+.pv-pill {
+    position: fixed;
+    left: 50%;
+    bottom: calc(22px + env(safe-area-inset-bottom));
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    max-width: calc(100% - 24px);
+    padding: 6px 6px 6px 14px;
+    transform: translateX(-50%);
+    background: var(--glass-tint-strong, rgb(12 12 16 / 0.72));
+    color: var(--text);
+    border: 1px solid #e8b85a66;
+    border-radius: 999px;
+    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px);
+    font-size: 0.78rem;
+    white-space: nowrap;
+}
+.pv-pill[hidden] { display: none; }
+.pv-pill b { font-weight: var(--w-hi, 500); }
+.pv-text { overflow: hidden; text-overflow: ellipsis; }
+.pv-end { padding: 6px 10px; background: none; color: var(--muted); border: 0; font: inherit; cursor: pointer; }
+.pv-end:hover { color: var(--text); }
+body.lite .pv-pill { bottom: calc(84px + env(safe-area-inset-bottom)); }
+@media (max-width: 600px) { .pv-pill { gap: 6px; font-size: 0.72rem; } .pv-pill .pv-name { display: none; } }
+
+/* ---------- 6. The Clockus Plus window ---------- */
+.plus-card { position: relative; width: min(100%, 520px); padding: 0 0 20px; overflow: hidden; }
+.plus-x { position: absolute; top: 12px; right: 12px; z-index: 2; background: rgb(0 0 0 / 0.3); color: #fff; }
+.plus-x:hover { background: rgb(0 0 0 / 0.5); color: #fff; }
+.plus-hero { position: relative; display: grid; place-items: center; height: 132px; overflow: hidden; background: radial-gradient(at 62% 40%, #8a3fd099 0, transparent 45%), radial-gradient(at 30% 70%, #2457b088 0, transparent 45%), radial-gradient(1px 1px at 20% 30%, #fff 50%, transparent), radial-gradient(1px 1px at 80% 25%, #fff 50%, transparent), radial-gradient(1.5px 1.5px at 66% 78%, #fff 50%, transparent), radial-gradient(1px 1px at 12% 70%, #fff 50%, transparent), #07051a; }
+.plus-hero.gold { background: radial-gradient(at 50% 120%, #6a4210 0, transparent 60%), radial-gradient(at 50% 40%, #e8b85a33 0, transparent 55%), #0b0805; }
+.plus-hero-time { font-size: 2.6rem; font-weight: 600; letter-spacing: -0.04em; color: #fff; text-shadow: 0 0 24px #b79cff99; }
+.plus-hero.gold .plus-hero-time { background: linear-gradient(180deg, #fff3cf, #f0c46a 30%, #9a6418 50%, #f6d68c 70%, #fff0c2); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; filter: drop-shadow(0 0 14px #e8b85a55); }
+.plus-hero-line { position: absolute; bottom: 34px; width: 90px; height: 2px; background: #b79cff30; }
+.plus-hero-line i { display: block; width: 55%; height: 100%; background: #b79cff; box-shadow: 0 0 10px #b79cff; }
+.plus-hero.gold .plus-hero-line { background: #e8b85a30; }
+.plus-hero.gold .plus-hero-line i { width: 100%; background: #e8b85a; box-shadow: 0 0 10px #e8b85a; }
+.plus-body { display: flex; flex-direction: column; gap: 12px; padding: 18px 22px 0; }
+.plus-card .ps { display: none; flex-direction: column; gap: 12px; }
+#plus-modal[data-state="offer"] .ps-offer, #plus-modal[data-state="waiting"] .ps-waiting, #plus-modal[data-state="welcome"] .ps-welcome { display: flex; }
+.plus-title { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 1.25rem; font-weight: var(--w-hi, 500); letter-spacing: -0.02em; }
+.plus-title svg { width: 18px; height: 18px; color: #e8b85a; }
+.plus-sub { margin: -6px 0 0; font-size: 0.85rem; color: var(--muted); }
+.plus-list { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; font-size: 0.82rem; }
+.plus-list li::before { content: '✓'; margin-right: 8px; color: #e8b85a; }
+.plus-plans { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.plus-plan { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 14px; border: 1px solid var(--line-strong); border-radius: 16px; }
+.plus-plan.best { border-color: #e8b85a; background: linear-gradient(160deg, #e8b85a22, transparent 70%); }
+.plus-best { position: absolute; top: -9px; left: 12px; padding: 2px 8px; background: #e8b85a; color: #241603; border-radius: 999px; font-size: 0.6rem; letter-spacing: 0.08em; }
+.plus-plan-name { font-size: 0.78rem; color: var(--muted); }
+.plus-price { font-size: 1.6rem; font-weight: var(--w-hi, 500); letter-spacing: -0.03em; }
+.plus-price small { margin-left: 2px; font-size: 0.72rem; font-weight: 300; color: var(--muted); letter-spacing: 0; }
+.plus-plan p { flex: 1; margin: 0; font-size: 0.74rem; line-height: 1.5; color: var(--muted); }
+.plus-plan .btn { width: 100%; padding: 9px 12px; font-size: 0.82rem; }
+.plus-plan .plus-gold { width: 100%; padding: 10px 12px; font-size: 0.82rem; }
+.plus-mail { padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; font-size: 0.75rem; line-height: 1.55; color: var(--muted); }
+.plus-mail b { color: var(--text); font-weight: var(--w-hi, 500); word-break: break-all; }
+.plus-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; font-size: 0.75rem; color: var(--muted); }
+.plus-link { padding: 0; background: none; color: var(--text); border: 0; font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.plus-msg { min-height: 1.2em; margin: 0; font-size: 0.75rem; color: var(--text); }
+.plus-msg:empty { display: none; }
+.ps-waiting, .ps-welcome { align-items: center; text-align: center; }
+.plus-ring { width: 34px; height: 34px; margin: 6px auto 0; border: 2px solid var(--line-strong); border-top-color: #e8b85a; border-radius: 50%; animation: pfx-spin 1.1s linear infinite; }
+:root[data-animations="off"] .plus-ring { animation: none; }
+@media (prefers-reduced-motion: reduce) { .plus-ring { animation: none; } }
+.ps-waiting p, .ps-welcome p { margin: 0; font-size: 0.82rem; line-height: 1.55; color: var(--muted); }
+.ps-welcome .plus-gold { padding: 10px 22px; font-size: 0.85rem; }
+@media (max-width: 600px) {
+    .plus-plans { grid-template-columns: 1fr; }
+    .plus-plan .btn, .plus-plan .plus-gold, .pr-get { min-height: 44px; }
+}
+
+/* ---------- 7. Settings › Account, and the profile ---------- */
+.plus-badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; color: #e8b85a; border: 1px solid #e8b85a66; border-radius: 999px; font-size: 0.75rem; white-space: nowrap; }
+.plus-badge[hidden] { display: none; }
+.plus-row-actions { display: flex; align-items: center; gap: 8px; }
+.plus-row-actions [hidden] { display: none; }
+.pf-id.has-plus { display: grid; grid-template-columns: minmax(0, auto) auto; justify-content: start; align-items: center; column-gap: 8px; }
+.pf-id.has-plus .pf-email { grid-column: 1 / -1; }
+.pf-plus { padding: 1px 7px; color: #241603; background: linear-gradient(135deg, #fff3cf, #f0c46a 45%, #c9902f); border-radius: 999px; font-size: 0.58rem; letter-spacing: 0.1em; }
+.pf-plus[hidden] { display: none; }
+.pf-avatar.plus { box-shadow: 0 0 0 3px var(--bg), 0 0 0 4.5px #e8b85a; }
+.avatar-btn.signed.plus { box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px #e8b85a; }
+
+/* A premium theme on screen (also a preview over Animated): the Animated video steps aside */
+:root[data-premium] :is(.theme-bg, .home-bg) { display: none !important; }
+/* The Premium row follows the row chips of a wide Settings (app.css: the other rows) */
+.settings-container:not(.searching) .set-panel[data-theme-row="premium"] [data-group]:not([data-group="premium"]) { display: none; }
+.pr-head + .set-premium { margin-bottom: 4px; }

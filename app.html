@@ -38,6 +38,7 @@
     <link rel="stylesheet" href="css/app.css?v=114">
     <link rel="stylesheet" href="css/feedback.css?v=2">
     <link rel="stylesheet" href="css/glass.css?v=23">
+    <link rel="stylesheet" href="css/premium.css?v=2">
     <link rel="stylesheet" href="css/consent.css?v=1">
 </head>
 <body data-mode="focus" data-tab="clock">
@@ -87,7 +88,7 @@
                     <div class="pf-top">
                         <span class="pf-avatar" id="pf-avatar" aria-hidden="true"></span>
                         <div class="pf-id">
-                            <h2 class="pf-name" id="pf-name"></h2>
+                            <h2 class="pf-name" id="pf-name"></h2><span class="pf-plus" id="pf-plus" hidden>✦ PLUS</span>
                             <p class="pf-email" id="am-who"></p>
                         </div>
                         <div class="pf-tools">
@@ -456,7 +457,7 @@
 
                         <div class="set-label" id="theme-label" data-row="theme">Theme</div>
                         <!-- Wide screen: the chips show one row of themes, All shows every row (settings.js) -->
-                        <div class="set-chips" role="group" aria-label="Show a row of themes" data-row="theme"><button class="set-chip on" type="button" data-theme-row="all" aria-pressed="true">All</button><button class="set-chip" type="button" data-theme-row="classic" aria-pressed="false">Classic</button><button class="set-chip" type="button" data-theme-row="colors" aria-pressed="false">Colors</button><button class="set-chip" type="button" data-theme-row="gradients" aria-pressed="false">Gradients</button><button class="set-chip" type="button" data-theme-row="animated" aria-pressed="false">Animated</button><button class="set-chip" type="button" data-theme-row="christmas" aria-pressed="false">Christmas</button></div>
+                        <div class="set-chips" role="group" aria-label="Show a row of themes" data-row="theme"><button class="set-chip on" type="button" data-theme-row="all" aria-pressed="true">All</button><button class="set-chip" type="button" data-theme-row="classic" aria-pressed="false">Classic</button><button class="set-chip" type="button" data-theme-row="colors" aria-pressed="false">Colors</button><button class="set-chip" type="button" data-theme-row="gradients" aria-pressed="false">Gradients</button><button class="set-chip" type="button" data-theme-row="animated" aria-pressed="false">Animated</button><button class="set-chip" type="button" data-theme-row="christmas" aria-pressed="false">Christmas</button><button class="set-chip" type="button" data-theme-row="premium" aria-pressed="false">Premium</button></div>
                         <!-- Rows: Classic, Colors, Gradients, then Animated and Christmas specials below; on a wide screen five a row, the rest behind "N more" -->
                         <div class="set-themes" role="group" aria-labelledby="theme-label" data-row="theme">
                             <div class="set-sublabel" data-group="classic">Classic</div>
@@ -511,6 +512,15 @@
                             <button class="set-tile" type="button" data-anim-scene="adventure-time"><span class="set-prev prev-adventure-time"></span><span class="set-tile-name">Adventure Time</span></button>
                             <button class="set-tile" type="button" data-anim-scene="winter-evening"><span class="set-prev prev-winter-evening"></span><span class="set-tile-name">Winter Evening</span></button>
                             <button class="set-tile" type="button" data-anim-scene="northern-landscape"><span class="set-prev prev-northern-landscape"></span><span class="set-tile-name">Northern Landscape</span></button>
+                        </div>
+                        <!-- Premium (Clockus Plus): locked until Plus; a click tries one for 10 minutes (plus.js, premium-fx.js, premium.css) -->
+                        <div class="set-anim-label pr-head" id="premium-label" data-row="theme" data-group="premium">Premium <span class="plus-chip">✦ Plus</span><span class="pr-note" id="premium-note">Click one to try it for 10 minutes</span><button class="pr-get" id="premium-get" type="button">Get Clockus Plus</button><span class="pr-unlocked" id="premium-unlocked" hidden>✓ Unlocked</span></div>
+                        <div class="set-premium" id="set-premium" role="group" aria-labelledby="premium-label" data-row="theme" data-group="premium">
+                            <button class="set-tile" type="button" data-premium-choice="obsidian"><span class="set-prev pr-prev pr-obsidian"><span class="prev-time">24:12</span><span class="pr-lock" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span></span><span class="set-tile-name">Lucent Obsidian</span></button>
+                            <button class="set-tile" type="button" data-premium-choice="nacre"><span class="set-prev pr-prev pr-nacre"><span class="prev-time">24:12</span><span class="pr-lock" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span></span><span class="set-tile-name">Nacre</span></button>
+                            <button class="set-tile" type="button" data-premium-choice="molten"><span class="set-prev pr-prev pr-molten"><span class="prev-time">24:12</span><span class="pr-lock" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span></span><span class="set-tile-name">Molten Gold</span></button>
+                            <button class="set-tile" type="button" data-premium-choice="nebula"><span class="set-prev pr-prev pr-nebula"><span class="prev-time">24:12</span><span class="pr-lock" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span></span><span class="set-tile-name">Nebula</span></button>
+                            <button class="set-tile" type="button" data-premium-choice="frost"><span class="set-prev pr-prev pr-frost"><span class="prev-time">24:12</span><span class="pr-lock" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span></span><span class="set-tile-name">Frost</span></button>
                         </div>
                         <!-- Dim: over the animated background in Clean mode (aesthetic-mode.js; was in Aesthetic mode, same saved value) -->
                         <div class="set-row" id="dim-row" data-row="dim">
@@ -765,6 +775,14 @@
                                 <button class="btn" id="signout-btn" type="button">Sign out</button>
                             </div>
                         </div>
+                        <!-- Clockus Plus (plus.js) -->
+                        <div class="set-row" data-row="plus">
+                            <div class="set-row-text"><div>Clockus Plus</div><p id="plus-row-text"></p></div>
+                            <div class="plus-row-actions"><span class="plus-badge" id="plus-row-badge" hidden></span><button class="btn" id="plus-row-get" type="button">Get Clockus Plus</button></div>
+                        </div>
+                        <div class="set-row" data-row="plus-emails" id="plus-emails-row" hidden>
+                            <div class="set-row-text"><div>Payment email</div><p id="plus-emails-text"></p></div>
+                        </div>
                         <div class="set-row" data-row="sync">
                             <div class="set-row-text"><div>Sync status</div><p id="sync-when">Sign in to sync.</p></div>
                             <span class="sync-pill" id="sync-pill"><i aria-hidden="true"></i><span id="sync-status">Not signed in</span></span>
@@ -930,6 +948,8 @@
                                 <div class="set-row-text"><div>Support Clockus</div></div>
                                 <a class="btn" id="sp-support" target="_blank" rel="noopener">Buy me a coffee</a>
                             </div>
+                            <i data-slot="plus"></i>
+                            <i data-slot="plus-emails"></i>
                             <i data-slot="fr-label"></i>
                             <i data-slot="fr-share-status"></i>
                             <i data-slot="fr-share-task"></i>
@@ -1010,6 +1030,59 @@
             <div class="rj rj-ended"><h2 class="room-join-title">This room has ended</h2><p class="fr-note">The link is no longer active.</p><button class="btn primary room-own" id="room-own" type="button">Start your own room</button></div>
             <div class="rj rj-error"><h2 class="room-join-title">Couldn’t open the room</h2><p class="fr-note">Check your connection and try again.</p></div>
         </div>
+    </div>
+    <!-- Clockus Plus: the window (offer, waiting for the payment, welcome) and the 10-minute preview pill (plus.js) -->
+    <div class="goals-modal plus-modal" id="plus-modal" data-state="offer" hidden>
+        <div class="ge-card plus-card" role="dialog" aria-modal="true" aria-label="Clockus Plus">
+            <div class="plus-hero" id="plus-hero" aria-hidden="true"><span class="plus-hero-time">24:12</span><span class="plus-hero-line"><i></i></span></div>
+            <button class="pf-x plus-x" type="button" data-plus-close aria-label="Close">&times;</button>
+            <div class="plus-body">
+                <div class="ps ps-offer">
+                    <h2 class="plus-title"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z"/></svg>Clockus Plus</h2>
+                    <p class="plus-sub">Make your focus look like nothing else.</p>
+                    <ul class="plus-list">
+                        <li>All 5 premium themes, with moving light and special digits</li>
+                        <li>Every premium theme added later</li>
+                        <li>Supports one student building Clockus</li>
+                    </ul>
+                    <div class="plus-plans">
+                        <div class="plus-plan">
+                            <span class="plus-plan-name">Monthly</span>
+                            <span class="plus-price">2 €<small>/ month</small></span>
+                            <p>Cancel anytime on Buy Me a Coffee.</p>
+                            <button class="btn" type="button" data-plus-plan="monthly">Choose monthly</button>
+                        </div>
+                        <div class="plus-plan best">
+                            <span class="plus-best">BEST VALUE</span>
+                            <span class="plus-plan-name">Lifetime</span>
+                            <span class="plus-price">10 €<small>once</small></span>
+                            <p>Early supporter price. Same as 5 months, yours forever.</p>
+                            <button class="plus-gold" type="button" data-plus-plan="lifetime">Get lifetime</button>
+                        </div>
+                    </div>
+                    <p class="plus-mail" id="plus-mail">Payment happens on <b>Buy Me a Coffee</b>. Use the same email as your Clockus account: <b id="plus-email"></b></p>
+                    <div class="plus-foot" id="plus-foot"><span>Already paid? <button class="plus-link" type="button" data-plus-check>Check again</button></span><span>Paid with another email? <a class="plus-link" id="plus-contact" href="mailto:clockus.focus@proton.me">Write to us</a></span></div>
+                    <p class="plus-msg" id="plus-msg" role="status"></p>
+                </div>
+                <div class="ps ps-waiting">
+                    <span class="plus-ring" aria-hidden="true"></span>
+                    <h2 class="plus-title">Waiting for your payment</h2>
+                    <p>Finish on Buy Me a Coffee. This updates by itself, usually within a minute.</p>
+                    <button class="plus-link" type="button" data-plus-check>Check again</button>
+                    <p class="plus-msg" id="plus-wait-msg" role="status"></p>
+                </div>
+                <div class="ps ps-welcome">
+                    <h2 class="plus-title"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z"/></svg>Welcome to Plus</h2>
+                    <p id="plus-welcome-text">All premium themes are yours. Thank you for supporting Clockus.</p>
+                    <button class="plus-gold" type="button" id="plus-choose">Choose a theme</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="pv-pill" id="pv-pill" role="status" hidden>
+        <span class="pv-text">✦ Premium preview<span class="pv-name"> · <b id="pv-name"></b></span> · <b id="pv-left"></b></span>
+        <button class="plus-gold" type="button" id="pv-keep">Keep it</button>
+        <button class="pv-end" type="button" id="pv-end">End preview</button>
     </div>
     <!-- Friends: Add a friend, and a friend's profile (friends.js) -->
     <div class="goals-modal fr-modal" id="fr-add-modal" hidden>
@@ -1284,7 +1357,7 @@
     <script src="js/core/helpers.js?v=33"></script>
     <script src="js/core/dom.js?v=37"></script>
     <script src="js/features/navigation.js?v=45"></script>
-    <script src="js/features/appearance.js?v=61"></script>
+    <script src="js/features/appearance.js?v=62"></script>
     <script src="js/features/phone-bar.js?v=1"></script>
     <script src="js/core/toast.js?v=1"></script>
     <script src="js/features/digit-motion.js?v=3"></script>
@@ -1313,11 +1386,13 @@
     <script src="js/features/tasks-cal.js?v=2"></script>
     <script src="js/features/countdown.js?v=4"></script>
     <script src="js/features/shortcuts.js?v=36"></script>
-    <script src="js/services/sync.js?v=63"></script>
-    <script src="js/services/auth.js?v=38"></script>
+    <script src="js/services/sync.js?v=64"></script>
+    <script src="js/services/auth.js?v=39"></script>
     <script src="js/features/profile.js?v=3"></script>
     <script src="js/features/friends.js?v=7"></script>
     <script src="js/features/rooms.js?v=2"></script>
+    <script src="js/features/premium-fx.js?v=1"></script>
+    <script src="js/features/plus.js?v=2"></script>
     <script src="js/features/share-week.js?v=1"></script>
     <script src="js/features/onboarding.js?v=5"></script>
     <script src="js/features/palette.js?v=3"></script>

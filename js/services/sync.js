@@ -190,6 +190,7 @@ function applyRemoteSettings(data, opts = {}) {
             if (typeof tcSyncMode === 'function') tcSyncMode();
         }
         if (GLASS_LEVELS.includes(data.ui.glass)) ui.glass = data.ui.glass;   // Glass (appearance.js)
+        if (THEMES.includes(data.ui.lastFree)) ui.lastFree = data.ui.lastFree;   // the last free theme, for when Plus ends (plus.js)
         if (data.ui.friends && typeof data.ui.friends === 'object') {   // What friends see (friends.js)
             ui.friends = data.ui.friends;
             if (typeof frPrivacyChanged === 'function') setTimeout(frPrivacyChanged, 0);

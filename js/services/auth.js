@@ -18,6 +18,7 @@ function updateAccountUi() {
     if (typeof renderDangerZone === 'function') renderDangerZone();   // delete-account.js
     if (typeof friendsUserChanged === 'function') friendsUserChanged();   // friends.js
     if (typeof roomsUserChanged === 'function') roomsUserChanged();   // rooms.js: invites to focus together
+    if (typeof plusUserChanged === 'function') plusUserChanged();   // plus.js: Clockus Plus on this account
 }
 
 googleBtn.addEventListener('click', async () => {

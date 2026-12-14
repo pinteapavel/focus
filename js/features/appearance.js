@@ -54,7 +54,9 @@ for (const f of Object.keys(FONT_WEIGHTS)) {
 }
 if (!/^#[0-9a-f]{6}$/i.test(ui.accent)) ui.accent = DEFAULT_ACCENT;
 // Animated: the chosen video behind the site, with the colours of Dark (animated-theme.js). System left the list.
-const THEMES = ['animated', 'dark', 'light', 'graphite', 'paper', 'blush', 'vanilla', 'olive', 'forest', 'deep-sea', 'plum', 'slate', 'butter', 'lime', 'sunrise', 'ocean', 'aurora', 'lavender', 'dusk', 'mint'];
+// Premium (Clockus Plus, plus.js / premium-fx.js / premium.css): chosen only with Plus, or tried for 10 minutes
+const PREMIUM_THEMES = ['obsidian', 'nacre', 'molten', 'nebula', 'frost'];
+const THEMES = ['animated', 'dark', 'light', 'graphite', 'paper', 'blush', 'vanilla', 'olive', 'forest', 'deep-sea', 'plum', 'slate', 'butter', 'lime', 'sunrise', 'ocean', 'aurora', 'lavender', 'dusk', 'mint', ...PREMIUM_THEMES];
 // More colours: the second row of colour themes, shown with the switch next to "Colors" (or while one is active)
 const MORE_THEMES = ['plum', 'slate', 'butter', 'lime'];
 // Gradients: the mesh gradient themes (app.css); the ones after the first row show with "Show all" (or while active)
@@ -254,6 +256,7 @@ function applyUi() {
     updateRealtime();
     if (typeof renderSettingsSummary === 'function') renderSettingsSummary();
     if (typeof syncThemeBg === 'function') syncThemeBg();   // the Animated theme's video (animated-theme.js)
+    if (typeof plusAfterApply === 'function') plusAfterApply();   // a premium theme or its 10-minute preview (plus.js)
 }
 
 function changeUi(key, value) {
@@ -268,6 +271,7 @@ function changeUi(key, value) {
 // an accent you chose yourself stays.
 themeTiles.forEach((b) => b.addEventListener('click', () => {
     const next = b.dataset.themeChoice;
+    ui.lastFree = next;   // the free theme Plus ending would come back to (plus.js)
     if (next !== ui.theme && typeof clockusTrack === 'function') clockusTrack('theme_change', { theme: next });   // js/consent.js
     const wasDefault = (themeAccent(ui.theme) || DEFAULT_ACCENT).toLowerCase();
     if (ui.accent.toLowerCase() === wasDefault) ui.accent = themeAccent(next) || DEFAULT_ACCENT;
