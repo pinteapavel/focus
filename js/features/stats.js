@@ -45,6 +45,9 @@ function renderStatsSoon() {
 }
 
 const HOUR_MS = 3600000;
+// Focus map colour of a day (l0..l4): 0 min empty, under 1h, 1h, 2h, 3h+. Also the weekly card (share-week.js)
+// and a friend's map (friends.js)
+const mapLevel = (ms) => (ms > 0 ? Math.min(4, Math.floor(ms / HOUR_MS) + 1) : 0);
 
 // Streak = consecutive days with 1h+ of focus. If today has not reached 1h yet,
 // the streak is still alive and counts back from yesterday ("at risk" until midnight).
@@ -363,7 +366,7 @@ function renderMap(totals, now, streakMap) {
         const ms = totals[dayKey(d)] || 0;
         total += ms;
         const streakDay = streakMap[dayKey(d)];
-        cell.className = `map-cell l${Math.min(4, Math.floor(ms / 3600000))}` + (streakDay ? ' s' : '');
+        cell.className = `map-cell l${mapLevel(ms)}` + (streakDay ? ' s' : '');
         cell.dataset.ms = ms;
         cell.dataset.streak = streakDay || '';
         cell.dataset.label = `${DAY_NAMES[d.getDay()]} ${d.getDate()} ${MONTH_NAMES[d.getMonth()]}`

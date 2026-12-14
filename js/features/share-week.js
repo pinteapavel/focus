@@ -67,12 +67,12 @@ function swData(which) {
     let streak = 0;
     while (streak < 365 && ms(dateAgo(from + streak)) >= HOUR_MS) streak++;
     const bestStreak = Math.max(Number(store.get('bestStreak', 0)) || 0, streak);
-    // The map: one square per day, Monday on top, level = full hours (as in Stats), -1 = still to come
+    // The map: one square per day, Monday on top, level as in Stats (mapLevel), -1 = still to come
     const map = [];
     for (let c = 0; c < SW_MAP_COLS; c++) {
         for (let r = 0; r < 7; r++) {
             const ago = mon + (SW_MAP_COLS - 1 - c) * 7 - r;
-            map.push(ago < 0 ? -1 : Math.min(4, Math.floor(ms(dateAgo(ago)) / HOUR_MS)));
+            map.push(ago < 0 ? -1 : mapLevel(ms(dateAgo(ago))));
         }
     }
     const a = days[0].d;

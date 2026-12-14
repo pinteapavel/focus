@@ -540,7 +540,7 @@ function frFillProfile(f) {
             const has = i < n.map.length;
             const min = has ? Number(n.map[i]) || 0 : 0;
             total += min;
-            cells.push(makeEl('i', has ? `l${Math.min(4, Math.floor(min / 60))}` : 'fr-later'));
+            cells.push(makeEl('i', has ? `l${mapLevel(min * 60000)}` : 'fr-later'));
         }
         $('fr-pro-map').replaceChildren(...cells);
         $('fr-pro-map').setAttribute('aria-label', `${Math.floor(total / 60)} hours of focus in the last 12 weeks`);
