@@ -199,3 +199,21 @@ grant execute on function public.plus_apply(text, text, timestamptz, text) to se
 grant execute on function public.plus_refund(text, text) to service_role;
 revoke all on function public.my_plus() from public, anon;
 grant execute on function public.my_plus() to authenticated;
+
+-- ---------- 5. Deleting an account also deletes its payment records ----------
+-- plus_members goes with the account (on delete cascade). This also removes the stored Buy Me a Coffee notices and the
+-- waiting payments of the account's email, so nothing of its payments stays behind.
+create or replace function public.plus_forget_user()
+returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+    if old.email is not null and old.email <> '' then
+        delete from public.plus_events where lower(email) = lower(old.email);
+        delete from public.plus_pending where lower(email) = lower(old.email);
+    end if;
+    delete from public.plus_pending where claimed_by = old.id;
+    return old;
+end $$;
+revoke all on function public.plus_forget_user() from public, anon, authenticated;
+drop trigger if exists plus_forget_user on auth.users;
+create trigger plus_forget_user before delete on auth.users
+    for each row execute function public.plus_forget_user();

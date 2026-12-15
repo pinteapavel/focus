@@ -567,6 +567,23 @@ kbd + kbd { margin-left: -4px; }
     .ff-in { position: static; width: 100%; }
 }
 
+/* ---------- Clockus Plus: the five premium themes, live, with the app's own layers (css/premium.css) ---------- */
+.lp-themes { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin: 8px 0 20px; }
+.lp-theme { min-width: 0; font-size: 0.75rem; color: var(--muted); }
+.lp-mini { position: relative; display: grid; place-items: center; aspect-ratio: 16 / 10; margin-bottom: 8px; overflow: hidden; border: 1px solid var(--line); border-radius: 14px; isolation: isolate; }
+.lp-mini .lp-fx { position: absolute; inset: 0; z-index: 0; --pfx-p: 0.55; transition: none; }
+.lp-mini .pfx-galaxy { width: 120%; }
+.lp-mini .prev-time { position: relative; z-index: 1; font-size: clamp(1.3rem, 2.4vw, 1.9rem); font-weight: 600; letter-spacing: -0.03em; }
+.lp-mini.pr-obsidian .prev-time, .lp-mini.pr-molten .prev-time { background-size: 100% 220%; animation: pfx-molten 10s ease-in-out infinite; }
+.lp-plans { max-width: 640px; }
+.lp-plans .plus-plan p { flex: 1; }
+.lp-plans a.btn, .lp-plans a.plus-gold { display: block; text-align: center; }
+.lp-plans a.btn { padding: 10px 14px; font-size: 0.82rem; }
+.lp-free { margin-top: 16px; }
+@media (prefers-reduced-motion: reduce) { .lp-mini .prev-time { animation: none; } }
+@media (max-width: 960px) { .lp-themes { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 620px) { .lp-themes, .lp-plans { grid-template-columns: 1fr; } }
+
 /* ---------- Responsive ---------- */
 @media (max-width: 1100px) {
     .theme-row { grid-template-columns: repeat(5, 1fr); }
