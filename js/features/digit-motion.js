@@ -18,8 +18,13 @@ const DM_CLASSES = { blur: 'dm-go', swipe: 'dm-sw' };
 function setDigits(el, text, motion) {
     const cells = el.children;
     const same = cells.length === text.length && el.textContent.length === text.length;
+    const cls = DM_CLASSES[motion || clockMotion()];
+    const animate = !!cls && digitMotionOn() && !document.hidden;
     if (!same) {
-        // First draw, or the shape changed (seconds on/off, 9:59 → 10:00 on a long timer): no motion
+        // First draw, or the number of characters changed (10:00 → 9:59, 1:00:00 → 59:59, seconds on/off)
+        const prevText = el.textContent;
+        const last = el.lastElementChild;
+        const oldRight = prevText && last ? last.getBoundingClientRect().right : null;
         el.textContent = '';
         for (const ch of text) {
             const c = document.createElement('span');
@@ -27,10 +32,25 @@ function setDigits(el, text, motion) {
             c.textContent = ch;
             el.appendChild(c);
         }
+        if (oldRight === null || !text || !digitMotionOn() || document.hidden) return;
+        // The text re-centres: glide there from where the last digit was, instead of jumping sideways.
+        // `translate`, not `transform`: the timer's own transform (Tasks panel open) stays as it is.
+        const delta = oldRight - el.lastElementChild.getBoundingClientRect().right;
+        if (Math.abs(delta) > 0.5 && el.animate) {
+            el.animate([{ translate: `${delta}px 0` }, { translate: '0 0' }], { duration: 350, easing: 'cubic-bezier(0.22, 0.75, 0.3, 1)' });
+        }
+        // and the digits that changed (counted from the right: 10:00 → 9:59 is 0→9, 0→5, 0→9) move as usual
+        if (!animate) return;
+        for (let i = 1; i <= text.length; i++) {
+            const c = el.children[text.length - i];
+            const prev = prevText[prevText.length - i];
+            if (prev === undefined || prev === c.textContent) continue;
+            c.dataset.old = prev;
+            c.dataset.new = c.textContent;
+            c.classList.add(cls);
+        }
         return;
     }
-    const cls = DM_CLASSES[motion || clockMotion()];
-    const animate = !!cls && digitMotionOn() && !document.hidden;
     for (let i = 0; i < text.length; i++) {
         const c = cells[i];
         const prev = c.textContent;

@@ -37,12 +37,7 @@ const roomShownInv = new Set();
 let roomLastTrack = '';
 
 const roomLink = (code) => `${location.origin}/app.html?room=${code}`;
-function roomClock(ms) {
-    const s = Math.max(0, Math.floor(ms / 1000));
-    const h = Math.floor(s / 3600);
-    const m = Math.floor((s % 3600) / 60);
-    return h ? `${h}:${pad2(m)}:${pad2(s % 60)}` : `${pad2(m)}:${pad2(s % 60)}`;
-}
+const roomClock = (ms) => format(ms);   // the same timer format as everywhere (timer.js)
 
 // ---------- My state in the room: from my own timer ----------
 function roomMyState() {
@@ -69,7 +64,7 @@ function roomLine(p) {
     const now = Date.now();
     if (p.s === 'focus') return { cls: 'focus', text: roomClock(p.end - now) };
     if (p.s === 'flow') return { cls: 'focus', text: roomClock(now - p.from) };
-    if (p.s === 'break') return { cls: 'break', text: `Break ${roomClock(p.end - now).replace(/^0/, '')}` };
+    if (p.s === 'break') return { cls: 'break', text: `Break ${roomClock(p.end - now)}` };
     if (p.s === 'paused') return { cls: 'idle', text: 'Paused' };
     return { cls: 'idle', text: 'Ready' };
 }

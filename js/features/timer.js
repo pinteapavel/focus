@@ -36,10 +36,14 @@ function countRound() {
 }
 let remaining = duration();
 
+// The timer everywhere (Focus, Flow, Clean mode, miniplayer, tab title, rooms): no leading zero on the first unit:
+// 0:00, 5:33, 25:00, 1:05:12
 function format(ms) {
     const s = Math.max(0, Math.ceil(ms / 1000));
-    const m = Math.floor(s / 60);
-    return `${String(m).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+    const h = Math.floor(s / 3600);
+    const m = Math.floor(s / 60) % 60;
+    const ss = String(s % 60).padStart(2, '0');
+    return h ? `${h}:${String(m).padStart(2, '0')}:${ss}` : `${m}:${ss}`;
 }
 
 const hhmm = (t) => {
