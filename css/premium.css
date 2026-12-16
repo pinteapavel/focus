@@ -69,9 +69,9 @@
 :root[data-premium]:is([data-premium="obsidian"], [data-premium="molten"], [data-premium="frost"]) :is(#clock, #rt-main) * { color: transparent; }
 /* The digit that changes is drawn by two layers (digit-motion.js: ::before and ::after) that would take the transparent
    colour: during its 0.35 s they get a solid colour from the gradient */
-:root[data-premium="obsidian"] :is(#clock, #rt-main) .dm-go::before, :root[data-premium="obsidian"] :is(#clock, #rt-main) .dm-go::after, :root[data-premium="obsidian"] :is(#clock, #rt-main) .dm-sw::before, :root[data-premium="obsidian"] :is(#clock, #rt-main) .dm-sw::after { -webkit-text-fill-color: #e3d9fc; }
-:root[data-premium="molten"] :is(#clock, #rt-main) .dm-go::before, :root[data-premium="molten"] :is(#clock, #rt-main) .dm-go::after, :root[data-premium="molten"] :is(#clock, #rt-main) .dm-sw::before, :root[data-premium="molten"] :is(#clock, #rt-main) .dm-sw::after { -webkit-text-fill-color: #f0c46a; }
-:root[data-premium="frost"] :is(#clock, #rt-main) .dm-go::before, :root[data-premium="frost"] :is(#clock, #rt-main) .dm-go::after, :root[data-premium="frost"] :is(#clock, #rt-main) .dm-sw::before, :root[data-premium="frost"] :is(#clock, #rt-main) .dm-sw::after { -webkit-text-fill-color: #eef8ff; }
+:root[data-premium="obsidian"] :is(#clock, #rt-main) .dm-go::before, :root[data-premium="obsidian"] :is(#clock, #rt-main) .dm-go::after { -webkit-text-fill-color: #e3d9fc; }
+:root[data-premium="molten"] :is(#clock, #rt-main) .dm-go::before, :root[data-premium="molten"] :is(#clock, #rt-main) .dm-go::after { -webkit-text-fill-color: #f0c46a; }
+:root[data-premium="frost"] :is(#clock, #rt-main) .dm-go::before, :root[data-premium="frost"] :is(#clock, #rt-main) .dm-go::after { -webkit-text-fill-color: #eef8ff; }
 :root[data-premium] .progress { background: color-mix(in srgb, var(--pfx-glow) 19%, transparent); }
 :root[data-premium] .progress-bar { background: var(--pfx-glow); box-shadow: 0 0 12px var(--pfx-glow); }
 :root[data-premium="nacre"] .progress-bar { box-shadow: none; }
@@ -193,7 +193,7 @@
 .pr-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .pr-head .pr-note { margin-left: 0; color: var(--muted); }
 .plus-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; color: #f3d084; border: 1px solid #f3d08466; border-radius: 999px; font-size: 0.6rem; letter-spacing: 0.1em; text-transform: uppercase; }
-:root:is([data-theme="light"], [data-theme="paper"], [data-theme="vanilla"], [data-theme="olive"], [data-theme="butter"], [data-theme="lime"], [data-theme="lavender"], [data-theme="mint"], [data-theme="nacre"]) .plus-chip { color: #8a5a10; border-color: #8a5a1066; }
+:root:is([data-theme="light"], [data-theme="paper"], [data-theme="lavender"], [data-theme="mint"], [data-theme="nacre"]) .plus-chip { color: #8a5a10; border-color: #8a5a1066; }
 .pr-get, .plus-gold {
     padding: 6px 14px;
     background: linear-gradient(135deg, #fff3cf, #f0c46a 45%, #c9902f);

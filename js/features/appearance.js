@@ -33,8 +33,8 @@ if (!['off', 'on'].includes(ui.clockShadow)) ui.clockShadow = 'off';
 if (!['small', 'medium', 'large'].includes(ui.clockSize)) ui.clockSize = 'large';
 // Gradients › Slow motion: the gradient drifts very slowly (app.css, data-grad-motion). On by default.
 if (typeof ui.gradMotion !== 'boolean') ui.gradMotion = true;
-// Clock animation (digit-motion.js): Classic, Blur or Swipe. Blur, the effect the site always had, is the default.
-if (!['classic', 'blur', 'swipe'].includes(ui.clockMotion)) ui.clockMotion = 'blur';
+// Clock animation (digit-motion.js): Classic, Blur or Roll. Blur, the effect the site always had, is the default.
+if (!['classic', 'blur', 'roll'].includes(ui.clockMotion)) ui.clockMotion = 'blur';
 // Glass (css/glass.css): Off, Soft, Strong, on every theme. Until the person picks one, each device takes its own default:
 // Strong on a computer, Soft on a phone or small screen. A device that asks for less transparency always gets Off.
 const GLASS_LEVELS = ['off', 'soft', 'strong'];
@@ -56,9 +56,7 @@ if (!/^#[0-9a-f]{6}$/i.test(ui.accent)) ui.accent = DEFAULT_ACCENT;
 // Animated: the chosen video behind the site, with the colours of Dark (animated-theme.js). System left the list.
 // Premium (Clockus Plus, plus.js / premium-fx.js / premium.css): chosen only with Plus, or tried for 10 minutes
 const PREMIUM_THEMES = ['obsidian', 'nacre', 'molten', 'nebula', 'frost'];
-const THEMES = ['animated', 'dark', 'light', 'graphite', 'paper', 'blush', 'vanilla', 'olive', 'forest', 'deep-sea', 'plum', 'slate', 'butter', 'lime', 'sunrise', 'ocean', 'aurora', 'lavender', 'dusk', 'mint', ...PREMIUM_THEMES];
-// More colours: the second row of colour themes, shown with the switch next to "Colors" (or while one is active)
-const MORE_THEMES = ['plum', 'slate', 'butter', 'lime'];
+const THEMES = ['animated', 'dark', 'light', 'graphite', 'paper', 'sunrise', 'ocean', 'aurora', 'lavender', 'dusk', 'mint', ...PREMIUM_THEMES];
 // Gradients: the mesh gradient themes (app.css); the ones after the first row show with "Show all" (or while active)
 const GRAD_THEMES = ['sunrise', 'ocean', 'aurora', 'lavender', 'dusk', 'mint'];
 const MORE_GRADS = ['mint'];
@@ -67,15 +65,6 @@ const MORE_GRADS = ['mint'];
 // the text or the background colour, whichever stands out more where the accent is drawn: on the theme's own
 // background (so in practice the text colour).
 const THEME_COLORS = {
-    blush: ['#7b3b4b', '#dfd4d8'],
-    vanilla: ['#f0e7d5', '#212842'],
-    olive: ['#d2db76', '#2d371d'],
-    forest: ['#00311f', '#fff7e6'],
-    'deep-sea': ['#156874', '#ede6e6'],
-    plum: ['#37192c', '#fff3e5'],
-    slate: ['#40434e', '#f8f4ef'],
-    butter: ['#ffedab', '#301c1b'],
-    lime: ['#b8e548', '#30343f'],
     sunrise: ['#f4a09a', '#ffffff'],
     ocean: ['#0d2d5e', '#ffffff'],
     aurora: ['#0b1026', '#ffffff'],
@@ -83,14 +72,9 @@ const THEME_COLORS = {
     dusk: ['#2a1530', '#fff1e6'],
     mint: ['#c4eee0', '#163a34']
 };
-// Vanilla got new colours (Version 33): an accent still on its old default follows the new one
-if (ui.theme === 'vanilla' && ui.accent.toLowerCase() === '#282b4a') ui.accent = THEME_COLORS.vanilla[1];
-
-// Wine became Blush and Electric Blue became Deep Sea; Forest kept its name but got new colours.
-// A saved old name moves to the new one; an accent still on the old theme's default follows the new default
-// (an accent you chose yourself stays). Also used for settings that arrive from another device (sync.js).
-// System left the Classic row: a saved System becomes Dark, the accent stays.
-const THEME_RENAMED = { wine: ['blush', '#f5ebd0'], 'electric-blue': ['deep-sea', '#edf1f5'], forest: ['forest', '#e0ffc2'], system: ['dark', null] };
+// A saved theme that no longer exists becomes Dark and the accent stays; also used for settings from another device (sync.js).
+// The Colors row (Blush, Vanilla, Olive, Forest, Deep Sea, Plum, Slate, Butter, Lime) and its old names were removed: they become Dark.
+const THEME_RENAMED = Object.fromEntries(['wine', 'electric-blue', 'system', 'blush', 'vanilla', 'olive', 'forest', 'deep-sea', 'plum', 'slate', 'butter', 'lime'].map((t) => [t, ['dark', null]]));
 function migrateTheme(u) {
     const old = THEME_RENAMED[u.theme];
     if (!old) return false;
@@ -130,7 +114,6 @@ if (!BACKGROUNDS.includes(ui.bg)) ui.bg = 'solid';
 
 const themeTiles = document.querySelectorAll('[data-theme-choice]');
 const themesBox = document.querySelector('.set-themes');
-const moreSwitches = [$('more-colors-switch'), $('more-colors-phone')];
 const moreGradSwitches = [$('more-grads-switch'), $('more-grads-phone')];
 const gradMotionSwitch = $('grad-motion-switch');
 const fontTiles = document.querySelectorAll('[data-font-choice]');
@@ -220,10 +203,6 @@ function applyUi() {
         root.style.setProperty('--clock-weight', String(w));
     }
     animationsSwitch.checked = ui.animations;
-    themesBox.classList.toggle('more', !!ui.moreColors || MORE_THEMES.includes(ui.theme));
-    moreSwitches.forEach((s) => { s.checked = !!ui.moreColors; });
-    // the real themes on the hidden row (Coming soon places have no data-theme-choice)
-    $('more-colors-text').textContent = ui.moreColors ? 'Show less' : `${themesBox.querySelectorAll('.set-more-tile[data-theme-choice]').length} more`;
     themesBox.classList.toggle('more-grads', !!ui.moreGrads || MORE_GRADS.includes(ui.theme));
     moreGradSwitches.forEach((s) => { s.checked = !!ui.moreGrads; });
     $('more-grads-text').textContent = ui.moreGrads ? 'Show less' : `${themesBox.querySelectorAll('.set-grad-more').length} more`;
@@ -284,7 +263,6 @@ secondsSwitch.addEventListener('change', () => changeUi('seconds', secondsSwitch
 textWeightRange.addEventListener('input', () => changeUi('textWeight', TEXT_WEIGHTS[Number(textWeightRange.value)]));
 weightRange.addEventListener('input', () => changeUi('weights', { ...ui.weights, [ui.font]: FONT_WEIGHTS[ui.font][Number(weightRange.value)] }));
 animationsSwitch.addEventListener('change', () => changeUi('animations', animationsSwitch.checked));
-moreSwitches.forEach((s) => s.addEventListener('change', () => changeUi('moreColors', s.checked)));
 moreGradSwitches.forEach((s) => s.addEventListener('change', () => changeUi('moreGrads', s.checked)));
 gradMotionSwitch.addEventListener('change', () => changeUi('gradMotion', gradMotionSwitch.checked));
 swatchBtns.forEach((b) => b.addEventListener('click', () => changeUi('accent', b.dataset.color)));

@@ -457,15 +457,8 @@ kbd + kbd { margin-left: -4px; }
 .an-d i + i { animation-delay: -2s; }
 .an-classic i { animation-name: an-classic; animation-timing-function: step-end; }
 .an-blur i { animation-name: an-blur; }
-.an-swipe i { animation-name: an-swipe; animation-timing-function: ease-in-out; }
 @keyframes an-classic { 0% { opacity: 1; } 50%, 100% { opacity: 0; } }
 @keyframes an-blur { 0% { opacity: 0; filter: blur(8px); } 12%, 50% { opacity: 1; filter: blur(0); } 50.01%, 100% { opacity: 0; } }
-@keyframes an-swipe {
-    0% { opacity: 1; transform: translateY(-100%); }
-    8%, 50% { opacity: 1; transform: translateY(0); }
-    58%, 99% { opacity: 1; transform: translateY(100%); }
-    100% { opacity: 0; transform: translateY(100%); }
-}
 
 /* ---------- Themes: groups, and the gradients made in CSS (the same meshes and grain as the app) ---------- */
 .group-title { display: flex; align-items: center; gap: 10px; margin: 28px 0 12px; font-size: 0.625rem; letter-spacing: 0.12em; color: var(--muted); }

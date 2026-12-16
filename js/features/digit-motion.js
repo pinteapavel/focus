@@ -2,15 +2,89 @@
 // Settings → Appearance → Clock animation (ui.clockMotion):
 //   classic: no effect, the digit changes instantly
 //   blur (default): the new digit comes in blurred and sharpens; the old one blurs and fades at the same moment, in the same place
-//   swipe: a rolling counter; the old digit drops one digit height and fades, the new one drops in from one digit height above
+//   roll: each changing column is a vertical strip that rolls down like an odometer (a few digits fly past on a bigger jump),
+//         blurred only vertically (SVG feGaussianBlur "0 N", strongest mid-move), a small spring at the stop; columns start
+//         40 ms apart, right to left; ~350 ms
 // With Animations off, or when the device asks for reduced motion, digits change instantly.
 // Loaded as a classic script (shared global scope). Load order is set in app.html.
 
 const dmReduceMq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
 const digitMotionOn = () => ui.animations && !(dmReduceMq && dmReduceMq.matches);
-const CLOCK_MOTIONS = ['classic', 'blur', 'swipe'];
+const CLOCK_MOTIONS = ['classic', 'blur', 'roll'];
 const clockMotion = () => (CLOCK_MOTIONS.includes(ui.clockMotion) ? ui.clockMotion : 'blur');
-const DM_CLASSES = { blur: 'dm-go', swipe: 'dm-sw' };
+const DM_CLASSES = { blur: 'dm-go', roll: 'dm-rl' };
+
+// ---------- Roll ----------
+const ROLL_MS = 310, ROLL_STAGGER = 40, ROLL_OVERSHOOT = 0.08;   // 310 + one 40 ms step per column to the left
+let rollSeq = 0, rollSvg = null;
+function rollFilter() {
+    // One feGaussianBlur per running column (stdDeviation "0 N": vertical only), made on first use and reused
+    if (!rollSvg) {
+        rollSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        rollSvg.setAttribute('width', '0'); rollSvg.setAttribute('height', '0');
+        rollSvg.setAttribute('aria-hidden', 'true'); rollSvg.style.position = 'absolute';
+        document.body.appendChild(rollSvg);
+    }
+    const id = 'dm-rb-' + (rollSeq++ % 24);
+    let f = rollSvg.querySelector('#' + id);
+    if (!f) {
+        f = document.createElementNS('http://www.w3.org/2000/svg', 'filter');
+        f.id = id;
+        f.setAttribute('x', '0'); f.setAttribute('width', '1'); f.setAttribute('y', '-0.2'); f.setAttribute('height', '1.4');
+        f.appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'feGaussianBlur'));
+        rollSvg.appendChild(f);
+    }
+    return f;
+}
+// The characters on the strip, top to bottom: the new one first, the old one last, so rolling down shows
+// the new one coming from above. Digits count through the shorter way round the dial (at most 5 steps).
+function rollChars(from, to) {
+    if (!/^\d$/.test(from) || !/^\d$/.test(to)) return [to, from];
+    const a = Number(from), b = Number(to);
+    const up = (b - a + 10) % 10;
+    const steps = up <= 5 ? up : 10 - up;
+    const list = [];
+    for (let k = 0; k <= steps; k++) list.push(String((up <= 5 ? b - k + 10 : b + k) % 10));
+    return list;
+}
+function stopRoll(c) {
+    if (c.dmRoll) { c.dmRoll.cancel(); c.dmRoll = null; }
+    const old = c.querySelector(':scope > .dm-strip');
+    if (old) old.remove();
+    c.classList.remove('dm-rl');
+}
+function rollCell(c, from, to, col) {
+    stopRoll(c);
+    if (!c.animate) return;
+    const chars = rollChars(from, to);
+    const n = chars.length;
+    const strip = document.createElement('span');
+    strip.className = 'dm-strip';
+    strip.setAttribute('aria-hidden', 'true');
+    for (const ch of chars) { const i = document.createElement('i'); i.dataset.c = ch; strip.appendChild(i); }   // drawn by CSS: textContent stays the clock text
+    c.appendChild(strip);
+    c.classList.add('dm-rl');
+    const filter = rollFilter();
+    const blur = filter.firstChild;
+    strip.style.filter = `url(#${filter.id})`;
+    const peak = parseFloat(getComputedStyle(c).fontSize) * 0.1 * (1 + (n - 2) * 0.2);
+    const item = 100 / n;   // one character, in % of the strip
+    const delay = col * ROLL_STAGGER;
+    const anim = strip.animate([
+        { transform: `translateY(${-item * (n - 1)}%)`, easing: 'cubic-bezier(0.5, 0, 0.3, 1)' },
+        { transform: `translateY(${item * ROLL_OVERSHOOT}%)`, offset: 0.72, easing: 'ease-in-out' },
+        { transform: 'translateY(0)' }
+    ], { duration: ROLL_MS, delay, fill: 'both' });
+    c.dmRoll = anim;
+    const tick = () => {
+        if (c.dmRoll !== anim) return;
+        const t = (anim.currentTime - delay) / (ROLL_MS * 0.72);   // 0 → 1 over the move itself, 1 after it
+        blur.setAttribute('stdDeviation', `0 ${t > 0 && t < 1 ? (peak * Math.sin(Math.PI * t)).toFixed(2) : 0}`);
+        requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+    anim.onfinish = () => { if (c.dmRoll === anim) stopRoll(c); };
+}
 
 // Writes `text` into `el`, one span per character. The element's textContent always stays exactly `text`
 // (the old digit is drawn by CSS from data-old), so whatever reads the clock text keeps working.
@@ -45,6 +119,7 @@ function setDigits(el, text, motion) {
             const c = el.children[text.length - i];
             const prev = prevText[prevText.length - i];
             if (prev === undefined || prev === c.textContent) continue;
+            if (cls === 'dm-rl') { rollCell(c, prev, c.textContent, i - 1); continue; }
             c.dataset.old = prev;
             c.dataset.new = c.textContent;
             c.classList.add(cls);
@@ -56,8 +131,10 @@ function setDigits(el, text, motion) {
         const prev = c.textContent;
         if (prev === text[i]) continue;
         c.textContent = text[i];
-        c.classList.remove('dm-go', 'dm-sw');
+        c.classList.remove('dm-go');
+        stopRoll(c);
         if (!animate) continue;
+        if (cls === 'dm-rl') { rollCell(c, prev, text[i], text.length - 1 - i); continue; }
         c.dataset.old = prev;
         c.dataset.new = text[i];
         void c.offsetWidth;   // restart the animation if the digit changed again before it ended
@@ -69,10 +146,9 @@ document.addEventListener('animationend', (e) => {
     const c = e.target;
     if (!c.classList || e.pseudoElement) return;
     if (e.animationName === 'dm-hold') c.classList.remove('dm-go');
-    if (e.animationName === 'dm-sw-hold') c.classList.remove('dm-sw');
 });
 
-// ---------- Settings → Appearance → Clock animation: the three previews change a digit by themselves ----------
+// ---------- Settings → Appearance → Clock animation: the previews change a digit by themselves ----------
 // They only tick while Settings is open and the page is visible.
 // The cards of Settings › Clock on a wide screen show "24:1" + the digit (data-pre) and change every 2 seconds.
 const moNums = document.querySelectorAll('.mo-num[data-mo]:not([data-pre])');

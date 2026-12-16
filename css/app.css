@@ -20,7 +20,7 @@
     color-scheme: dark;
 }
 
-:root:is([data-theme="light"], [data-theme="paper"], [data-theme="vanilla"], [data-theme="olive"], [data-theme="butter"], [data-theme="lime"], [data-theme="lavender"], [data-theme="mint"]) {
+:root:is([data-theme="light"], [data-theme="paper"], [data-theme="lavender"], [data-theme="mint"]) {
     --bg: #fff;
     --text: #111;
     --muted: #6b6b6b;   /* 5.3:1 on white, 4.9:1 on the slightly darker panels and fields */
@@ -420,32 +420,27 @@ body[data-mode="break"] .clock { color: var(--muted); }
 @keyframes dm-hold { from { opacity: 1; } to { opacity: 1; } }
 @keyframes dm-in { from { opacity: 0; filter: blur(0.06em); } to { opacity: 1; filter: blur(0); } }
 @keyframes dm-out { from { opacity: 1; filter: blur(0); } to { opacity: 0; filter: blur(0.06em); } }
-.dm { white-space: pre; }   /* a space in the countdown ("5h 42m") keeps its width inside its own cell */
+.dm { white-space: pre; }
 
-/* Swipe: a rolling counter, always downward. Each cell is clipped a little above and below the digit (clip-path,
-   so the line keeps its baseline) and never over its neighbours. Old and new move by one digit height with the
-   same ease-out curve, so they stay exactly one digit height apart. 0.2 s. */
-.dm-sw {
+/* Roll (digit-motion.js): the cell is clipped to its own box (a little above and below); inside it a vertical strip
+   of characters, one line each, rolls down. The characters are drawn with ::before so the clock's text stays exact.
+   Tabular digits keep every column the same width, so nothing moves sideways. */
+.dm-rl {
     -webkit-text-fill-color: transparent;
     clip-path: inset(-0.08em -0.03em);
-    animation: dm-sw-hold 0.2s linear;
 }
-.dm-sw::before,
-.dm-sw::after {
+.dm-strip {
     position: absolute;
     left: 0;
     top: 0;
     width: 100%;
-    text-align: center;
     -webkit-text-fill-color: currentColor;
     pointer-events: none;
-    will-change: transform, opacity;
+    will-change: transform, filter;
+    font-variant-numeric: tabular-nums;
 }
-.dm-sw::before { content: attr(data-old); animation: dm-sw-out 0.2s cubic-bezier(0.22, 0.75, 0.3, 1) forwards; }
-.dm-sw::after { content: attr(data-new); animation: dm-sw-in 0.2s cubic-bezier(0.22, 0.75, 0.3, 1) both; }
-@keyframes dm-sw-hold { from { opacity: 1; } to { opacity: 1; } }
-@keyframes dm-sw-in { from { transform: translateY(-100%); opacity: 0.15; filter: blur(0.025em); } to { transform: none; opacity: 1; filter: blur(0); } }
-@keyframes dm-sw-out { from { transform: none; opacity: 1; filter: blur(0); } to { transform: translateY(100%); opacity: 0; filter: blur(0.025em); } }
+.dm-strip i { display: block; font-style: normal; text-align: center; white-space: pre; }
+.dm-strip i::before { content: attr(data-c); }   /* a space in the countdown ("5h 42m") keeps its width inside its own cell */
 
 .rt-ampm {
     margin-left: 0.6em;
@@ -1003,7 +998,7 @@ kbd {
 .l2 { background: var(--p2); }
 .l3 { background: var(--p3); }
 .l4 { background: var(--p4); }
-:root:is([data-theme="light"], [data-theme="paper"], [data-theme="vanilla"], [data-theme="olive"], [data-theme="butter"], [data-theme="lime"], [data-theme="lavender"], [data-theme="mint"]) .l0 { box-shadow: inset 0 0 0 1px var(--line-strong); }
+:root:is([data-theme="light"], [data-theme="paper"], [data-theme="lavender"], [data-theme="mint"]) .l0 { box-shadow: inset 0 0 0 1px var(--line-strong); }
 
 .map-box { position: relative; margin-top: 16px; }
 .map-wrap { overflow-x: auto; padding-bottom: 4px; }
@@ -1172,9 +1167,9 @@ kbd {
 .flame { flex: none; fill: var(--p3); stroke: var(--p1); }
 .flame.risk { fill: none; stroke: var(--p3); stroke-dasharray: 3 2.5; }
 .flame.out { fill: none; stroke: var(--line-strong); }
-:root:is([data-theme="light"], [data-theme="paper"], [data-theme="vanilla"], [data-theme="olive"], [data-theme="butter"], [data-theme="lime"], [data-theme="lavender"], [data-theme="mint"]) .flame { stroke: var(--p4); }
-:root:is([data-theme="light"], [data-theme="paper"], [data-theme="vanilla"], [data-theme="olive"], [data-theme="butter"], [data-theme="lime"], [data-theme="lavender"], [data-theme="mint"]) .flame.risk { stroke: var(--p3); }
-:root:is([data-theme="light"], [data-theme="paper"], [data-theme="vanilla"], [data-theme="olive"], [data-theme="butter"], [data-theme="lime"], [data-theme="lavender"], [data-theme="mint"]) .flame.out { stroke: var(--line-strong); }
+:root:is([data-theme="light"], [data-theme="paper"], [data-theme="lavender"], [data-theme="mint"]) .flame { stroke: var(--p4); }
+:root:is([data-theme="light"], [data-theme="paper"], [data-theme="lavender"], [data-theme="mint"]) .flame.risk { stroke: var(--p3); }
+:root:is([data-theme="light"], [data-theme="paper"], [data-theme="lavender"], [data-theme="mint"]) .flame.out { stroke: var(--line-strong); }
 
 .streak-dots {
     display: flex;
@@ -1371,7 +1366,7 @@ body.clean.show-exit .clean-btn { opacity: 0.85; pointer-events: auto; }
 
 /* ---------- Task days (To do list) ---------- */
 :root { --cal-acc: var(--p3); }
-:root:is([data-theme="light"], [data-theme="paper"], [data-theme="vanilla"], [data-theme="olive"], [data-theme="butter"], [data-theme="lime"], [data-theme="lavender"], [data-theme="mint"]) { --cal-acc: var(--p4); }
+:root:is([data-theme="light"], [data-theme="paper"], [data-theme="lavender"], [data-theme="mint"]) { --cal-acc: var(--p4); }
 
 .todo-main {
     flex: 1;
@@ -1687,7 +1682,7 @@ body.clean.show-exit .clean-btn { opacity: 0.85; pointer-events: auto; }
 .gw-bar.now { background: var(--cal-acc); opacity: 0.55; }
 .gw-bar.rest { background: var(--line-strong); }
 .gw-bar.empty { height: 10px; background: none; border: 1px dashed var(--line-strong); border-radius: 6px; }
-:root:is([data-theme="light"], [data-theme="paper"], [data-theme="vanilla"], [data-theme="olive"], [data-theme="butter"], [data-theme="lime"], [data-theme="lavender"], [data-theme="mint"]) .gw-bar.low { background: var(--p2); }
+:root:is([data-theme="light"], [data-theme="paper"], [data-theme="lavender"], [data-theme="mint"]) .gw-bar.low { background: var(--p2); }
 .gw-day { font-size: 0.7rem; color: var(--muted); }
 .gw-col.today .gw-day { color: var(--text); font-weight: var(--w-hi); }
 
@@ -1919,7 +1914,7 @@ body.modal-open { overflow: hidden; }
     color-scheme: light;
 }
 
-/* ---------- Colour themes: Blush, Vanilla, Olive, Forest, Deep Sea ----------
+/* ---------- Classic and gradient theme colours ----------
    A solid background and a text colour; borders, panels and hovers are the text colour with transparency.
    [data-bg] is always "solid" now (the background comes only from the theme).
    Each theme's two colours are set once here (--th-*), and the page, the Settings card and its two dots all read them. */
@@ -1928,15 +1923,6 @@ body.modal-open { overflow: hidden; }
     --th-light-bg: #fff; --th-light-text: #111;
     --th-graphite-bg: #1c1c1e; --th-graphite-text: #f2f2f2;
     --th-paper-bg: #f4efe6; --th-paper-text: #2a2620;
-    --th-blush-bg: #7b3b4b; --th-blush-text: #dfd4d8;          /* Raspberry Wine, Blush Breeze */
-    --th-vanilla-bg: #f0e7d5; --th-vanilla-text: #212842;
-    --th-olive-bg: #d2db76; --th-olive-text: #2d371d;
-    --th-forest-bg: #00311f; --th-forest-text: #fff7e6;        /* Pine, Beige */
-    --th-deep-sea-bg: #156874; --th-deep-sea-text: #ede6e6;    /* Deep Sea, Steam */
-    --th-plum-bg: #37192c; --th-plum-text: #fff3e5;
-    --th-slate-bg: #40434e; --th-slate-text: #f8f4ef;
-    --th-butter-bg: #ffedab; --th-butter-text: #301c1b;
-    --th-lime-bg: #b8e548; --th-lime-text: #30343f;
     /* Gradients: the base colour and the text colour, and the mesh over the base (layered radial gradients) */
     --th-sunrise-bg: #f4a09a; --th-sunrise-text: #ffffff;
     --th-sunrise-mesh: radial-gradient(at 15% 20%, #ffb38a 0, transparent 55%), radial-gradient(at 85% 30%, #f58fb0 0, transparent 55%), radial-gradient(at 50% 100%, #c86fa8 0, transparent 60%);
@@ -1953,15 +1939,6 @@ body.modal-open { overflow: hidden; }
     /* A fine grain over the gradients, against banding (blended as overlay) */
     --grad-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.175'/%3E%3C/svg%3E");
 }
-:root[data-theme="blush"][data-bg] { --bg: var(--th-blush-bg); --text: var(--th-blush-text); color-scheme: dark; }
-:root[data-theme="vanilla"][data-bg] { --bg: var(--th-vanilla-bg); --text: var(--th-vanilla-text); color-scheme: light; }
-:root[data-theme="olive"][data-bg] { --bg: var(--th-olive-bg); --text: var(--th-olive-text); color-scheme: light; }
-:root[data-theme="forest"][data-bg] { --bg: var(--th-forest-bg); --text: var(--th-forest-text); color-scheme: dark; }
-:root[data-theme="deep-sea"][data-bg] { --bg: var(--th-deep-sea-bg); --text: var(--th-deep-sea-text); color-scheme: dark; }
-:root[data-theme="plum"][data-bg] { --bg: var(--th-plum-bg); --text: var(--th-plum-text); color-scheme: dark; }
-:root[data-theme="slate"][data-bg] { --bg: var(--th-slate-bg); --text: var(--th-slate-text); color-scheme: dark; }
-:root[data-theme="butter"][data-bg] { --bg: var(--th-butter-bg); --text: var(--th-butter-text); color-scheme: light; }
-:root[data-theme="lime"][data-bg] { --bg: var(--th-lime-bg); --text: var(--th-lime-text); color-scheme: light; }
 :root[data-theme="sunrise"][data-bg] { --bg: var(--th-sunrise-bg); --text: var(--th-sunrise-text); --mesh: var(--th-sunrise-mesh); color-scheme: dark; }
 :root[data-theme="ocean"][data-bg] { --bg: var(--th-ocean-bg); --text: var(--th-ocean-text); --mesh: var(--th-ocean-mesh); color-scheme: dark; }
 :root[data-theme="aurora"][data-bg] { --bg: var(--th-aurora-bg); --text: var(--th-aurora-text); --mesh: var(--th-aurora-mesh); color-scheme: dark; }
@@ -1969,7 +1946,7 @@ body.modal-open { overflow: hidden; }
 :root[data-theme="dusk"][data-bg] { --bg: var(--th-dusk-bg); --text: var(--th-dusk-text); --mesh: var(--th-dusk-mesh); color-scheme: dark; }
 :root[data-theme="mint"][data-bg] { --bg: var(--th-mint-bg); --text: var(--th-mint-text); --mesh: var(--th-mint-mesh); color-scheme: light; }
 
-:root:is([data-theme="blush"], [data-theme="vanilla"], [data-theme="olive"], [data-theme="forest"], [data-theme="deep-sea"], [data-theme="plum"], [data-theme="slate"], [data-theme="butter"], [data-theme="lime"], [data-theme="sunrise"], [data-theme="ocean"], [data-theme="aurora"], [data-theme="lavender"], [data-theme="dusk"], [data-theme="mint"])[data-bg] {
+:root:is([data-theme="sunrise"], [data-theme="ocean"], [data-theme="aurora"], [data-theme="lavender"], [data-theme="dusk"], [data-theme="mint"])[data-bg] {
     --muted: color-mix(in srgb, var(--text) 64%, var(--bg));
     --line: color-mix(in srgb, var(--text) 16%, transparent);
     --line-strong: color-mix(in srgb, var(--text) 38%, transparent);
@@ -1980,14 +1957,10 @@ body.modal-open { overflow: hidden; }
     --cal-acc: var(--p4);            /* the accent itself (by default the text colour) */
 }
 /* Grey text at least 4.5:1 on each theme (on its background and on its glass): more of the text colour where needed */
-:root[data-theme="blush"][data-bg] { --muted: var(--text); }   /* the text itself is only ~5:1 here */
-:root[data-theme="vanilla"][data-bg] { --muted: color-mix(in srgb, var(--text) 80%, var(--bg)); }
-:root[data-theme="olive"][data-bg] { --muted: color-mix(in srgb, var(--text) 88%, var(--bg)); }
-:root[data-theme="deep-sea"][data-bg] { --muted: var(--text); }   /* the text itself is only ~5:1 here */
 :root:is([data-theme="sunrise"], [data-theme="ocean"], [data-theme="aurora"], [data-theme="dusk"])[data-bg] { --muted: var(--text); }   /* white text on the bright parts of the gradient: no lighter grey */
-:root:is([data-theme="slate"], [data-theme="butter"], [data-theme="lime"], [data-theme="lavender"], [data-theme="mint"])[data-bg] { --muted: color-mix(in srgb, var(--text) 80%, var(--bg)); }
+:root:is([data-theme="lavender"], [data-theme="mint"])[data-bg] { --muted: color-mix(in srgb, var(--text) 80%, var(--bg)); }
 
-:root:is([data-theme="blush"], [data-theme="vanilla"], [data-theme="olive"], [data-theme="forest"], [data-theme="deep-sea"], [data-theme="plum"], [data-theme="slate"], [data-theme="butter"], [data-theme="lime"], [data-theme="sunrise"], [data-theme="ocean"], [data-theme="aurora"], [data-theme="lavender"], [data-theme="dusk"], [data-theme="mint"])[data-bg] body {
+:root:is([data-theme="sunrise"], [data-theme="ocean"], [data-theme="aurora"], [data-theme="lavender"], [data-theme="dusk"], [data-theme="mint"])[data-bg] body {
     background: var(--bg);
 }
 
@@ -2011,10 +1984,10 @@ body.modal-open { overflow: hidden; }
 }
 
 /* Text and icons drawn on the accent take the background colour, so they stay readable on a text-coloured accent */
-:root:is([data-theme="blush"], [data-theme="vanilla"], [data-theme="olive"], [data-theme="forest"], [data-theme="deep-sea"], [data-theme="plum"], [data-theme="slate"], [data-theme="butter"], [data-theme="lime"], [data-theme="sunrise"], [data-theme="ocean"], [data-theme="aurora"], [data-theme="lavender"], [data-theme="dusk"], [data-theme="mint"]) :is(.cal-cell.today .cal-num, .avatar-btn.signed, .ge-day.on, .set-avatar, .gs-dot svg) {
+:root:is([data-theme="sunrise"], [data-theme="ocean"], [data-theme="aurora"], [data-theme="lavender"], [data-theme="dusk"], [data-theme="mint"]) :is(.cal-cell.today .cal-num, .avatar-btn.signed, .ge-day.on, .set-avatar, .gs-dot svg) {
     color: var(--on-acc, var(--bg));
 }
-:root:is([data-theme="blush"], [data-theme="vanilla"], [data-theme="olive"], [data-theme="forest"], [data-theme="deep-sea"], [data-theme="plum"], [data-theme="slate"], [data-theme="butter"], [data-theme="lime"], [data-theme="sunrise"], [data-theme="ocean"], [data-theme="aurora"], [data-theme="lavender"], [data-theme="dusk"], [data-theme="mint"]) .set-toggle:checked::after { background: var(--bg); }
+:root:is([data-theme="sunrise"], [data-theme="ocean"], [data-theme="aurora"], [data-theme="lavender"], [data-theme="dusk"], [data-theme="mint"]) .set-toggle:checked::after { background: var(--bg); }
 
 /* ---------- Settings tab ---------- */
 .settings-container {
@@ -2143,15 +2116,6 @@ body.modal-open { overflow: hidden; }
 [data-theme-choice="light"] { --tb: var(--th-light-bg); --tt: var(--th-light-text); }
 [data-theme-choice="graphite"] { --tb: var(--th-graphite-bg); --tt: var(--th-graphite-text); }
 [data-theme-choice="paper"] { --tb: var(--th-paper-bg); --tt: var(--th-paper-text); }
-[data-theme-choice="blush"] { --tb: var(--th-blush-bg); --tt: var(--th-blush-text); }
-[data-theme-choice="vanilla"] { --tb: var(--th-vanilla-bg); --tt: var(--th-vanilla-text); }
-[data-theme-choice="olive"] { --tb: var(--th-olive-bg); --tt: var(--th-olive-text); }
-[data-theme-choice="forest"] { --tb: var(--th-forest-bg); --tt: var(--th-forest-text); }
-[data-theme-choice="deep-sea"] { --tb: var(--th-deep-sea-bg); --tt: var(--th-deep-sea-text); }
-[data-theme-choice="plum"] { --tb: var(--th-plum-bg); --tt: var(--th-plum-text); }
-[data-theme-choice="slate"] { --tb: var(--th-slate-bg); --tt: var(--th-slate-text); }
-[data-theme-choice="butter"] { --tb: var(--th-butter-bg); --tt: var(--th-butter-text); }
-[data-theme-choice="lime"] { --tb: var(--th-lime-bg); --tt: var(--th-lime-text); }
 [data-theme-choice="sunrise"] { --tb: var(--th-sunrise-bg); --tt: var(--th-sunrise-text); --mesh: var(--th-sunrise-mesh); }
 [data-theme-choice="ocean"] { --tb: var(--th-ocean-bg); --tt: var(--th-ocean-text); --mesh: var(--th-ocean-mesh); }
 [data-theme-choice="aurora"] { --tb: var(--th-aurora-bg); --tt: var(--th-aurora-text); --mesh: var(--th-aurora-mesh); }
@@ -2368,8 +2332,7 @@ body.modal-open { overflow: hidden; }
 /* Red words: a red that reads at 4.5:1 on each kind of background (the red of borders and fills stays #e5484d) */
 :root { --danger-text: #ff8a8d; }
 :root[data-theme="animated"] { --danger-text: #ffb0b2; }
-:root:is([data-theme="light"], [data-theme="paper"], [data-theme="vanilla"], [data-theme="olive"], [data-theme="butter"], [data-theme="lime"], [data-theme="lavender"], [data-theme="mint"]) { --danger-text: #951a1f; }
-:root:is([data-theme="blush"], [data-theme="forest"], [data-theme="deep-sea"], [data-theme="plum"], [data-theme="slate"]) { --danger-text: var(--text); }
+:root:is([data-theme="light"], [data-theme="paper"], [data-theme="lavender"], [data-theme="mint"]) { --danger-text: #951a1f; }
 .set-danger-title { padding-top: 14px; font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--danger-text); }
 .set-danger .set-row { padding: 14px 0 16px; }
 .set-danger-btn { flex: none; border-color: color-mix(in srgb, var(--danger) 70%, transparent); color: var(--danger-text); }
@@ -2973,7 +2936,7 @@ body:not([data-tab="focus"]) .tn-panel { display: none; }
     --home-fill: color-mix(in srgb, var(--text) 4%, transparent);
     --home-border: color-mix(in srgb, var(--text) 13%, transparent);
 }
-:root:is([data-theme="light"], [data-theme="paper"], [data-theme="vanilla"], [data-theme="olive"], [data-theme="butter"], [data-theme="lime"], [data-theme="lavender"], [data-theme="mint"]) { --home-icon: var(--home-acc); }
+:root:is([data-theme="light"], [data-theme="paper"], [data-theme="lavender"], [data-theme="mint"]) { --home-icon: var(--home-acc); }
 
 .rt-date,
 .home-container { display: none; }
@@ -3210,7 +3173,7 @@ body.home-aes .nav { background: rgba(255, 255, 255, 0.06); }
     body.home-aes .nav { background: rgba(5, 5, 10, 0.55); }
 }
 
-/* ---------- Settings › Appearance: the themes in two rows, Classic and Colors ---------- */
+/* ---------- Settings › Appearance: the theme rows ---------- */
 .set-themes {
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -3260,7 +3223,7 @@ body.home-aes .nav { background: rgba(255, 255, 255, 0.06); }
     mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 11px no-repeat;
 }
 /* Colour themes: the accent is the text colour, so the check takes the background colour */
-:root:is([data-theme="blush"], [data-theme="vanilla"], [data-theme="olive"], [data-theme="forest"], [data-theme="deep-sea"], [data-theme="plum"], [data-theme="slate"], [data-theme="butter"], [data-theme="lime"], [data-theme="sunrise"], [data-theme="ocean"], [data-theme="aurora"], [data-theme="lavender"], [data-theme="dusk"], [data-theme="mint"]) :is(.set-themes, .set-anim) .set-tile.on .set-prev::before { background: var(--bg); }
+:root:is([data-theme="sunrise"], [data-theme="ocean"], [data-theme="aurora"], [data-theme="lavender"], [data-theme="dusk"], [data-theme="mint"]) :is(.set-themes, .set-anim) .set-tile.on .set-prev::before { background: var(--bg); }
 
 /* Phone: two cards per row, same order, same check */
 @media (max-width: 700px) {
@@ -3269,8 +3232,7 @@ body.home-aes .nav { background: rgba(255, 255, 255, 0.06); }
     .set-themes .set-prev { font-size: 1.15rem; }
 }
 
-/* More colours (appearance.js): a small switch next to "Colors" shows a second row, Plum, Slate, Butter, Lime and
-   one Coming soon place. The row also shows while one of its themes is the active one. */
+/* "Show all" switch next to Gradients (appearance.js) */
 .set-more {
     display: inline-flex;
     align-items: center;
@@ -3286,9 +3248,6 @@ body.home-aes .nav { background: rgba(255, 255, 255, 0.06); }
 .set-toggle.sm::after { top: 2px; left: 2px; width: 13px; height: 13px; }
 .set-toggle.sm:checked::after { transform: translateX(13px); }
 .set-more-row { display: none; }
-.set-themes:not(.more) .set-more-tile { display: none; }
-.set-themes.more .set-more-tile { animation: set-more-in 0.3s ease-out both; }
-:root[data-animations="off"] .set-themes .set-more-tile { animation: none; }
 @keyframes set-more-in { from { opacity: 0; transform: translateY(-6px); } }
 .set-new {
     flex: none;
@@ -3352,7 +3311,6 @@ body.home-aes .nav { background: rgba(255, 255, 255, 0.06); }
 .set-panel :is(.set-themes, .set-anim) .set-tile.on .set-tile-name { font-weight: 600; color: var(--text); }
 /* A chip: only its row (not while searching, when every match shows) */
 .settings-container:not(.searching) .set-panel[data-theme-row="classic"] [data-group]:not([data-group="classic"]),
-.settings-container:not(.searching) .set-panel[data-theme-row="colors"] [data-group]:not([data-group="colors"]),
 .settings-container:not(.searching) .set-panel[data-theme-row="gradients"] [data-group]:not([data-group="gradients"]),
 .settings-container:not(.searching) .set-panel[data-theme-row="animated"] [data-group]:not([data-group="animated"]),
 .settings-container:not(.searching) .set-panel[data-theme-row="christmas"] [data-group]:not([data-group="christmas"]) { display: none; }
@@ -3644,7 +3602,7 @@ body { padding-left: max(20px, env(safe-area-inset-left)); padding-right: max(20
     --cd-fill: #c23b61;
     --cd-red: #ff6b6b;
 }
-:root:is([data-theme="light"], [data-theme="paper"], [data-theme="vanilla"], [data-theme="olive"], [data-theme="butter"], [data-theme="lime"], [data-theme="lavender"], [data-theme="mint"]) {
+:root:is([data-theme="light"], [data-theme="paper"], [data-theme="lavender"], [data-theme="mint"]) {
     --cd-pink: #b8345a;
     --cd-red: #c4262b;
 }
@@ -3931,8 +3889,8 @@ body.pf-shown .avatar-btn { z-index: 31; }
 body[data-tab="clock"] #rt-main,
 body[data-tab="focus"] .clock { color: #f4f4f6; }
 body[data-tab="focus"][data-mode="break"] .clock { color: var(--muted); }   /* the break stays grey, as before */
-:root:is([data-theme="light"], [data-theme="paper"], [data-theme="vanilla"], [data-theme="olive"], [data-theme="butter"], [data-theme="lime"], [data-theme="lavender"], [data-theme="mint"]) body[data-tab="clock"] #rt-main,
-:root:is([data-theme="light"], [data-theme="paper"], [data-theme="vanilla"], [data-theme="olive"], [data-theme="butter"], [data-theme="lime"], [data-theme="lavender"], [data-theme="mint"]) body[data-tab="focus"]:not([data-mode="break"]) .clock { color: var(--text); }
+:root:is([data-theme="light"], [data-theme="paper"], [data-theme="lavender"], [data-theme="mint"]) body[data-tab="clock"] #rt-main,
+:root:is([data-theme="light"], [data-theme="paper"], [data-theme="lavender"], [data-theme="mint"]) body[data-tab="focus"]:not([data-mode="break"]) .clock { color: var(--text); }
 @media (max-width: 600px) {
     /* the seconds are a small line here: unchanged */
     :root body[data-tab="clock"] .rt-seconds { font-weight: min(var(--clock-weight, 500), 300); }
@@ -3943,20 +3901,20 @@ body[data-tab="focus"][data-mode="break"] .clock { color: var(--muted); }   /* t
 :root[data-clock-shadow="on"] body[data-tab="clock"] .realtime,
 :root[data-clock-shadow="on"] body[data-tab="focus"] .clock { text-shadow: 0 0.043em 0.138em rgba(0, 0, 0, 0.3), 0 0.069em 0.38em rgba(0, 0, 0, 0.17); }
 :root[data-clock-shadow="on"] .rt-ampm { text-shadow: none; }
-:root[data-clock-shadow="on"]:is([data-theme="light"], [data-theme="paper"], [data-theme="vanilla"], [data-theme="olive"], [data-theme="butter"], [data-theme="lime"], [data-theme="lavender"], [data-theme="mint"]) body[data-tab="clock"] .realtime,
-:root[data-clock-shadow="on"]:is([data-theme="light"], [data-theme="paper"], [data-theme="vanilla"], [data-theme="olive"], [data-theme="butter"], [data-theme="lime"], [data-theme="lavender"], [data-theme="mint"]) body[data-tab="focus"] .clock { text-shadow: 0 0.043em 0.138em rgba(0, 0, 0, 0.12); }
-/* Swipe clips each digit to its cell while it moves: a little more room around it, so the shadow is not cut */
-:root[data-clock-shadow="on"] body[data-tab="clock"] .realtime .dm-sw,
-:root[data-clock-shadow="on"] body[data-tab="focus"] .clock .dm-sw { clip-path: inset(-0.12em -0.3em -0.24em); }
+:root[data-clock-shadow="on"]:is([data-theme="light"], [data-theme="paper"], [data-theme="lavender"], [data-theme="mint"]) body[data-tab="clock"] .realtime,
+:root[data-clock-shadow="on"]:is([data-theme="light"], [data-theme="paper"], [data-theme="lavender"], [data-theme="mint"]) body[data-tab="focus"] .clock { text-shadow: 0 0.043em 0.138em rgba(0, 0, 0, 0.12); }
+/* Roll clips each digit to its cell while it moves: a little more room around it, so the shadow is not cut */
+:root[data-clock-shadow="on"] body[data-tab="clock"] .realtime :is(.dm-rl),
+:root[data-clock-shadow="on"] body[data-tab="focus"] .clock :is(.dm-rl) { clip-path: inset(-0.12em -0.3em -0.24em); }
 
 @media (max-width: 600px) {
     :root[data-clock-shadow="on"] body[data-tab="clock"] .realtime,
     :root[data-clock-shadow="on"] body[data-tab="focus"] .clock { text-shadow: 0 0.043em 0.069em rgba(0, 0, 0, 0.3), 0 0.069em 0.19em rgba(0, 0, 0, 0.17); }
-    :root[data-clock-shadow="on"]:is([data-theme="light"], [data-theme="paper"], [data-theme="vanilla"], [data-theme="olive"], [data-theme="butter"], [data-theme="lime"], [data-theme="lavender"], [data-theme="mint"]) body[data-tab="clock"] .realtime,
-    :root[data-clock-shadow="on"]:is([data-theme="light"], [data-theme="paper"], [data-theme="vanilla"], [data-theme="olive"], [data-theme="butter"], [data-theme="lime"], [data-theme="lavender"], [data-theme="mint"]) body[data-tab="focus"] .clock { text-shadow: 0 0.043em 0.069em rgba(0, 0, 0, 0.12); }
+    :root[data-clock-shadow="on"]:is([data-theme="light"], [data-theme="paper"], [data-theme="lavender"], [data-theme="mint"]) body[data-tab="clock"] .realtime,
+    :root[data-clock-shadow="on"]:is([data-theme="light"], [data-theme="paper"], [data-theme="lavender"], [data-theme="mint"]) body[data-tab="focus"] .clock { text-shadow: 0 0.043em 0.069em rgba(0, 0, 0, 0.12); }
     :root[data-clock-shadow="on"] body[data-tab="clock"] .rt-seconds { text-shadow: none; }   /* the small seconds line: unchanged */
-    :root[data-clock-shadow="on"] body[data-tab="clock"] .realtime .dm-sw,
-    :root[data-clock-shadow="on"] body[data-tab="focus"] .clock .dm-sw { clip-path: inset(-0.08em -0.18em -0.14em); }
+    :root[data-clock-shadow="on"] body[data-tab="clock"] .realtime :is(.dm-rl),
+    :root[data-clock-shadow="on"] body[data-tab="focus"] .clock :is(.dm-rl) { clip-path: inset(-0.08em -0.18em -0.14em); }
 }
 
 /* ---------- Miniplayer (miniplayer.js): the round button in Focus and the pill on the other tabs ---------- */
@@ -4854,7 +4812,7 @@ body[data-tab="focus"].tasks-open:not(.clean):not(.aesthetic) .tasks-panel {
     .set-card-head h3 { font-size: 1.05rem; white-space: nowrap; }
     .set-card-head span { display: none; }
 
-    /* Themes (Classic, Colors, More colors) and the animated backgrounds: 3 a row, smaller pictures, the name
+    /* Themes and the animated backgrounds: 3 a row, smaller pictures, the name
        under them with the dots beside it, cut with "…" when it does not fit */
     .set-themes,
     .set-anim { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 8px; }
