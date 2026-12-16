@@ -422,18 +422,26 @@ body[data-mode="break"] .clock { color: var(--muted); }
 @keyframes dm-out { from { opacity: 1; filter: blur(0); } to { opacity: 0; filter: blur(0.06em); } }
 .dm { white-space: pre; }
 
-/* Roll (digit-motion.js): the cell is clipped to its own box (a little above and below); inside it a vertical strip
-   of characters, one line each, rolls down. The characters are drawn with ::before so the clock's text stays exact.
+/* Roll (digit-motion.js): inside the cell a vertical strip of characters, one line each, rolls down. It is seen through
+   .dm-win, a window three cells tall and wider than the digit with soft top and bottom edges (a mask, not a clip-path),
+   so the neighbours fade out instead of being cut off and the shadow and blur are not cut by a box. The characters are drawn with ::before so the clock's text stays exact.
    Tabular digits keep every column the same width, so nothing moves sideways. */
-.dm-rl {
-    -webkit-text-fill-color: transparent;
-    clip-path: inset(-0.08em -0.03em);
+.dm-rl { -webkit-text-fill-color: transparent; }
+.dm-win {
+    position: absolute;
+    left: -0.5em;
+    right: -0.5em;
+    top: -1em;
+    height: 3em;
+    pointer-events: none;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0.82em, #000 0.98em, #000 2.02em, transparent 2.18em);
+    mask-image: linear-gradient(to bottom, transparent 0.82em, #000 0.98em, #000 2.02em, transparent 2.18em);
 }
 .dm-strip {
     position: absolute;
-    left: 0;
-    top: 0;
-    width: 100%;
+    left: 0.5em;
+    right: 0.5em;
+    top: 1em;
     -webkit-text-fill-color: currentColor;
     pointer-events: none;
     will-change: transform, filter;
@@ -3903,9 +3911,6 @@ body[data-tab="focus"][data-mode="break"] .clock { color: var(--muted); }   /* t
 :root[data-clock-shadow="on"] .rt-ampm { text-shadow: none; }
 :root[data-clock-shadow="on"]:is([data-theme="light"], [data-theme="paper"], [data-theme="lavender"], [data-theme="mint"]) body[data-tab="clock"] .realtime,
 :root[data-clock-shadow="on"]:is([data-theme="light"], [data-theme="paper"], [data-theme="lavender"], [data-theme="mint"]) body[data-tab="focus"] .clock { text-shadow: 0 0.043em 0.138em rgba(0, 0, 0, 0.12); }
-/* Roll clips each digit to its cell while it moves: a little more room around it, so the shadow is not cut */
-:root[data-clock-shadow="on"] body[data-tab="clock"] .realtime :is(.dm-rl),
-:root[data-clock-shadow="on"] body[data-tab="focus"] .clock :is(.dm-rl) { clip-path: inset(-0.12em -0.3em -0.24em); }
 
 @media (max-width: 600px) {
     :root[data-clock-shadow="on"] body[data-tab="clock"] .realtime,
@@ -3913,8 +3918,6 @@ body[data-tab="focus"][data-mode="break"] .clock { color: var(--muted); }   /* t
     :root[data-clock-shadow="on"]:is([data-theme="light"], [data-theme="paper"], [data-theme="lavender"], [data-theme="mint"]) body[data-tab="clock"] .realtime,
     :root[data-clock-shadow="on"]:is([data-theme="light"], [data-theme="paper"], [data-theme="lavender"], [data-theme="mint"]) body[data-tab="focus"] .clock { text-shadow: 0 0.043em 0.069em rgba(0, 0, 0, 0.12); }
     :root[data-clock-shadow="on"] body[data-tab="clock"] .rt-seconds { text-shadow: none; }   /* the small seconds line: unchanged */
-    :root[data-clock-shadow="on"] body[data-tab="clock"] .realtime :is(.dm-rl),
-    :root[data-clock-shadow="on"] body[data-tab="focus"] .clock :is(.dm-rl) { clip-path: inset(-0.08em -0.18em -0.14em); }
 }
 
 /* ---------- Miniplayer (miniplayer.js): the round button in Focus and the pill on the other tabs ---------- */
@@ -5182,3 +5185,36 @@ body.lite .mode-pills :is(.flow-switch, .room-pill) { display: none; }
     .room-cap-btn { min-height: 36px; }
     .room-inv-btn, .room-reacts button { min-height: 40px; }
 }
+
+/* ---------- Tasks panel: Soft cards. Only the look of the rows; every button and behaviour stays ---------- */
+.tasks-panel .todo-item {
+    padding: 10px 12px 10px 6px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--text) 4%, transparent);
+}
+.tasks-panel .todo-item + .todo-item { margin-top: 8px; }
+.tasks-panel .todo-list .todo-group + .todo-item { margin-top: 0; }
+.tasks-panel .todo-item:hover,
+.tasks-panel .todo-item:focus-within,
+.tasks-panel .todo-item.open { background: color-mix(in srgb, var(--text) 7%, transparent); box-shadow: none; }
+.tasks-panel .todo-item.top { margin: 8px 0 0; padding: 10px 12px 10px 6px; border: 1px solid var(--line); }
+.tasks-panel .todo-list .todo-group + .todo-item.top { margin-top: 0; }
+/* the task you work on: tinted purple, with a small label above its title */
+.tasks-panel .todo-item.current,
+.tasks-panel .todo-item.current:hover { border-color: color-mix(in srgb, var(--cal-acc) 70%, transparent); background: color-mix(in srgb, var(--cal-acc) 16%, transparent); box-shadow: none; }
+.tasks-panel .todo-item.current .todo-main::before {
+    content: 'WORKING ON';
+    order: -1;
+    flex: 1 1 100%;
+    font-size: 0.6rem;
+    letter-spacing: 0.12em;
+    color: var(--cal-acc);
+}
+.tasks-panel .todo-item.current .cur-btn::after { content: 'Stop'; font-size: 0.72rem; letter-spacing: 0; color: var(--muted); }
+.tasks-panel .todo-item.current .cur-btn:hover::after { color: var(--text); }
+/* a square check */
+.tasks-panel .todo-item input[type="checkbox"] { border-radius: 6px; }
+/* date: plain muted text; the countdown chip keeps its own colours; both on one line */
+.tasks-panel .due-btn.set { height: auto; padding: 0; border-color: transparent; font-size: 0.75rem; }
+.tasks-panel .due-btn.set:hover { border-color: transparent; }

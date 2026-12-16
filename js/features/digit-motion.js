@@ -30,7 +30,7 @@ function rollFilter() {
     if (!f) {
         f = document.createElementNS('http://www.w3.org/2000/svg', 'filter');
         f.id = id;
-        f.setAttribute('x', '0'); f.setAttribute('width', '1'); f.setAttribute('y', '-0.2'); f.setAttribute('height', '1.4');
+        f.setAttribute('x', '-0.3'); f.setAttribute('width', '1.6'); f.setAttribute('y', '-0.2'); f.setAttribute('height', '1.4');
         f.appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'feGaussianBlur'));
         rollSvg.appendChild(f);
     }
@@ -49,7 +49,7 @@ function rollChars(from, to) {
 }
 function stopRoll(c) {
     if (c.dmRoll) { c.dmRoll.cancel(); c.dmRoll = null; }
-    const old = c.querySelector(':scope > .dm-strip');
+    const old = c.querySelector(':scope > .dm-win');
     if (old) old.remove();
     c.classList.remove('dm-rl');
 }
@@ -62,7 +62,10 @@ function rollCell(c, from, to, col) {
     strip.className = 'dm-strip';
     strip.setAttribute('aria-hidden', 'true');
     for (const ch of chars) { const i = document.createElement('i'); i.dataset.c = ch; strip.appendChild(i); }   // drawn by CSS: textContent stays the clock text
-    c.appendChild(strip);
+    const win = document.createElement('span');   // a soft-edged window around the cell: nothing is cut by a box
+    win.className = 'dm-win';
+    win.appendChild(strip);
+    c.appendChild(win);
     c.classList.add('dm-rl');
     const filter = rollFilter();
     const blur = filter.firstChild;
