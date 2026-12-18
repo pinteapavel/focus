@@ -77,8 +77,7 @@ function syncHomeBg() {
     homeBgDim.style.opacity = String((aesthetic.dim / 100) * 0.8);
     const play = !!video && ui.animations && !document.hidden;
     if (play && homeBgVideo.getAttribute('src') !== video.src) {
-        homeBgVideo.poster = video.poster;
-        homeBgVideo.src = video.src;
+        aesVideoSrc(homeBgVideo, video);
     }
     homeBgVideo.hidden = !video || !ui.animations;
     if (play && homeBgVideo.paused) {

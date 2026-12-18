@@ -7,9 +7,10 @@
 // - CSS and JS carry ?v= in their address, so a new version is a new file in the cache.
 // Requests to Supabase and to the Google sign-in never go through the cache.
 
-const CACHE_VERSION = 'v10';   // v10: 4K originals removed from the repo
+const CACHE_VERSION = 'v11';   // v11: Sora served from fonts/, .webp posters, background videos cached
 const CACHE = `clockus-${CACHE_VERSION}`;            // the app shell, filled at install
 const RUNTIME = `clockus-runtime-${CACHE_VERSION}`;  // fonts, the Supabase library, files met later
+const VIDEOS = 'clockus-videos';                     // background videos once seen; kept across versions
 const APP_PAGE = '/app';
 
 const STATIC_FILES = [
@@ -19,7 +20,8 @@ const STATIC_FILES = [
     '/icon-maskable-512.png',
     '/apple-touch-icon.png',
     '/favicon.svg',
-    '/favicon.ico'
+    '/favicon.ico',
+    '/fonts/sora-latin-ext.woff2'   // the latin file is preloaded by the page, so it is found there
 ];
 
 // Never cached: the database, sign-in and anything that is not a plain GET
@@ -42,7 +44,7 @@ self.addEventListener('install', (event) => {
         for (const m of html.matchAll(/<(?:script|link)\b[^>]*?\b(?:src|href)="([^"]+)"/g)) {
             const url = new URL(m[1], self.location.origin + APP_PAGE);
             if (url.origin === self.location.origin) {
-                if (/\.(css|js)$/.test(url.pathname)) local.add(url.pathname + url.search);
+                if (/\.(css|js|woff2)$/.test(url.pathname)) local.add(url.pathname + url.search);
             } else if (isRuntimeHost(url)) {
                 external.add(url.href);
             }
@@ -81,7 +83,7 @@ async function cacheExternal(urls) {
 // ---------- Activate: remove old versions, control open pages ----------
 self.addEventListener('activate', (event) => {
     event.waitUntil((async () => {
-        const keep = new Set([CACHE, RUNTIME]);
+        const keep = new Set([CACHE, RUNTIME, VIDEOS]);
         const names = await caches.keys();
         await Promise.all(names.filter((n) => n.startsWith('clockus-') && !keep.has(n)).map((n) => caches.delete(n)));
         await self.clients.claim();
@@ -101,7 +103,7 @@ self.addEventListener('fetch', (event) => {
         return;
     }
     if (url.origin === self.location.origin) {
-        if (/\.mp4$/.test(url.pathname)) return;   // background videos: streamed, not cached
+        if (/\.mp4$/.test(url.pathname)) { event.respondWith(video(req)); return; }
         event.respondWith(cacheFirst(req));
         return;
     }
@@ -139,3 +141,30 @@ async function staleWhileRevalidate(req) {
     return cached || fresh;
 }
 
+// Background videos: fetched whole the first time one is chosen (the poster shows meanwhile), then served from the
+// cache, also offline. The <video> asks for byte ranges, so the answer is cut to the range it asked for.
+// shortcut: every video seen stays cached (about 20 MB for all ten), add a limit if the list grows a lot
+async function video(req) {
+    const cache = await caches.open(VIDEOS);
+    const key = new URL(req.url).pathname;
+    let res = await cache.match(key);
+    if (!res) {
+        try {
+            res = await fetch(key);
+        } catch {
+            return fetch(req);
+        }
+        if (res.status !== 200) return res;
+        await cache.put(key, res.clone());
+    }
+    const blob = await res.blob();
+    const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.get('range') || '');
+    if (!m) return new Response(blob, { headers: { 'Content-Type': 'video/mp4', 'Content-Length': String(blob.size), 'Accept-Ranges': 'bytes' } });
+    const start = m[1] ? Number(m[1]) : Math.max(0, blob.size - Number(m[2]));
+    const end = m[1] && m[2] ? Math.min(Number(m[2]), blob.size - 1) : blob.size - 1;
+    if (start >= blob.size || start > end) return new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${blob.size}` } });
+    return new Response(blob.slice(start, end + 1), {
+        status: 206,
+        headers: { 'Content-Type': 'video/mp4', 'Content-Length': String(end - start + 1), 'Content-Range': `bytes ${start}-${end}/${blob.size}`, 'Accept-Ranges': 'bytes' }
+    });
+}

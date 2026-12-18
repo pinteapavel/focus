@@ -6,14 +6,14 @@ Site-ul e găzduit pe **GitHub Pages**. Ce se urcă este **conținutul folderulu
 
 1. Intră în repository-ul de pe GitHub → **Add file** → **Upload files**.
 2. Deschide folderul `site/` pe calculator și selectează **tot ce e în el**:
-   fișierele și cele trei foldere: `css`, `js` și `backgrounds`.
+   fișierele și folderele: `css`, `js`, `fonts` și `backgrounds` (cu `backgrounds/thumbs`).
    Fără `backgrounds`, fundalurile animate nu merg pe site.
 3. Trage-le în fereastra GitHub. Folderele se păstrează (merge în Chrome și Edge).
    Fișierele cu același nume se înlocuiesc singure.
 4. Apasă **Commit changes**.
 5. Așteaptă ~1 minut, apoi deschide clockus.live/app cu **Ctrl+Shift+R**.
 
-**Verificare:** în setări (piulița), jos, trebuie să scrie versiunea nouă (acum: **Version 33**).
+**Verificare:** în setări (piulița), jos, trebuie să scrie versiunea nouă (acum: **Version 34**).
 
 ## ⚠️ Reguli
 

@@ -183,46 +183,132 @@ function renderSettingsSummary() {
     if (setWide) renderSetLinks();
 }
 
-// ---------- Export my data: one JSON file with tasks, settings and focus stats ----------
+// ---------- Export my data: JSON (also importable) or CSV, with tasks, sessions, goals and settings ----------
 // Signed in: the newest copy is fetched from the cloud first. Signed out: what is saved in this browser.
 const exportBtn = $('export-btn');
-exportBtn.addEventListener('click', async () => {
-    if (exportBtn.disabled) return;
-    const label = exportBtn.textContent;
-    exportBtn.disabled = true;
-    exportBtn.textContent = 'Preparing…';
+const exportCsvBtn = $('export-csv-btn');
+const importBtn = $('import-btn');
+const importFile = $('import-file');
+
+async function exportData() {
     try {
         if (user && typeof loadCloud === 'function') await loadCloud();
     } catch {}   // offline: the copy in this browser is exported
-    exportBtn.textContent = label;
-    exportBtn.disabled = false;
-
-    const data = {
+    return {
         app: 'Clockus',
         exportedAt: new Date().toISOString(),
         account: user ? (user.email || null) : null,
         tasks: tasks.map((t) => ({
-            text: t.text, done: t.done, doneOn: t.doneOn || null, note: t.note || null,
+            id: t.id, text: t.text, done: t.done, doneOn: t.doneOn || null, note: t.note || null,
             date: t.date || null, time: t.time || null, minutes: t.time ? t.dur || DEFAULT_DUR : null
         })),
         settings: {
-            timer: { focus: settings.focus, break: settings.brk },
+            timer: { focus: settings.focus, break: settings.brk, at: settings.at || 0 },
             appearance: ui,
             goals
         },
         stats: {
             focusMinutesByDay: Object.fromEntries(Object.entries(totalsByDay()).sort().map(([d, ms]) => [d, Math.round(ms / 60000)])),
-            sessions: sessions.map((s) => ({ start: new Date(s.s).toISOString(), end: new Date(s.e).toISOString(), task: s.x || null }))
+            sessions: sessions.map((s) => ({ id: s.id, start: new Date(s.s).toISOString(), end: new Date(s.e).toISOString(), task: s.x || null }))
         }
     };
-    const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+}
+
+// One CSV table: the first column says what each row is (task, session, goal, setting)
+const CSV_HEAD = ['type', 'text', 'done', 'done_on', 'day', 'time', 'minutes', 'note', 'start', 'end', 'key', 'value'];
+function csvOf(d) {
+    const row = (o) => CSV_HEAD.map((k) => {
+        let v = o[k] === undefined || o[k] === null ? '' : String(o[k]);
+        if (/^[=+\-@\t\r]/.test(v) && k !== 'day' && k !== 'time') v = "'" + v;   // a spreadsheet must not run it as a formula
+        return /[",\r\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v;
+    }).join(',');
+    const rows = [CSV_HEAD.join(',')];
+    d.tasks.forEach((t) => rows.push(row({ type: 'task', text: t.text, done: t.done, done_on: t.doneOn, day: t.date, time: t.time, minutes: t.minutes, note: t.note })));
+    d.stats.sessions.forEach((s) => rows.push(row({ type: 'session', text: s.task, start: s.start, end: s.end, minutes: Math.round((Date.parse(s.end) - Date.parse(s.start)) / 60000) })));
+    Object.entries(d.stats.focusMinutesByDay).forEach(([day, m]) => rows.push(row({ type: 'focus_day', day, minutes: m })));
+    const g = d.settings.goals;
+    if (g) Object.entries(g).forEach(([k, v]) => rows.push(row({ type: 'goal', key: k, value: Array.isArray(v) ? v.join(' ') : v })));
+    const flat = { 'timer.focus': d.settings.timer.focus, 'timer.break': d.settings.timer.break };
+    Object.entries(d.settings.appearance).forEach(([k, v]) => { flat['appearance.' + k] = v !== null && typeof v === 'object' ? JSON.stringify(v) : v; });
+    Object.entries(flat).forEach(([k, v]) => rows.push(row({ type: 'setting', key: k, value: v })));
+    return rows.join('\r\n') + '\r\n';
+}
+
+function download(content, type, name) {
+    const url = URL.createObjectURL(new Blob([content], { type }));
     const a = document.createElement('a');
     a.href = url;
-    a.download = `clockus-data-${dayKey()}.json`;
+    a.download = name;
     document.body.append(a);
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function wireExport(btn, make) {
+    btn.addEventListener('click', async () => {
+        if (btn.disabled) return;
+        const label = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = 'Preparing…';
+        try { make(await exportData()); } finally { btn.textContent = label; btn.disabled = false; }
+    });
+}
+wireExport(exportBtn, (d) => download(JSON.stringify(d, null, 2), 'application/json', `clockus-data-${dayKey()}.json`));
+// The BOM makes Excel read the file as UTF-8, so ă, â, î, ș, ț stay intact
+wireExport(exportCsvBtn, (d) => download('\uFEFF' + csvOf(d), 'text/csv;charset=utf-8', `clockus-data-${dayKey()}.csv`));
+
+// ---------- Import: a JSON made by Export data. Adds what is missing; nothing is deleted or doubled. ----------
+function importError(text) { showToast({ type: 'error', title: 'Could not import', text }); }
+
+importBtn.addEventListener('click', () => importFile.click());
+importFile.addEventListener('change', async () => {
+    const file = importFile.files[0];
+    importFile.value = '';   // the same file can be chosen again
+    if (!file) return;
+    let d = null;
+    if (file.size <= 5e6) {
+        try { d = JSON.parse((await file.text()).replace(/^\uFEFF/, '')); } catch {}
+    }
+    if (!d || d.app !== 'Clockus' || !Array.isArray(d.tasks)) {
+        importError('This is not a Clockus export. Choose the .json file from Export data (JSON), not the CSV.');
+        return;
+    }
+    // Tasks: the same text on the same day is the same task
+    const key = (t) => `${t.text}|${t.date || ''}`;
+    const have = new Set(tasks.map(key));
+    let id = Date.now();
+    const added = [];
+    for (const r of d.tasks) {
+        const text = r && typeof r.text === 'string' ? r.text.trim().slice(0, 120) : '';
+        if (!text) continue;
+        const t = { id, text, done: r.done === true, doneOn: null, pAt: Date.now() };
+        if (t.done) t.doneOn = typeof r.doneOn === 'string' && !isNaN(Date.parse(r.doneOn)) ? r.doneOn : today();
+        if (typeof r.note === 'string' && r.note) t.note = r.note.slice(0, 2000);
+        setPlanFields(t, [r.date, r.time, r.minutes]);
+        if (have.has(key(t))) continue;
+        have.add(key(t));
+        id++;
+        tasks.push(t);
+        added.push(t);
+    }
+    // Sessions, goals, timer and look go through the same merge as a sync: the newer one wins, sessions join by id
+    const st = d.settings && typeof d.settings === 'object' ? d.settings : {};
+    const incoming = (d.stats && Array.isArray(d.stats.sessions) ? d.stats.sessions : []).map((x) => {
+        const s = Date.parse(x && x.start);
+        return { id: x && typeof x.id === 'string' ? x.id : `imp-${s}`, s, e: Date.parse(x && x.end), t: null, x: x && x.task };
+    });
+    const known = new Set(sessions.map((s) => s.id));
+    const remote = { sessions: incoming };
+    if (st.goals && typeof st.goals === 'object') remote.goals = st.goals;
+    if (st.appearance && typeof st.appearance === 'object' && !Array.isArray(st.appearance)) remote.ui = st.appearance;
+    if (st.timer && typeof st.timer === 'object') remote.timer = { focus: st.timer.focus, brk: st.timer.break, at: st.timer.at };
+    applyRemoteSettings(remote, { quiet: true });
+    const newSessions = sessions.filter((s) => !known.has(s.id) && incoming.some((i) => i.id === s.id)).length;
+    renderTasks();   // saves and redraws
+    added.forEach(cloudUpsert);
+    pushSettings();
+    showToast({ type: 'success', title: 'Import done', text: `${added.length} new tasks, ${newSessions} new focus sessions. What you already had was kept.` });
 });
 
 // ---------- Reset on this device: clears local data only, the cloud copy stays ----------

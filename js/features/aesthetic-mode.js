@@ -9,26 +9,34 @@
 const AES_SCENES = ['autumn', 'cherry-grove', 'rainy-garden', 'samurai', 'lofi-coffee'];
 // Backgrounds that are a looping video; the picture is the poster and the still image when Animations is off
 const AES_VIDEOS = {
-    autumn: { src: 'backgrounds/autumn.mp4', poster: 'backgrounds/autumn.jpg' },
-    'cherry-grove': { src: 'backgrounds/cherry-grove.mp4', poster: 'backgrounds/cherry-grove.jpg' },
-    'rainy-garden': { src: 'backgrounds/rainy-garden.mp4', poster: 'backgrounds/rainy-garden.jpg' },
-    samurai: { src: 'backgrounds/samurai.mp4', poster: 'backgrounds/samurai.jpg' },
-    'lofi-coffee': { src: 'backgrounds/lofi-coffee.mp4', poster: 'backgrounds/lofi-coffee.jpg' }
+    autumn: { src: 'backgrounds/autumn.mp4', poster: 'backgrounds/autumn.webp' },
+    'cherry-grove': { src: 'backgrounds/cherry-grove.mp4', poster: 'backgrounds/cherry-grove.webp' },
+    'rainy-garden': { src: 'backgrounds/rainy-garden.mp4', poster: 'backgrounds/rainy-garden.webp' },
+    samurai: { src: 'backgrounds/samurai.mp4', poster: 'backgrounds/samurai.webp' },
+    'lofi-coffee': { src: 'backgrounds/lofi-coffee.mp4', poster: 'backgrounds/lofi-coffee.webp' }
 };
 // Christmas Specials (Settings › Appearance, under Animated background), in this order. Their videos are not on the
-// site yet: a card stays disabled until its name is in AES_XMAS_READY. To add one, put backgrounds/<name>.mp4 and
-// backgrounds/<name>.jpg in site/ (compressed like the others), then add the name below. Nothing else to change.
+// site yet: a card stays disabled until its name is in AES_XMAS_READY. To add one, put backgrounds/<name>.mp4,
+// backgrounds/<name>.webp and backgrounds/thumbs/<name>.webp in site/ (compressed like the others), then add the name below. Nothing else to change.
 const AES_XMAS = ['christmas', 'minecraft-fireplace', 'adventure-time', 'winter-evening', 'northern-landscape'];
 const AES_XMAS_READY = ['christmas', 'minecraft-fireplace', 'adventure-time', 'winter-evening', 'northern-landscape'];
 AES_XMAS_READY.filter((k) => AES_XMAS.includes(k)).forEach((k) => {
     AES_SCENES.push(k);
-    AES_VIDEOS[k] = { src: `backgrounds/${k}.mp4`, poster: `backgrounds/${k}.jpg` };
+    AES_VIDEOS[k] = { src: `backgrounds/${k}.mp4`, poster: `backgrounds/${k}.webp` };
 });
-// The still picture of a Christmas background comes from its .jpg (the first five have theirs in app.css)
-function aesPicture(el, scene) {
-    el.style.background = AES_XMAS.includes(scene) && AES_VIDEOS[scene]
-        ? `#05050a url("${AES_VIDEOS[scene].poster}") center / cover no-repeat` : '';
+// The still picture of a Christmas background comes from its .webp (the first five have theirs in app.css);
+// the picker's tiles use the small copy in backgrounds/thumbs/
+function aesPicture(el, scene, thumb) {
+    const src = AES_VIDEOS[scene] && (thumb ? `backgrounds/thumbs/${scene}.webp` : AES_VIDEOS[scene].poster);
+    el.style.background = AES_XMAS.includes(scene) && src ? `#05050a url("${src}") center / cover no-repeat` : '';
 }
+// A video stays invisible over its poster until it really plays, then fades in (app.css .aes-video.ready)
+function aesVideoSrc(video, scene) {
+    video.classList.remove('ready');
+    video.poster = scene.poster;
+    video.src = scene.src;
+}
+document.querySelectorAll('.aes-video').forEach((v) => v.addEventListener('playing', () => v.classList.add('ready')));
 const AES_DEFAULTS = { scene: 'autumn', dim: 40 };
 
 function cleanAesthetic(a) {

@@ -10,7 +10,7 @@
 //
 // Saved and synced in user_settings.data (sync.js), no new tables:
 // - profile:  { name, photo: 'google' | 'initial', hours, banner, at }   the newest change wins
-//   banner: 'accent' (the default, follows the accent colour), one of the gradients, or 'bg:<scene>' (the .jpg poster
+//   banner: 'accent' (the default, follows the accent colour), one of the gradients, or 'bg:<scene>' (the .webp poster
 //   of an animated background, so the pop-up stays light)
 // - lifetime: { arch: { to, ms }, done: { 'YYYY-MM-DD': [task ids] | count } }
 //   arch: focus time of the days the 365-day focus log no longer holds (days before `to`), so total focus never drops.

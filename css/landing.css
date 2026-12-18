@@ -332,7 +332,7 @@ h2 {
 
 /* a short accent line under the time, as in the app */
 .theme-tile::after { content: ''; position: absolute; left: 30%; right: 30%; bottom: 12px; height: 2px; border-radius: 2px; background: currentColor; opacity: 0.35; }
-.th-animated { background: linear-gradient(rgba(0, 0, 0, 0.25), rgba(0, 0, 0, 0.25)), url('../backgrounds/autumn.jpg') center / cover; color: #f2f2f2; }
+.th-animated { background: linear-gradient(rgba(0, 0, 0, 0.25), rgba(0, 0, 0, 0.25)), url('../backgrounds/thumbs/autumn.webp') center / cover; color: #f2f2f2; }
 
 .theme-extras { display: grid; grid-template-columns: 1fr 2.6fr; gap: 14px; align-items: start; margin-top: 28px; }
 .extra-card { padding: 20px; border: 1px solid var(--line); border-radius: 16px; }

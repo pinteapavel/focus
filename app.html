@@ -28,14 +28,19 @@
     <script data-goatcounter="https://clockus.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@100..800&display=swap" rel="stylesheet">
+    <!-- Sora, served from this site (fonts/): latin and latin-ext (ă, â, î, ș, ț), one variable file each, weights 100-800 -->
+    <link rel="preload" href="fonts/sora-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <style>
+        @font-face { font-family: 'Sora'; font-style: normal; font-weight: 100 800; font-display: swap; src: url(fonts/sora-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+        @font-face { font-family: 'Sora'; font-style: normal; font-weight: 100 800; font-display: swap; src: url(fonts/sora-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+    </style>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@100;200;300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@1000&display=swap" rel="stylesheet">
     <!-- Bricolage Grotesque (clock font): one variable file for the weights the slider offers, 200 to 800 -->
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@200..800&display=swap" rel="stylesheet">
     <script>try{var u=JSON.parse(localStorage.getItem('ui')||'{}');var r=document.documentElement;var first=true;try{for(var i=0;i<localStorage.length;i++){if(!/^(sb-|cookieConsent$)/.test(localStorage.key(i))){first=false;break}}}catch(e){first=false}window.clockusFirstVisit=first;var t=u.theme||(first?'animated':'dark');if(['wine','electric-blue','system','blush','vanilla','olive','forest','deep-sea','plum','slate','butter','lime'].indexOf(t)>-1)t='dark';r.dataset.theme=t;r.dataset.bg='solid';var f=['sora','dmsans','bricolage'].indexOf(u.font)>-1?u.font:'sora';r.dataset.font=f;var w=u.weights&&u.weights[f];if(w)r.style.setProperty('--clock-weight',w);if(u.textWeight)r.style.setProperty('--w',u.textWeight);r.dataset.animations=u.animations===false?'off':'on';r.dataset.clockShadow=u.clockShadow==='on'?'on':'off';r.dataset.gradMotion=u.gradMotion===false?'off':'on';r.dataset.clockSize=['small','medium'].indexOf(u.clockSize)>-1?u.clockSize:'large';var mq=function(q){return window.matchMedia&&matchMedia(q).matches};var g=u.glass;if(mq('(prefers-reduced-transparency: reduce)'))g='off';else if(['off','soft','strong'].indexOf(g)<0)g=mq('(max-width: 600px)')?'soft':'strong';r.dataset.glass=g;if((navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=4)r.dataset.lowpower='';}catch(e){}</script>
     <script>window.addEventListener('error',function(e){var el=document.getElementById('build-info');var msg=' \u00b7 Error: '+e.message+' ('+String(e.filename||'').split('/').pop().split('?')[0]+' line '+(e.lineno||'?')+')';if(el&&el.textContent.indexOf(msg)<0){el.textContent+=msg;}});</script>
-    <link rel="stylesheet" href="css/app.css?v=118">
+    <link rel="stylesheet" href="css/app.css?v=119">
     <link rel="stylesheet" href="css/feedback.css?v=2">
     <link rel="stylesheet" href="css/glass.css?v=24">
     <link rel="stylesheet" href="css/premium.css?v=3">
@@ -446,7 +451,7 @@
                     <button class="set-nav-item" type="button" data-sec="shortcuts"><span>Shortcuts</span><span class="set-nav-sum"></span></button>
                     <button class="set-nav-item" type="button" data-sec="account"><span>Account and data</span><span class="set-nav-sum" id="sum-account"></span></button>
                     <button class="set-nav-item" type="button" data-sec="help"><span>Help</span><span class="set-nav-sum">Feedback</span></button>
-                    <p class="set-version" data-row="version">Clockus · <span id="build-info">Version 33</span></p>
+                    <p class="set-version" data-row="version">Clockus · <span id="build-info">Version 34</span></p>
                 </nav>
 
                 <div class="set-main">
@@ -794,8 +799,14 @@
                             <input type="checkbox" class="set-toggle" id="fr-share-requests" aria-label="Friend requests">
                         </div>
                         <div class="set-row" data-row="export">
-                            <div class="set-row-text"><div>Export my data <span class="new-badge">New</span></div><p>Downloads one file with your tasks, settings and focus stats, so you can keep a copy.</p></div>
-                            <button class="btn" id="export-btn" type="button">Export data</button>
+                            <div class="set-row-text"><div>Export my data <span class="new-badge">New</span></div><p>Downloads a copy of your tasks, focus sessions, goals and settings. JSON can be imported back; CSV opens in Excel.</p></div>
+                            <button class="btn" id="export-btn" type="button">Export JSON</button>
+                            <button class="btn" id="export-csv-btn" type="button">Export CSV</button>
+                        </div>
+                        <div class="set-row" data-row="import">
+                            <div class="set-row-text"><div>Import data</div><p>Adds a Clockus JSON export to this account or browser. Nothing is replaced or doubled.</p></div>
+                            <button class="btn" id="import-btn" type="button">Import JSON</button>
+                            <input type="file" id="import-file" accept=".json,application/json" hidden>
                         </div>
                         <div class="set-row" data-row="cookies">
                             <div class="set-row-text"><div>Cookie preferences</div><p>Google Analytics cookies, only if you agree. <span data-cookie-state></span></p></div>
@@ -945,6 +956,7 @@
                             <i data-slot="fr-share-requests"></i>
                             <div class="set-label">Your data</div>
                             <i data-slot="export"></i>
+                            <i data-slot="import"></i>
                             <i data-slot="cookies"></i>
                             <i data-slot="reset"></i>
                             <i data-slot="danger"></i>
@@ -1340,54 +1352,54 @@
         </div>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
     <!-- App code, split by feature. Classic scripts sharing one global scope: the ORDER matters. -->
-    <script src="js/core/helpers.js?v=33"></script>
-    <script src="js/core/dom.js?v=37"></script>
-    <script src="js/features/navigation.js?v=45"></script>
-    <script src="js/features/appearance.js?v=64"></script>
-    <script src="js/features/phone-bar.js?v=1"></script>
-    <script src="js/core/toast.js?v=1"></script>
-    <script src="js/features/digit-motion.js?v=6"></script>
-    <script src="js/features/clock.js?v=34"></script>
-    <script src="js/features/timer.js?v=46"></script>
-    <script src="js/features/focus-log.js?v=37"></script>
-    <script src="js/features/stats.js?v=38"></script>
-    <script src="js/features/profiles.js?v=4"></script>
-    <script src="js/features/tasks.js?v=46"></script>
-    <script src="js/features/task-reorder.js?v=38"></script>
-    <script src="js/features/calendar.js?v=38"></script>
-    <script src="js/features/date-picker.js?v=34"></script>
-    <script src="js/features/goals.js?v=36"></script>
-    <script src="js/features/settings.js?v=38"></script>
-    <script src="js/features/reminders.js?v=36"></script>
-    <script src="js/features/coming-up.js?v=36"></script>
-    <script src="js/features/timer-alerts.js?v=50"></script>
-    <script src="js/features/miniplayer.js?v=5"></script>
-    <script src="js/features/clean-mode.js?v=38"></script>
-    <script src="js/features/aesthetic-mode.js?v=62"></script>
-    <script src="js/features/animated-theme.js?v=53"></script>
-    <script src="js/features/goal-reached.js?v=36"></script>
-    <script src="js/features/home.js?v=52"></script>
-    <script src="js/features/task-notes.js?v=40"></script>
-    <script src="js/features/tasks-panel.js?v=5"></script>
-    <script src="js/features/tasks-cal.js?v=2"></script>
-    <script src="js/features/countdown.js?v=4"></script>
-    <script src="js/features/shortcuts.js?v=36"></script>
-    <script src="js/services/sync.js?v=66"></script>
-    <script src="js/services/auth.js?v=39"></script>
-    <script src="js/features/profile.js?v=3"></script>
-    <script src="js/features/friends.js?v=8"></script>
-    <script src="js/features/rooms.js?v=3"></script>
-    <script src="js/features/premium-fx.js?v=1"></script>
-    <script src="js/features/plus.js?v=2"></script>
-    <script src="js/features/share-week.js?v=2"></script>
-    <script src="js/features/onboarding.js?v=5"></script>
-    <script src="js/features/palette.js?v=3"></script>
-    <script src="js/services/delete-account.js?v=1"></script>
-    <script src="js/feedback.js?v=1"></script>
-    <script src="js/pwa.js?v=3"></script>
-    <script src="js/features/lite.js?v=4"></script>
-    <script src="js/main.js?v=38"></script>
+    <script defer src="js/core/helpers.js?v=33"></script>
+    <script defer src="js/core/dom.js?v=37"></script>
+    <script defer src="js/features/navigation.js?v=45"></script>
+    <script defer src="js/features/appearance.js?v=64"></script>
+    <script defer src="js/features/phone-bar.js?v=1"></script>
+    <script defer src="js/core/toast.js?v=1"></script>
+    <script defer src="js/features/digit-motion.js?v=6"></script>
+    <script defer src="js/features/clock.js?v=34"></script>
+    <script defer src="js/features/timer.js?v=46"></script>
+    <script defer src="js/features/focus-log.js?v=37"></script>
+    <script defer src="js/features/stats.js?v=38"></script>
+    <script defer src="js/features/profiles.js?v=4"></script>
+    <script defer src="js/features/tasks.js?v=46"></script>
+    <script defer src="js/features/task-reorder.js?v=38"></script>
+    <script defer src="js/features/calendar.js?v=38"></script>
+    <script defer src="js/features/date-picker.js?v=34"></script>
+    <script defer src="js/features/goals.js?v=36"></script>
+    <script defer src="js/features/settings.js?v=39"></script>
+    <script defer src="js/features/reminders.js?v=36"></script>
+    <script defer src="js/features/coming-up.js?v=36"></script>
+    <script defer src="js/features/timer-alerts.js?v=50"></script>
+    <script defer src="js/features/miniplayer.js?v=5"></script>
+    <script defer src="js/features/clean-mode.js?v=38"></script>
+    <script defer src="js/features/aesthetic-mode.js?v=63"></script>
+    <script defer src="js/features/animated-theme.js?v=54"></script>
+    <script defer src="js/features/goal-reached.js?v=36"></script>
+    <script defer src="js/features/home.js?v=53"></script>
+    <script defer src="js/features/task-notes.js?v=40"></script>
+    <script defer src="js/features/tasks-panel.js?v=5"></script>
+    <script defer src="js/features/tasks-cal.js?v=2"></script>
+    <script defer src="js/features/countdown.js?v=4"></script>
+    <script defer src="js/features/shortcuts.js?v=36"></script>
+    <script defer src="js/services/sync.js?v=66"></script>
+    <script defer src="js/services/auth.js?v=39"></script>
+    <script defer src="js/features/profile.js?v=3"></script>
+    <script defer src="js/features/friends.js?v=8"></script>
+    <script defer src="js/features/rooms.js?v=3"></script>
+    <script defer src="js/features/premium-fx.js?v=1"></script>
+    <script defer src="js/features/plus.js?v=2"></script>
+    <script defer src="js/features/share-week.js?v=2"></script>
+    <script defer src="js/features/onboarding.js?v=5"></script>
+    <script defer src="js/features/palette.js?v=3"></script>
+    <script defer src="js/services/delete-account.js?v=1"></script>
+    <script defer src="js/feedback.js?v=1"></script>
+    <script defer src="js/pwa.js?v=3"></script>
+    <script defer src="js/features/lite.js?v=4"></script>
+    <script defer src="js/main.js?v=38"></script>
 </body>
 </html>

@@ -34,8 +34,14 @@
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@100..800&family=Unbounded:wght@300;400;500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/landing.css?v=15">
+    <!-- Sora, served from this site (fonts/): latin and latin-ext (ă, â, î, ș, ț), one variable file each, weights 100-800 -->
+    <link rel="preload" href="fonts/sora-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <style>
+        @font-face { font-family: 'Sora'; font-style: normal; font-weight: 100 800; font-display: swap; src: url(fonts/sora-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+        @font-face { font-family: 'Sora'; font-style: normal; font-weight: 100 800; font-display: swap; src: url(fonts/sora-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/landing.css?v=16">
     <link rel="stylesheet" href="css/feedback.css?v=2">
     <link rel="stylesheet" href="css/glass.css?v=8">
     <link rel="stylesheet" href="css/premium.css?v=3">   <!-- the premium themes, as in the app (Clockus Plus section) -->
@@ -66,7 +72,7 @@
             <p class="lead">A calm focus timer with tasks, streaks and animated backgrounds. Made for your computer.</p>
             <div class="lite-preview" aria-hidden="true">
                 <span class="lite-dots"><i></i><i></i><i></i></span>
-                <img src="backgrounds/samurai.jpg" alt="" width="1920" height="1080" decoding="async">
+                <img src="backgrounds/samurai.webp" alt="" width="1920" height="1080" decoding="async">
                 <span class="lite-time">25:00</span>
                 <span class="lite-play">&#9654;</span>
             </div>
@@ -91,9 +97,9 @@
             </div>
             <div class="hero-visual" aria-hidden="true">
                 <div class="hero-screen">
-                    <img class="hero-poster" src="backgrounds/samurai.jpg" alt="" width="1920" height="1080" decoding="async">
+                    <img class="hero-poster" src="backgrounds/samurai.webp" alt="" width="1920" height="1080" decoding="async">
                     <!-- The video gets its file from the script at the bottom: not on phones, not with reduced motion -->
-                    <video class="hero-video" id="hero-video" autoplay muted loop playsinline poster="backgrounds/samurai.jpg" hidden></video>
+                    <video class="hero-video" id="hero-video" autoplay muted loop playsinline poster="backgrounds/samurai.webp" hidden></video>
                     <div class="hero-clock">
                         <div class="hero-time" id="hero-time">14:32</div>
                         <div class="hero-date" id="hero-date">WEDNESDAY · 9 DECEMBER</div>
@@ -337,19 +343,19 @@
                     <div class="extra-card">
                         <p class="extra-title"><span>ANIMATED BACKGROUNDS <b>5</b></span></p>
                         <ul class="bg-row">
-                            <li><img src="backgrounds/samurai.jpg" alt="" loading="lazy" decoding="async">Samurai</li>
-                            <li><img src="backgrounds/rainy-garden.jpg" alt="" loading="lazy" decoding="async">Rainy garden</li>
-                            <li><img src="backgrounds/cherry-grove.jpg" alt="" loading="lazy" decoding="async">Cherry Grove</li>
-                            <li><img src="backgrounds/autumn.jpg" alt="" loading="lazy" decoding="async">Autumn</li>
-                            <li><img src="backgrounds/lofi-coffee.jpg" alt="" loading="lazy" decoding="async">Lo-Fi Coffee</li>
+                            <li><img src="backgrounds/thumbs/samurai.webp" alt="" loading="lazy" decoding="async">Samurai</li>
+                            <li><img src="backgrounds/thumbs/rainy-garden.webp" alt="" loading="lazy" decoding="async">Rainy garden</li>
+                            <li><img src="backgrounds/thumbs/cherry-grove.webp" alt="" loading="lazy" decoding="async">Cherry Grove</li>
+                            <li><img src="backgrounds/thumbs/autumn.webp" alt="" loading="lazy" decoding="async">Autumn</li>
+                            <li><img src="backgrounds/thumbs/lofi-coffee.webp" alt="" loading="lazy" decoding="async">Lo-Fi Coffee</li>
                         </ul>
                         <p class="extra-title xmas-title"><span>CHRISTMAS SPECIALS <b>5</b></span></p>
                         <ul class="bg-row">
-                            <li><img src="backgrounds/christmas.jpg" alt="" loading="lazy" decoding="async">Christmas</li>
-                            <li><img src="backgrounds/minecraft-fireplace.jpg" alt="" loading="lazy" decoding="async">Minecraft Fireplace</li>
-                            <li><img src="backgrounds/adventure-time.jpg" alt="" loading="lazy" decoding="async">Adventure Time</li>
-                            <li><img src="backgrounds/winter-evening.jpg" alt="" loading="lazy" decoding="async">Winter Evening</li>
-                            <li><img src="backgrounds/northern-landscape.jpg" alt="" loading="lazy" decoding="async">Northern Landscape</li>
+                            <li><img src="backgrounds/thumbs/christmas.webp" alt="" loading="lazy" decoding="async">Christmas</li>
+                            <li><img src="backgrounds/thumbs/minecraft-fireplace.webp" alt="" loading="lazy" decoding="async">Minecraft Fireplace</li>
+                            <li><img src="backgrounds/thumbs/adventure-time.webp" alt="" loading="lazy" decoding="async">Adventure Time</li>
+                            <li><img src="backgrounds/thumbs/winter-evening.webp" alt="" loading="lazy" decoding="async">Winter Evening</li>
+                            <li><img src="backgrounds/thumbs/northern-landscape.webp" alt="" loading="lazy" decoding="async">Northern Landscape</li>
                         </ul>
                     </div>
                 </div>

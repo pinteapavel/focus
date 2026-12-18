@@ -18,7 +18,7 @@ const animTiles = document.querySelectorAll('[data-anim-scene]');
 animTiles.forEach((b) => {
     const k = b.dataset.animScene;
     b.disabled = !AES_SCENES.includes(k);
-    if (!b.disabled) aesPicture(b.querySelector('.set-prev'), k);
+    if (!b.disabled) aesPicture(b.querySelector('.set-prev'), k, true);
 });
 const animSaveData = !!(navigator.connection && navigator.connection.saveData);
 
@@ -50,8 +50,7 @@ function syncThemeBg() {
     const moving = on && ui.animations && !animSaveData && !(typeof isLite === 'function' && isLite());
     const play = moving && !document.hidden;
     if (play && themeBgVideo.getAttribute('src') !== scene.src) {
-        themeBgVideo.poster = scene.poster;
-        themeBgVideo.src = scene.src;
+        aesVideoSrc(themeBgVideo, scene);
     }
     themeBgVideo.hidden = !moving;   // a still frame: the picture behind it (CSS)
     if (play && themeBgVideo.paused) {
@@ -63,7 +62,7 @@ function syncThemeBg() {
     }
 
     // Settings › Appearance: the Animated card shows the chosen background; the row is dimmed with another theme
-    prevAnimated.style.backgroundImage = `linear-gradient(rgba(0, 0, 0, 0.42), rgba(0, 0, 0, 0.42)), url("${scene.poster}")`;
+    prevAnimated.style.backgroundImage = `linear-gradient(rgba(0, 0, 0, 0.42), rgba(0, 0, 0, 0.42)), url("backgrounds/thumbs/${aesthetic.scene}.webp")`;
     // Settings › Clock › Clock size: the cards show the same background (with another theme, its colour: app.css)
     sizePrevs.forEach((p) => { p.style.backgroundImage = on ? prevAnimated.style.backgroundImage : ''; });
     animRows.forEach((r) => r.classList.toggle('off', !on));

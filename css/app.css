@@ -2633,17 +2633,20 @@ body[data-timer="flow"] .tp-row { display: none; }
 .aes-dim { position: absolute; inset: 0; background: #000; pointer-events: none; }
 
 /* Video backgrounds: the picture sits behind the video (poster, and the still image when Animations is off) */
-.aes-bg[data-scene="autumn"],
-.prev-autumn { background: #2a1408 url("../backgrounds/autumn.jpg") center / cover no-repeat; }
-.aes-bg[data-scene="cherry-grove"],
-.prev-cherry-grove { background: #e9a6c8 url("../backgrounds/cherry-grove.jpg") center / cover no-repeat; }
-.aes-bg[data-scene="rainy-garden"],
-.prev-rainy-garden { background: #0d1a1a url("../backgrounds/rainy-garden.jpg") center / cover no-repeat; }
-.aes-bg[data-scene="samurai"],
-.prev-samurai { background: #0c0c0e url("../backgrounds/samurai.jpg") center / cover no-repeat; }
-.aes-bg[data-scene="lofi-coffee"],
-.prev-lofi-coffee { background: #12261a url("../backgrounds/lofi-coffee.jpg") center / cover no-repeat; }
+.aes-bg[data-scene="autumn"] { background: #2a1408 url("../backgrounds/autumn.webp") center / cover no-repeat; }
+.prev-autumn { background: #2a1408 url("../backgrounds/thumbs/autumn.webp") center / cover no-repeat; }
+.aes-bg[data-scene="cherry-grove"] { background: #e9a6c8 url("../backgrounds/cherry-grove.webp") center / cover no-repeat; }
+.prev-cherry-grove { background: #e9a6c8 url("../backgrounds/thumbs/cherry-grove.webp") center / cover no-repeat; }
+.aes-bg[data-scene="rainy-garden"] { background: #0d1a1a url("../backgrounds/rainy-garden.webp") center / cover no-repeat; }
+.prev-rainy-garden { background: #0d1a1a url("../backgrounds/thumbs/rainy-garden.webp") center / cover no-repeat; }
+.aes-bg[data-scene="samurai"] { background: #0c0c0e url("../backgrounds/samurai.webp") center / cover no-repeat; }
+.prev-samurai { background: #0c0c0e url("../backgrounds/thumbs/samurai.webp") center / cover no-repeat; }
+.aes-bg[data-scene="lofi-coffee"] { background: #12261a url("../backgrounds/lofi-coffee.webp") center / cover no-repeat; }
+.prev-lofi-coffee { background: #12261a url("../backgrounds/thumbs/lofi-coffee.webp") center / cover no-repeat; }
 .aes-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.aes-video { opacity: 0; transition: opacity 0.6s ease-out; }   /* the poster shows until the video plays */
+.aes-video.ready { opacity: 1; }
+:root[data-animations="off"] .aes-video { transition: none; }
 
 .prev-soon { border-style: dashed; color: var(--muted); font-size: 0.75rem; font-weight: var(--w); letter-spacing: 0; }
 .set-tile:disabled { cursor: default; }
@@ -3509,7 +3512,7 @@ body:is([data-tab="clock"], [data-tab="focus"]):not(.aesthetic) .glow-bg { opaci
     text-transform: uppercase;
 }
 
-/* Christmas Specials: placeholder pictures until each video's .jpg is on the site (the script then shows the .jpg) */
+/* Christmas Specials: placeholder pictures until each video's .webp is on the site (the script then shows the .webp) */
 .prev-christmas { background: radial-gradient(#ffffffb0 1px, transparent 1.6px) 0 0 / 14px 14px, linear-gradient(160deg, #23324d, #5a7fa8); }
 .prev-minecraft-fireplace { background: radial-gradient(#f5d56bcc 1.2px, transparent 1.8px) 0 0 / 14px 14px, linear-gradient(160deg, #0e2a1c, #1f5a3a); }
 .prev-adventure-time { background: radial-gradient(ellipse at 50% 110%, #f08a3c, #8a2a12 55%, #2a0d08); }
