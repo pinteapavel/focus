@@ -499,11 +499,11 @@ const FR_PENDING = 'clockusFriend';
     if (!FR_CODE_RE.test(code)) return;
     try { sessionStorage.setItem(FR_PENDING, code); } catch {}
     // Not signed in: the sign-in card, with the reason
-    if (sb) sb.auth.getSession().then(({ data }) => {
-        if (data && data.session) return;
+    sbSession().then((s) => {
+        if (s) return;
         setAccountMenu(true);
         showToast({ type: 'info', title: 'Sign in to add friends', text: `Then the request to ${code} is ready to send.` });
-    }).catch(() => {});
+    });
 })();
 function frInvite() {
     let code = '';

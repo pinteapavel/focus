@@ -13,7 +13,7 @@ Site-ul e găzduit pe **GitHub Pages**. Ce se urcă este **conținutul folderulu
 4. Apasă **Commit changes**.
 5. Așteaptă ~1 minut, apoi deschide clockus.live/app cu **Ctrl+Shift+R**.
 
-**Verificare:** în setări (piulița), jos, trebuie să scrie versiunea nouă (acum: **Version 34**).
+**Verificare:** în setări (piulița), jos, trebuie să scrie versiunea nouă (acum: **Version 35**).
 
 ## ⚠️ Reguli
 

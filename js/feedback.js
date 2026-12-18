@@ -46,6 +46,8 @@
         const email = el('input', { id: 'fb-email', class: 'fb-field', type: 'email', maxlength: '254', autocomplete: 'email', placeholder: 'you@example.com', 'aria-describedby': 'fb-hint' });
         form.append(email);
         form.append(el('p', { class: 'fb-hint', id: 'fb-hint' }, 'Optional. Only used to reply to you.'));
+        // Sent even without an account: say where it goes (privacy.html)
+        form.append(el('p', { class: 'fb-hint' }, 'Your message and email are sent to the Clockus database (Supabase), also without an account, and only the Clockus team can read them.'));
         const error = el('p', { class: 'fb-error', role: 'alert', hidden: '' });
         form.append(error);
         const actions = el('div', { class: 'fb-actions' });

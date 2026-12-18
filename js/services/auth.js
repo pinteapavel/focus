@@ -22,14 +22,16 @@ function updateAccountUi() {
 }
 
 googleBtn.addEventListener('click', async () => {
-    if (!sb) {
+    if (!(await loadSupabase())) {
         accountNote.textContent = 'Could not load the sign-in service. Check your connection.';
         return;
     }
-    try { sessionStorage.setItem('clockusSignIn', '1'); } catch {}   // sign_in is sent when Google sends you back
+    authListen();
+    try { sessionStorage.setItem('clockusSignIn', '1'); } catch {}   // Supabase is loaded again when Google sends you back
+    // Only the name, the email address and the picture
     const { error } = await sb.auth.signInWithOAuth({
         provider: 'google',
-        options: { redirectTo: window.location.origin + window.location.pathname }
+        options: { redirectTo: window.location.origin + window.location.pathname, scopes: 'openid email profile' }
     });
     if (error) accountNote.textContent = 'Could not start sign-in. Please try again.';
 });
@@ -39,18 +41,10 @@ signoutBtn.addEventListener('click', async () => {
     await flushSettings();   // send the last changes first, so nothing is lost
     await sb.auth.signOut();
     // Clear this device's copy of the account so the next person who signs in doesn't inherit it
-    // (and it doesn't get merged into their account)
-    tasks = [];
-    dirtyUp.clear();
-    dirtyDel.clear();
-    saveDirty();
-    for (const dev of Object.keys(focusLog)) delete focusLog[dev];
-    store.set('focus', focusLog);
-    sessions = [];
-    saveSessions();
-    goals = null;
-    store.set('goals', null);
-    store.set('goalsOffAt', 0);
+    // (and it doesn't get merged into their account). What was set aside at sign-in comes back.
+    clearLocalData();
+    store.set('acct', null);
+    if (restoreGuestData()) { location.reload(); return; }
     if (typeof resetProfileData === 'function') resetProfileData();   // profile.js: display name and all-time counters
     renderTasks();
     refreshGoals();
@@ -59,19 +53,20 @@ signoutBtn.addEventListener('click', async () => {
 
 // ---------- Top bar: the avatar and the profile pop-up live in profile.js ----------
 
-if (sb) {
+let authListening = false;
+function authListen() {
+    if (!sb || authListening) return;
+    authListening = true;
     sb.auth.onAuthStateChange((event, session) => {
         const next = session ? session.user : null;
         const changed = (next && next.id) !== (user && user.id);
         user = next;
-        // Analytics, only with consent (js/consent.js): once, after coming back from the Google sign-in
-        let fromSignIn = false;
-        try { fromSignIn = !!session && sessionStorage.getItem('clockusSignIn') === '1'; if (fromSignIn) sessionStorage.removeItem('clockusSignIn'); } catch {}
-        if (fromSignIn && typeof clockusTrack === 'function') clockusTrack('sign_in', { method: 'Google' });
+        if (session) try { sessionStorage.removeItem('clockusSignIn'); } catch {}
         updateAccountUi();
         if (user && changed) setTimeout(loadCloud, 0);
     });
 }
+if (sbHint()) loadSupabase().then(authListen);
 
 // Refresh from the cloud when coming back to the tab (e.g. after using another device)
 document.addEventListener('visibilitychange', () => {

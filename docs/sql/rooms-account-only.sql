@@ -1,11 +1,12 @@
 -- Clockus: Focus together, rooms and invites (js/features/rooms.js, boards "Invite a friend to focus together" and "Focus room")
+-- Rooms need an account: only signed in people may open a room, see who is in it, or use its channel.
 -- Run this in Supabase › SQL Editor, AFTER docs/sql/friends.sql. Safe to run more than once.
 --
 -- What is stored: only a room's code, its host and when it was last used. Who is inside, their names and their
--- timers travel live over Realtime Presence on the channel "room:<code>" and are never saved (guests included).
+-- timers travel live over Realtime Presence on the channel "room:<code>" and are never saved.
 -- A room ends when nobody has been in it for 2 minutes (the people inside "ping" it every minute); rooms unused
 -- for 24 hours are deleted the next time anyone creates a room, so no scheduled job is needed.
--- The room channel is a normal (public) Realtime channel: the 8-character code is the key, like the link itself.
+-- The room channel is a private Realtime channel: only signed in people pass the policies at the end, while the room is live.
 -- Run it as a whole: SQL Editor runs it in one go, so if one line fails nothing is half-made; fix and run again.
 
 -- ---------- 1. Rooms ----------
@@ -85,7 +86,7 @@ begin
     end loop;
 end $$;
 
--- Anyone with the code (guests too): does the room exist, and is it still going?
+-- Any signed in person with the code: does the room exist, and is it still going?
 create or replace function public.room_info(p_code text)
 returns jsonb language sql security definer set search_path = '' stable as $$
     select coalesce(
@@ -140,39 +141,39 @@ begin
 end $$;
 
 revoke all on function public.create_room() from public, anon;
-revoke all on function public.room_info(text) from public;
-revoke all on function public.room_ping(text) from public;
+revoke all on function public.room_info(text) from public, anon;
+revoke all on function public.room_ping(text) from public, anon;
 revoke all on function public.invite_to_room(uuid, text) from public, anon;
 revoke all on function public.my_room_invites() from public, anon;
 grant execute on function public.create_room() to authenticated;
-grant execute on function public.room_info(text) to anon, authenticated;   -- guests open a room by its link
-grant execute on function public.room_ping(text) to anon, authenticated;
+grant execute on function public.room_info(text) to authenticated;
+grant execute on function public.room_ping(text) to authenticated;
 grant execute on function public.invite_to_room(uuid, text) to authenticated;
 grant execute on function public.my_room_invites() to authenticated;
 
 -- ---------- 4. Realtime: the room channels "room:<code>" ----------
--- The app opens room channels as public channels (guests have no account), and your project allows them, so these
+-- The app opens room channels as public channels , and your project allows them, so these
 -- policies are not needed today. They make the same rule explicit and keep rooms working if you ever turn on
--- "private channels only" in Realtime › Settings: anyone with the code may listen and send presence / reactions,
--- only while the room is still going. The check goes through a function, because guests cannot read public.rooms.
+-- "private channels only" in Realtime › Settings: any signed in person with the code may listen and send presence / reactions,
+-- only while the room is still going. The check goes through a function, because only the host can read public.rooms.
 create or replace function public.room_is_live(p_topic text)
 returns boolean language sql security definer set search_path = '' stable as $$
     select exists (select 1 from public.rooms r
                    where 'room:' || r.code = p_topic and r.last_active > now() - interval '2 minutes');
 $$;
-revoke all on function public.room_is_live(text) from public;
-grant execute on function public.room_is_live(text) to anon, authenticated;
+revoke all on function public.room_is_live(text) from public, anon;
+grant execute on function public.room_is_live(text) to authenticated;
 
 drop policy if exists "room channels: listen" on realtime.messages;
 create policy "room channels: listen" on realtime.messages
-    for select to anon, authenticated using (
+    for select to authenticated using (
         realtime.messages.extension in ('presence', 'broadcast')
         and realtime.topic() like 'room:%'
         and public.room_is_live(realtime.topic())
     );
 drop policy if exists "room channels: send" on realtime.messages;
 create policy "room channels: send" on realtime.messages
-    for insert to anon, authenticated with check (
+    for insert to authenticated with check (
         realtime.messages.extension in ('presence', 'broadcast')
         and realtime.topic() like 'room:%'
         and public.room_is_live(realtime.topic())
@@ -180,3 +181,11 @@ create policy "room channels: send" on realtime.messages
 
 -- Invites need no channel policy: they arrive as row changes of room_invites (added to supabase_realtime above),
 -- and Realtime sends each person only the rows the "room invites: mine" policy lets them read.
+
+-- A project where the old version (with guests) ran: anon keeps nothing. Safe if it never had it.
+revoke execute on function public.room_info(text) from anon;
+revoke execute on function public.room_ping(text) from anon;
+revoke execute on function public.room_is_live(text) from anon;
+
+-- The app opens room channels as PRIVATE channels (js/features/rooms.js), so the two policies above decide who may
+-- listen and send. Turn on "private channels only" in Realtime › Settings so public ones cannot be used instead.

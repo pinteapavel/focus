@@ -9,11 +9,11 @@
 -- Live status: each person's channel is "friend:<id>:<presence_key>". The key is a secret only you (your own row) and
 -- your accepted friends who may see your status (through my_friends()) can learn, and it changes when a friend is
 -- removed. So even a public channel with the same name cannot be guessed, and the private channel is checked by the
--- Realtime policies at the end. Rooms (rooms.sql) use other channels and are not affected.
+-- Realtime policies at the end. Rooms (rooms-account-only.sql) use other channels and are not affected.
 --
 -- After running it, also check in Supabase:
 --   Realtime › Settings: Realtime Authorization works with private channels (the app uses private: true).
--- Deleting an account (delete-account.sql) removes all of this too (on delete cascade).
+-- Deleting an account (delete-account-v2.sql) removes all of this too (on delete cascade).
 
 -- ---------- 1. Who you are to friends: your code, name, picture, privacy switches, and the stats you share ----------
 create table if not exists public.friend_profiles (

@@ -5158,7 +5158,8 @@ body.in-room[data-tab="focus"]:not(.clean):not(.tasks-open):not(.lite) .room-car
 #room-join-modal[data-state="invited"] .rj-invited,
 #room-join-modal[data-state="full"] .rj-full,
 #room-join-modal[data-state="ended"] .rj-ended,
-#room-join-modal[data-state="error"] .rj-error { display: flex; }
+#room-join-modal[data-state="error"] .rj-error,
+#room-join-modal[data-state="signin"] .rj-signin { display: flex; }
 .room-join-eyebrow { margin: 0; font-size: 0.7rem; letter-spacing: 0.12em; color: var(--muted); }
 .room-join-title { margin: 0; padding-right: 28px; font-size: 1.1rem; font-weight: var(--w); line-height: 1.35; }
 .room-join-who { display: flex; align-items: center; gap: 10px; font-size: 0.78rem; color: var(--muted); }

@@ -21,8 +21,31 @@ const accountEmail = $('account-email');
 const accountNote = $('account-note');
 const syncStatus = $('sync-status');
 
+// Without an account nothing goes to Supabase: its library (js/vendor/) is loaded only when the person signs in, when a
+// session is already saved in this browser, or when Google sends them back after signing in.
 let sb = null;
-try { sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY); } catch {}
+let sbLoading = null;
+function loadSupabase() {
+    if (!sbLoading) sbLoading = new Promise((resolve) => {
+        const s = document.createElement('script');
+        s.src = 'js/vendor/supabase.min.js?v=2.45.4';
+        s.onload = () => { try { sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY); } catch {} resolve(sb); };
+        s.onerror = () => { sbLoading = null; resolve(null); };
+        document.head.append(s);
+    });
+    return sbLoading;
+}
+function sbHint() {
+    try {
+        if (sessionStorage.getItem('clockusSignIn') === '1') return true;
+        for (let i = 0; i < localStorage.length; i++) if (/^sb-.*-auth-token$/.test(localStorage.key(i))) return true;
+    } catch {}
+    return /[#&?](access_token|code|error_description)=/.test(location.hash + location.search);
+}
+// The saved session, or null for sure (no hint: Supabase is not even loaded)
+const sbSession = () => (sbHint()
+    ? loadSupabase().then((c) => (c ? c.auth.getSession().then(({ data }) => data && data.session) : null)).catch(() => null)
+    : Promise.resolve(null));
 let user = null;
 let pending = 0;
 
@@ -115,18 +138,21 @@ function saveDirty() {
 function cloudUpsert(t) {
     dirtyUp.add(t.id);   // also when signed out: uploaded at the next sign-in
     saveDirty();
-    if (!sb || !user) return;
+    if (!linked()) return;
     const seq = upSeq[t.id] = (upSeq[t.id] || 0) + 1;
     track(upsertTasks([t])).then((ok) => {
         if (ok && upSeq[t.id] === seq) { dirtyUp.delete(t.id); saveDirty(); }   // only if not changed again meanwhile
     });
 }
 
+// Nothing goes up until this browser is linked to the signed in account (loadCloud, after the question below)
+const linked = () => !!(sb && user && store.get('acct', null) === user.id);
+
 function cloudDelete(ids) {
     if (!ids.length) return;
     ids.forEach((id) => { dirtyUp.delete(id); dirtyDel.add(id); });
     saveDirty();
-    if (!sb || !user) return;
+    if (!linked()) return;
     track(sb.from('tasks').delete().in('id', ids)).then((ok) => {
         if (ok) { ids.forEach((id) => dirtyDel.delete(id)); saveDirty(); }
     });
@@ -215,14 +241,14 @@ let pushing = null;
 let pushAgain = false;
 
 function pushSettings() {
-    if (!sb || !user) return;
+    if (!linked()) return;
     clearTimeout(pushTimer);
     pushTimer = setTimeout(flushSettings, 400);
 }
 
 async function flushSettings() {
     clearTimeout(pushTimer);
-    if (!sb || !user) return;
+    if (!linked()) return;
     if (pushing) { pushAgain = true; return pushing; }
     const uid = user.id;
     pending++;
@@ -253,6 +279,12 @@ async function loadCloud() {
     setSync('Syncing…');
     pending++;
     try {
+        // Data made in this browser without an account goes up only if the person says so (askGuestUpload)
+        const acct = store.get('acct', undefined);
+        const fromGuest = acct === undefined ? !store.get('synced:' + uid, false) : acct !== uid;
+        if (fromGuest && !askGuestUpload()) { setGuestDataAside(uid); return; }   // the page reloads
+        if (!user || user.id !== uid) return;
+        store.set('acct', uid);
         // First, what this device could not send before
         if (dirtyDel.size) {
             const ids = [...dirtyDel];
@@ -268,7 +300,6 @@ async function loadCloud() {
         if (remote.length) dueCol = 'due_date' in remote[0];
         if (remote.length) noteCol = 'note' in remote[0];
         const rowDue = new Map(remote.map((r) => [Number(r.id), fromRow(r).date || null]));
-        // First sign-in on this device: keep the tasks made before signing in. Later: the unsent ones.
         const firstTime = !store.get('synced:' + uid, false);
         const mine = tasks.filter((t) => dirtyUp.has(t.id) || (firstTime && !remoteIds.has(t.id)));
         if (mine.length) {
@@ -324,6 +355,49 @@ async function loadCloud() {
         pending--;
     }
     pushSettings();   // send back the merged result (this device may have had newer changes)
+}
+
+// ---------- Data from before signing in ----------
+// Everything this browser saved without an account: tasks, focus, goals, but also the look, the timer and the rest.
+// Not: the Supabase session, this device's id, and the keys of this mechanism itself.
+const KEEP_KEYS = /^(sb-.*|deviceId|guestData|acct)$/;
+const guestKeys = () => { const k = []; try { for (let i = 0; i < localStorage.length; i++) if (!KEEP_KEYS.test(localStorage.key(i))) k.push(localStorage.key(i)); } catch {} return k; };
+function askGuestUpload() {
+    if (!guestKeys().length) return true;
+    return window.confirm('This browser has data made without an account: tasks, focus time, goals, settings and the look.\n\n'
+        + 'OK: add it to your account (it is uploaded to Clockus).\n'
+        + 'Cancel: upload nothing. It stays only in this browser and comes back when you sign out.');
+}
+// Cancel: every local key is put aside (in this browser only), the page starts again empty for the account
+function setGuestDataAside(uid) {
+    const saved = {};
+    for (const k of guestKeys()) { saved[k] = localStorage.getItem(k); localStorage.removeItem(k); }
+    store.set('guestData', saved);
+    store.set('acct', uid);
+    location.reload();
+}
+// Sign-out: what was put aside comes back as it was (auth.js). False when there was nothing.
+function restoreGuestData() {
+    const saved = store.get('guestData', null);
+    if (!saved || typeof saved !== 'object') return false;
+    for (const k of guestKeys()) localStorage.removeItem(k);
+    for (const [k, v] of Object.entries(saved)) if (typeof v === 'string') localStorage.setItem(k, v);
+    localStorage.removeItem('guestData');
+    return true;
+}
+// The local copy of the data, emptied (sign-out, or the guest data set aside)
+function clearLocalData() {
+    tasks = [];
+    dirtyUp.clear();
+    dirtyDel.clear();
+    saveDirty();
+    for (const dev of Object.keys(focusLog)) delete focusLog[dev];
+    store.set('focus', focusLog);
+    sessions = [];
+    saveSessions();
+    goals = null;
+    store.set('goals', null);
+    store.set('goalsOffAt', 0);
 }
 
 // ---------- Tabs of the same browser ----------

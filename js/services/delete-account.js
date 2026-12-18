@@ -2,7 +2,7 @@
 // Loaded as a classic script (shared global scope), after sync.js and auth.js. Load order is set in app.html.
 //
 // The page only calls the Supabase function delete_my_account() with the signed in person's own session.
-// The function (docs/sql/delete-account.sql) takes the id from that session, never from the page, and removes
+// The function (docs/sql/delete-account-v2.sql) takes the id from that session, never from the page, and removes
 // the rows in `tasks` and `user_settings` and then the login itself, all in one transaction.
 // Data saved in this browser is not touched: the dialog says so.
 

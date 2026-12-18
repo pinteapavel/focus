@@ -63,7 +63,7 @@ function plusUserChanged() {
     if (id) { plusLoad(); return; }
     plusRender();
     // Signed out for sure (not just "not known yet" while the page opens): no Plus
-    if (sb) sb.auth.getSession().then(({ data }) => { if (!data || !data.session) { plusKnown = true; plusEnforce(); } }).catch(() => {});
+    sbSession().then((s) => { if (!s) { plusKnown = true; plusEnforce(); } });
 }
 
 // Plus gone (or never there) while a premium theme is chosen: back to the last free theme. Nothing else is lost.
@@ -109,7 +109,6 @@ plusTiles.forEach((b) => b.addEventListener('click', () => {
     if (plusActive()) {
         plusEndPreview(true);
         if (!isPremium(ui.theme)) ui.lastFree = ui.theme;   // where Plus ending would take you back to
-        if (t !== ui.theme && typeof clockusTrack === 'function') clockusTrack('theme_change', { theme: t });   // js/consent.js
         changeUi('theme', t);
         return;
     }

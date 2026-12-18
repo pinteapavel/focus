@@ -1,7 +1,7 @@
 // Clockus — Focus together: rooms, and inviting a friend (boards "Invite a friend to focus together" and "Focus room")
 // Loaded as a classic script (shared global scope). Load order is set in app.html (after friends.js).
 //
-// The database side is docs/sql/rooms.sql (after friends.sql). A room stores only its code, its host and when it was
+// The database side is docs/sql/rooms-account-only.sql (after friends.sql). A room stores only its code, its host and when it was
 // last used; who is inside travels live over Realtime Presence on "room:<code>" and is never saved.
 // - Two ways in: "Focus together" on an online friend in the profile pop-up, or the Focus together pill on Focus
 //   (next to Timer | Flow). Both create a room if you are not in one (signed in only) and open the invite list:
@@ -12,8 +12,8 @@
 //   state and when their timer ends or started, so the others count it on their own device without drifting.
 // - In the room (Focus): a capsule with the avatars, "N focusing together", Invite and Leave; and on the right a small
 //   "In the room" card with each person's time or state and the 🔥 ☕ 👏 reactions (no chat). Clean mode: only "N here".
-// - The room link, /app.html?room=CODE, opens "You are invited": a name (or your own when signed in) and Join room.
-//   Guests need no account; their name is shown only to the people in the room and is not saved.
+// - The room link, /app.html?room=CODE, opens "You are invited": your name and Join room. Rooms need an account:
+//   signed out, the link asks to sign in first (and comes back to the room). The name is shown only in the room.
 // - Up to 8 people. A room ends when nobody has been in it for 2 minutes. Join and leave show small toasts.
 
 const ROOM_MAX = 8;
@@ -139,8 +139,8 @@ let roomLastOffline = false;
 function roomError(where, e) {
     const msg = e && (e.message || e.error_description || e.error) ? (e.message || e.error_description || e.error) : String(e);
     const extra = e && typeof e === 'object' ? [e.code && `code ${e.code}`, e.details, e.hint].filter(Boolean).join(' · ') : '';
-    // PGRST202 / PGRST205 / 42883 / 42P01: the room functions or tables are missing, docs/sql/rooms.sql was not run
-    const missing = e && /^(PGRST202|PGRST205|42883|42P01)$/.test(e.code || '') ? ' (run docs/sql/rooms.sql in Supabase › SQL Editor)' : '';
+    // PGRST202 / PGRST205 / 42883 / 42P01: the room functions or tables are missing, docs/sql/rooms-account-only.sql was not run
+    const missing = e && /^(PGRST202|PGRST205|42883|42P01)$/.test(e.code || '') ? ' (run docs/sql/rooms-account-only.sql in Supabase › SQL Editor)' : '';
     console.error(`Rooms: ${where}: ${msg}${extra ? ` (${extra})` : ''}${missing}`);
     roomLastOffline = !navigator.onLine || (e instanceof TypeError && /fetch|network/i.test(msg));
 }
@@ -163,7 +163,17 @@ function roomReadPeople(ch) {
 
 // Opens the channel, waits for who is already there, then joins if there is room. Resolves to
 // 'joined' | 'full' | 'ended' | 'error'.
+// Room channels are private: the database policies (docs/sql/rooms-account-only.sql) need the person's token
+async function roomChannel(code, key) {
+    try {
+        const { data: s } = await sb.auth.getSession();
+        if (s && s.session) await sb.realtime.setAuth(s.session.access_token);
+    } catch {}
+    return sb.channel(`room:${code}`, { config: { private: true, presence: { key } } });
+}
+
 async function roomEnter(code, name) {
+    if (!(await sbSession())) return 'signin';   // rooms need an account
     if (!sb) { roomError('could not open the room', new Error('the Supabase library did not load')); return 'error'; }
     let info = null;
     try {
@@ -178,7 +188,7 @@ async function roomEnter(code, name) {
     if (room && room.code === code) return 'joined';
     roomLeave(true);
 
-    const ch = sb.channel(`room:${code}`, { config: { presence: { key: roomClient } } });
+    const ch = await roomChannel(code, roomClient);
     const r = { code, name: String(name || '').trim().slice(0, 40) || 'Guest', ch, people: {}, ready: false, offline: false, at: Date.now(), ping: null };
     room = r;
     return new Promise((resolve) => {
@@ -466,7 +476,7 @@ function roomsUserChanged() {
 // ---------- Opening a room link: You are invited / full / ended ----------
 const roomJoinModal = $('room-join-modal');
 let roomJoinCode = null;
-const ROOM_JOIN_LABELS = { loading: 'Opening the room', invited: 'You are invited', full: 'This room is full', ended: 'This room has ended', error: 'Couldn’t open the room' };
+const ROOM_JOIN_LABELS = { loading: 'Opening the room', invited: 'You are invited', full: 'This room is full', ended: 'This room has ended', error: 'Couldn’t open the room', signin: 'Sign in to join this room' };
 function roomJoinState(s) {
     roomJoinModal.dataset.state = s;
     roomJoinModal.querySelector('[role=dialog]').setAttribute('aria-label', ROOM_JOIN_LABELS[s] || 'Focus room');
@@ -478,6 +488,7 @@ async function roomShowJoin(code, state) {
     roomJoinState(state || 'loading');
     $('room-join-msg').textContent = '';
     if (state) return;
+    if (!(await sbSession())) { roomJoinState('signin'); return; }   // rooms need an account
     // Peek at who is there, without joining
     let people = {};
     try {
@@ -485,7 +496,7 @@ async function roomShowJoin(code, state) {
         const { data, error } = await sb.rpc('room_info', { p_code: code });
         if (error) throw error;
         if (!data || !data.exists || data.ended) { roomJoinState('ended'); return; }
-        const ch = sb.channel(`room:${code}`, { config: { presence: { key: `peek-${roomClient}` } } });
+        const ch = await roomChannel(code, `peek-${roomClient}`);
         people = await new Promise((resolve) => {
             const t = setTimeout(() => resolve({}), 4000);
             ch.on('presence', { event: 'sync' }, () => { clearTimeout(t); resolve(roomReadPeople(ch)); }).subscribe();
@@ -527,6 +538,7 @@ $('room-join-form').addEventListener('submit', async (e) => {
     if (res === 'error') { $('room-join-msg').textContent = 'Couldn’t join. Check your connection and try again.'; return; }
     roomJoinState(res);
 });
+$('room-join-signin').addEventListener('click', () => $('room-join-google').click());
 $('room-join-google').addEventListener('click', () => {
     try { sessionStorage.setItem('clockusRoomLink', roomJoinCode); } catch {}   // back to this room after signing in
     googleBtn.click();
@@ -565,7 +577,7 @@ window.addEventListener('pagehide', () => { if (room) try { room.ch.untrack(); }
     try { saved = JSON.parse(sessionStorage.getItem(ROOM_SAVED) || 'null'); } catch {}
     if (saved && ROOM_RE.test(saved.code || '')) {
         roomEnter(saved.code, saved.name).then((res) => {
-            if (res === 'ended' || res === 'full') roomSave();
+            if (res === 'ended' || res === 'full' || res === 'signin') roomSave();
             if (res !== 'joined') showToast({ type: 'info', title: res === 'ended' ? 'The room has ended' : 'You left the room', duration: 4000 });
         });
     }
