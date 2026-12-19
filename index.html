@@ -40,7 +40,38 @@
     <link rel="stylesheet" href="css/landing.css?v=16">
     <link rel="stylesheet" href="css/feedback.css?v=2">
     <link rel="stylesheet" href="css/glass.css?v=8">
-    <link rel="stylesheet" href="css/premium.css?v=3">   <!-- the premium themes, as in the app (Clockus Plus section) -->
+    <style>
+        /* "Fast, private, yours" page (computers; phones keep the Lite landing above) */
+        .pv-hero { display: flex; flex-direction: column; align-items: center; padding-top: 72px; padding-bottom: 88px; text-align: center; background: radial-gradient(ellipse at 50% 0, rgba(132, 88, 200, 0.2), transparent 60%); }
+        .pv-badge { padding: 6px 14px; border: 1px solid rgba(132, 88, 200, 0.4); border-radius: 999px; font-size: 0.75rem; color: var(--p1); }
+        .pv-hero h1 { max-width: 900px; margin: 22px 0; }
+        .pv-hero .lead { max-width: 560px; }
+        .pv-hero .actions { justify-content: center; margin-top: 32px; }
+        .pv-shot { position: relative; display: grid; justify-items: center; align-content: center; gap: 20px; width: 880px; max-width: 100%; aspect-ratio: 16 / 8; margin-top: 56px; overflow: hidden; border: 1px solid var(--line); border-radius: 24px; background: #05050a; }
+        .pv-shot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+        .pv-shot > span { position: relative; }
+        .pv-time { font-family: var(--font-num); font-size: clamp(4rem, 10vw, 7.5rem); font-weight: 600; letter-spacing: -0.04em; line-height: 1; color: #fff; text-shadow: 0 2px 24px rgba(0, 0, 0, 0.45); }
+        .pv-start { padding: 12px 36px; border-radius: 999px; background: var(--text); color: #000; font-size: 0.875rem; }
+        .pv-section { padding-top: 40px; padding-bottom: 64px; }
+        .pv-section h2 { max-width: none; margin: 0 0 24px; font-size: 0.75rem; letter-spacing: 0.12em; color: var(--muted); }
+        .pv-card { display: flex; flex-direction: column; gap: 14px; padding: 28px; background: rgba(255, 255, 255, 0.04); }
+        .pv-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: rgba(132, 88, 200, 0.15); color: var(--p1); }
+        .pv-icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+        .pv-card h3 { font-size: 1.5rem; letter-spacing: -0.02em; }
+        .pv-card p { font-size: 0.8125rem; }
+        .pv-card ul { display: flex; flex-direction: column; gap: 8px; }
+        .pv-card li { position: relative; padding-left: 18px; font-size: 0.75rem; line-height: 1.6; color: #cfcfcf; }
+        .pv-card li::before { content: '•'; position: absolute; left: 0; color: var(--p3); }
+        .pv-table { width: 100%; border-collapse: separate; border-spacing: 0; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: rgba(255, 255, 255, 0.04); font-size: 0.75rem; text-align: left; }
+        .pv-table th { padding: 14px 16px; font-size: 0.6875rem; font-weight: 300; letter-spacing: 0.08em; color: var(--muted); }
+        .pv-table td { padding: 14px 16px; border-top: 1px solid var(--line-soft); color: #bdbdbd; vertical-align: top; }
+        .pv-table td:first-child { color: var(--text); }
+        .pv-more { display: inline-block; margin-top: 20px; font-size: 0.75rem; color: var(--p1); text-decoration: underline; text-underline-offset: 4px; }
+        .pv-more:hover { color: var(--text); }
+        .pv-closing { padding-top: 0; padding-bottom: 96px; }
+        @media (max-width: 960px) { .pv-card { padding: 24px; } }
+        @media (max-width: 700px) { .pv { display: none; } }   /* last, so it beats the display rules above */
+    </style>
 </head>
 <body>
     <header class="topbar">
@@ -50,11 +81,8 @@
                 <span>clockus</span>
             </a>
             <nav class="nav-links" aria-label="Main">
-                <a class="link" href="#features">Features</a>
-                <a class="link" href="#friends">Friends</a>
-                <a class="link" href="#themes">Themes</a>
-                <a class="link" href="#plus">Plus</a>
-                <a class="link" href="#progress">Progress</a>
+                <a class="link" href="#why">Why Clockus</a>
+                <a class="link" href="#data">Your data</a>
                 <a class="btn primary small" href="app" aria-label="Open Clockus">Open<span class="open-rest"> Clockus</span></a>
             </nav>
         </div>
@@ -78,406 +106,90 @@
             <a class="btn lite-use" href="app">Use it on this phone</a>
             <p class="note" id="lite-status" role="status">We&rsquo;ll never send you anything else.</p>
         </section>
-        <section class="wrap hero">
-            <div class="hero-text">
-                <p class="deleted-note" id="deleted-note" role="status" hidden>Your account was deleted.</p>
-                <p class="eyebrow">HOME · FOCUS · STATS · SETTINGS</p>
-                <h1>Focus, without the noise.</h1>
-                <p class="lead">One calm place for your time: a clock that shows your day, a focus timer with your tasks beside it, and the progress you are building.</p>
-                <div class="actions">
-                    <a class="btn primary" href="app">Open Clockus</a>
-                    <a class="btn" href="#features">See features</a>
-                </div>
-                <p class="note">No account needed. Works right in your browser.</p>
+
+        <section class="wrap pv pv-hero">
+            <p class="deleted-note" id="deleted-note" role="status" hidden>Your account was deleted.</p>
+            <p class="pv-badge">Free · No ads · No cookies</p>
+            <h1>Focus, without the noise.</h1>
+            <p class="lead">A focus timer that opens fast, keeps your data private, and lets you take it with you whenever you want.</p>
+            <div class="actions">
+                <a class="btn primary" href="app">Start focusing, no account needed</a>
+                <a class="btn" href="#data">See what we store</a>
             </div>
-            <div class="hero-visual" aria-hidden="true">
-                <div class="hero-screen">
-                    <img class="hero-poster" src="backgrounds/samurai.webp" alt="" width="1920" height="1080" decoding="async">
-                    <!-- The video gets its file from the script at the bottom: not on phones, not with reduced motion -->
-                    <video class="hero-video" id="hero-video" autoplay muted loop playsinline poster="backgrounds/samurai.webp" hidden></video>
-                    <div class="hero-clock">
-                        <div class="hero-time" id="hero-time">14:32</div>
-                        <div class="hero-date" id="hero-date">WEDNESDAY · 9 DECEMBER</div>
-                    </div>
-                </div>
+            <div class="pv-shot" aria-hidden="true">
+                <img src="backgrounds/samurai.webp" alt="" width="1920" height="1080" decoding="async">
+                <span class="pv-time">25:00</span>
+                <span class="pv-start">Start</span>
             </div>
         </section>
 
-        <section class="section" id="features">
-            <div class="wrap">
-                <p class="eyebrow">FEATURES</p>
-                <h2>Four tabs. One calm flow, from the first task to the last minute.</h2>
-                <div class="grid tabs-grid">
-                <article class="card tab-card">
-                    <div class="tab-preview" aria-hidden="true">
-                        <div class="tp-clock">14:32</div>
-                        <div class="tp-cap">TODAY</div>
-                    </div>
-                    <h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>Home</h3>
-                    <p>Your day at a glance: the time, today&rsquo;s focus, your next task and your streak.</p>
-                </article>
-                <article class="card tab-card">
-                    <div class="tab-preview" aria-hidden="true">
-                        <div class="tp-clock">25:00</div>
-                        <div class="tp-line"><div></div></div>
-                        <div class="tp-modes"><span class="on">Timer</span><span>Flow</span></div>
-                    </div>
-                    <h3><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>Focus</h3>
-                    <p>A Pomodoro timer or Flow that counts up, with your Tasks panel beside it, Clean mode and gentle alerts.</p>
-                </article>
-                <article class="card tab-card">
-                    <div class="tab-preview" aria-hidden="true">
-                        <div class="tp-bars"><i style="height:30%"></i><i style="height:55%"></i><i style="height:40%"></i><i style="height:70%"></i><i style="height:50%"></i><i class="m" style="height:90%"></i><i style="height:45%"></i></div>
-                    </div>
-                    <h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V12M10 20V6M15 20v-9M20 20V9"/></svg>Stats</h3>
-                    <p>Today, this week and every day, with goals, records and a Focus map of the whole year.</p>
-                </article>
-                <article class="card tab-card">
-                    <div class="tab-preview tp-set" aria-hidden="true">
-                        <div class="tp-row"><span>Theme</span><i class="tp-sw" style="--c:#b8e548"></i></div>
-                        <div class="tp-row"><span>Clock size</span><b>Large</b></div>
-                        <div class="tp-row"><span>Animations</span><i class="tp-tg"></i></div>
-                    </div>
-                    <h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Settings</h3>
-                    <p>Themes and backgrounds, fonts, the size and animation of the clock, alerts and shortcuts.</p>
-                </article>
-                </div>
-                <div class="keys">
-                    <p class="extra-title">KEYBOARD SHORTCUTS</p>
-                    <ul class="key-list">
-                        <li><kbd>Space</kbd>Start / pause</li>
-                        <li><kbd>R</kbd>Reset</li>
-                        <li><kbd>F</kbd>Clean mode</li>
-                        <li><kbd>W</kbd>Timer or Flow</li>
-                        <li><kbd>N</kbd>New task</li>
-                        <li><kbd>T</kbd>Today, in Tasks</li>
-                        <li><kbd>&larr;</kbd><kbd>&rarr;</kbd>Change week</li>
-                        <li><kbd>S</kbd>Skip break</li>
-                        <li><kbd>Esc</kbd>Close</li>
-                        <li><kbd>Ctrl</kbd><kbd>K</kbd>Command palette</li>
+        <section class="wrap pv pv-section" id="why">
+            <h2>WHY CLOCKUS</h2>
+            <div class="grid">
+                <article class="card pv-card">
+                    <span class="pv-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></span>
+                    <h3>Fast</h3>
+                    <p>Opens fast, and keeps working offline.</p>
+                    <ul>
+                        <li>The timer and your tasks run from this device; the cloud is used only if you sign in</li>
+                        <li>Works offline once you have opened the app</li>
+                        <li>Lighthouse performance score on a phone: 59 (the app, median of 5 runs, December 2026)</li>
                     </ul>
-                </div>
-                <ul class="chips">
-                <li>Timer alerts</li>
-                <li>Daily and weekly goals</li>
-                <li>Focus with friends</li>
-                <li>Sign in with Google to sync</li>
-                <li>Works offline</li>
-                <li>Free, no ads</li>
-                </ul>
-            </div>
-        </section>
-
-        <section class="section" id="tasks">
-            <div class="wrap">
-                <p class="eyebrow">FOCUS + TASKS</p>
-                <h2>Your tasks, right next to the timer.</h2>
-                <p class="lead small">Open the Tasks panel and the timer glides to the left. Close it and the timer is back in the centre. Press N to add a task from anywhere.</p>
-                <div class="ft-pair">
-                    <figure class="ft-shot">
-                        <div class="ft-screen" aria-hidden="true">
-                            <div class="ft-timer">
-                                <div class="ft-time">25:00</div>
-                                <div class="ft-line"><i></i></div>
-                                <div class="ft-task">Working on · Chemistry homework</div>
-                                <div class="ft-btns"><span class="pill primary">Start</span><span class="pill">Reset</span></div>
-                            </div>
-                            <span class="ft-open">Tasks</span>
-                        </div>
-                        <figcaption>Tasks closed: the timer in the centre</figcaption>
-                    </figure>
-                    <figure class="ft-shot">
-                        <div class="ft-screen is-open" aria-hidden="true">
-                            <div class="ft-timer">
-                                <div class="ft-time">25:00</div>
-                                <div class="ft-line"><i></i></div>
-                                <div class="ft-task">Working on · Chemistry homework</div>
-                                <div class="ft-btns"><span class="pill primary">Start</span><span class="pill">Reset</span></div>
-                            </div>
-                            <div class="ft-panel">
-                                <div class="ft-week">
-                                    <span>Mon<b>7</b><i></i></span><span>Tue<b>8</b><i></i></span><span class="today">Wed<b>9</b><i></i></span><span>Thu<b>10</b><i></i></span><span>Fri<b>11</b><i></i></span><span>Sat<b>12</b></span><span>Sun<b>13</b></span>
-                                </div>
-                                <div class="ft-group">TODAY</div>
-                                <div class="tp-task"><i></i><span>Chemistry homework</span><b></b></div>
-                                <div class="tp-task"><i></i><span>Read chapter 4</span></div>
-                                <div class="ft-group">THIS WEEK</div>
-                                <div class="tp-task"><i></i><span>History essay</span></div>
-                                <div class="tp-task done"><i></i><span>Email teacher</span></div>
-                            </div>
-                        </div>
-                        <figcaption>Tasks open: the timer on the left, your list on the right</figcaption>
-                    </figure>
-                </div>
-                <div class="grid ft-parts">
-                    <article class="card">
-                        <h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg>To do</h3>
-                        <p>Part of the Tasks panel. Tasks with notes and one top priority. Drag to reorder, search with /, done tasks move down.</p>
-                    </article>
-                    <article class="card">
-                        <h3><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Calendar</h3>
-                        <p>At the top of the Tasks panel: a week strip that unfolds into a month. Tap a day to see its tasks, or drag a task onto a day.</p>
-                    </article>
-                </div>
-            </div>
-        </section>
-
-        <section class="section" id="flow">
-            <div class="wrap split">
-                <div class="split-text">
-                    <p class="eyebrow">FLOW</p>
-                    <h2>Or just keep going.</h2>
-                    <p class="lead small">Flow counts up instead of down, for work that doesn&rsquo;t fit in 25 minutes. Pause, then Continue or End flow. Flow time counts toward your stats, daily target and streak, just like the timer.</p>
-                    <ul class="chips">
-                        <li>Press W for Timer or Flow</li>
-                        <li>Pauses itself after 15 minutes away</li>
+                </article>
+                <article class="card pv-card">
+                    <span class="pv-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3"/></svg></span>
+                    <h3>Private</h3>
+                    <p>Nothing to sign up for, nothing following you around.</p>
+                    <ul>
+                        <li>No ads, no cookies, no tracking across sites</li>
+                        <li>Use it without an account: everything stays in your browser</li>
+                        <li>Fonts and app code are served from Clockus. The only outside script counts visits, with no cookies</li>
                     </ul>
-                </div>
-                <div class="hero-visual flow-visual" aria-hidden="true">
-                    <div class="timer-card">
-                        <div class="mini-tabs"><span>Timer</span><span class="on">Flow</span></div>
-                        <div class="timer-clock">42:00</div>
-                        <div class="timer-status">&uarr; Counting up</div>
-                        <div class="timer-buttons"><span class="pill primary">Continue</span><span class="pill">End flow</span></div>
-                    </div>
-                </div>
+                </article>
+                <article class="card pv-card">
+                    <span class="pv-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></span>
+                    <h3>Yours</h3>
+                    <p>Your focus history belongs to you.</p>
+                    <ul>
+                        <li>Export your tasks, focus time, goals and settings as CSV or JSON, in one click</li>
+                        <li>Import the JSON back on any device</li>
+                        <li>Delete account removes everything stored about you, at once</li>
+                    </ul>
+                </article>
             </div>
         </section>
 
-        <section class="section" id="friends">
-            <div class="wrap">
-                <p class="eyebrow">FRIENDS</p>
-                <h2>Focus with friends.</h2>
-                <p class="lead small">Add friends with a code, see who is focusing right now, and focus together in a room, each with your own timer.</p>
-                <div class="ff-pair">
-                    <div class="ff-card" role="img" aria-label="Sample friends list: Ana and Mihai focusing, Ioana on break, Radu offline, with today's hours">
-                        <div class="ff-head"><span class="ff-title">Friends</span><span class="ff-now">2 focusing now</span><span class="ff-add">+ Add</span></div>
-                            <div class="ff-row"><span class="ff-av" style="--c:#d14a6f">A<i class="ff-dot focus"></i></span><span class="ff-who"><b>Ana</b><small>Focusing · 32 min</small></span><span class="ff-h">2h 10m</span></div>
-                            <div class="ff-row"><span class="ff-av" style="--c:#4f7be0">M<i class="ff-dot focus"></i></span><span class="ff-who"><b>Mihai</b><small>In flow · 1h 05m</small></span><span class="ff-h">3h 40m</span></div>
-                            <div class="ff-row"><span class="ff-av" style="--c:#1f9d8a">I<i class="ff-dot break"></i></span><span class="ff-who"><b>Ioana</b><small>On break</small></span><span class="ff-h">1h 25m</span></div>
-                            <div class="ff-row"><span class="ff-av" style="--c:#e07a3e">R<i class="ff-dot off"></i></span><span class="ff-who"><b>Radu</b><small>Offline · 3h ago</small></span><span class="ff-h">0m</span></div>
-                    </div>
-                    <div class="ff-room" role="img" aria-label="Sample focus room: three people focusing together, each with their own timer">
-                        <div class="ff-capsule"><span class="ff-avs"><span class="ff-av xs" style="--c:#8458c8">Y</span><span class="ff-av xs" style="--c:#d14a6f">A</span><span class="ff-av xs" style="--c:#1f9d8a">I</span></span>3 focusing together<span class="ff-sep">·</span><span>Invite</span><span class="ff-leave">Leave</span></div>
-                        <div class="ff-main">
-                            <div class="ff-time">24:00</div>
-                            <div class="ff-line"><i></i></div>
-                        </div>
-                        <div class="ff-in">
-                            <p class="ff-in-title">IN THE ROOM</p>
-                            <div class="ff-in-row"><span class="ff-av xs" style="--c:#8458c8">Y</span><span class="ff-in-name">You</span><span class="ff-in-t focus">24:00</span></div>
-                            <div class="ff-in-row"><span class="ff-av xs" style="--c:#d14a6f">A</span><span class="ff-in-name">Ana</span><span class="ff-in-t focus">12:00</span></div>
-                            <div class="ff-in-row"><span class="ff-av xs" style="--c:#1f9d8a">I</span><span class="ff-in-name">Ioana</span><span class="ff-in-t break">Break 3:00</span></div>
-                            <div class="ff-reacts"><span>🔥</span><span>☕</span><span>👏</span></div>
-                        </div>
-                    </div>
-                </div>
-                <div class="grid ff-points">
-                    <article class="card"><h3>Add friends by code or link</h3><p>Everyone has a short friend code and an invite link. Nobody can find you by name or email.</p></article>
-                    <article class="card"><h3>See who&rsquo;s focusing now</h3><p>Focusing, in flow, on break or offline, with how much they did today.</p></article>
-                    <article class="card"><h3>Invite them into a room</h3><p>Up to 8 people, each with their own timer. Anyone with the room link can join with just a name.</p></article>
-                    <article class="card"><h3>Private by default</h3><p>You choose what friends see: your status, your task, your hours. No chat, just a nudge or a 🔥.</p></article>
-                </div>
-                <p class="note">Friends and rooms need a free Google sign-in.</p>
-            </div>
+        <section class="wrap pv pv-section" id="data">
+            <h2>WHAT WE STORE, IN PLAIN WORDS</h2>
+            <table class="pv-table">
+                <thead><tr><th scope="col">WHAT</th><th scope="col">WHERE</th><th scope="col">YOUR CONTROL</th></tr></thead>
+                <tbody>
+                    <tr><td>Tasks, focus time, goals, settings</td><td>In your browser. In your account only if you sign in; what was in this browser before you signed in is added only if you say OK.</td><td>Export or delete any time</td></tr>
+                    <tr><td>Page visits</td><td>GoatCounter, counted without cookies, no personal data</td><td>Not linked to you</td></tr>
+                    <tr><td>Feedback you send</td><td>Saved so we can read it</td><td>Deleted with your account, if you sent it signed in or with its email address</td></tr>
+                    <tr><td>Your Google sign-in</td><td>Name, email and photo only</td><td>Deleted with your account</td></tr>
+                </tbody>
+            </table>
+            <a class="pv-more" href="privacy.html">Read the full privacy policy</a>
         </section>
 
-        <section class="section" id="your-clock">
-            <div class="wrap">
-                <p class="eyebrow">YOUR CLOCK</p>
-                <h2>Three sizes. Three ways for a digit to change.</h2>
-                <div class="clock-grid">
-                    <div class="extra-card">
-                        <p class="extra-title">CLOCK SIZE</p>
-                        <ul class="opt-row">
-                            <li><div class="opt-prev" aria-hidden="true"><span style="--s:0.6">14:32</span></div>Small</li>
-                            <li><div class="opt-prev" aria-hidden="true"><span style="--s:0.8">14:32</span></div>Medium</li>
-                            <li><div class="opt-prev" aria-hidden="true"><span style="--s:1">14:32</span></div>Large</li>
-                        </ul>
-                    </div>
-                    <div class="extra-card">
-                        <p class="extra-title">DIGIT ANIMATION</p>
-                        <ul class="opt-row">
-                            <li><div class="opt-prev an-classic" aria-hidden="true"><span>14:3<span class="an-d"><i>2</i><i>3</i></span></span></div>Classic</li>
-                            <li><div class="opt-prev an-blur" aria-hidden="true"><span>14:3<span class="an-d"><i>2</i><i>3</i></span></span></div>Blur</li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section class="section" id="themes">
-            <div class="wrap">
-                <p class="eyebrow">THEMES</p>
-                <h2 class="themes-title">Make it yours.</h2>
-                <p class="lead small">11 themes, 10 animated backgrounds with five Christmas specials, frosted glass panels, and an accent color that is all yours.</p>
-                <p class="group-title">CLASSIC <b>5</b></p>
-                <ul class="theme-row">
-                    <li><div aria-hidden="true" class="theme-tile th-animated"><span>12:34</span></div>Animated</li>
-                    <li><div aria-hidden="true" class="theme-tile" style="--bg:#000;--fg:#f2f2f2"><span>12:34</span></div>Dark</li>
-                    <li><div aria-hidden="true" class="theme-tile" style="--bg:#fff;--fg:#111"><span>12:34</span></div>Light</li>
-                    <li><div aria-hidden="true" class="theme-tile" style="--bg:#1c1c1e;--fg:#f2f2f2"><span>12:34</span></div>Graphite</li>
-                    <li><div aria-hidden="true" class="theme-tile" style="--bg:#f4efe6;--fg:#2a2620"><span>12:34</span></div>Paper</li>
-                </ul>
-                <p class="group-title">GRADIENTS <b>6</b> <span class="extra-tag">New</span></p>
-                <ul class="theme-row">
-                    <li><div aria-hidden="true" class="theme-tile th-grad th-sunrise"><span>12:34</span></div>Sunrise</li>
-                    <li><div aria-hidden="true" class="theme-tile th-grad th-ocean"><span>12:34</span></div>Ocean</li>
-                    <li><div aria-hidden="true" class="theme-tile th-grad th-aurora"><span>12:34</span></div>Aurora</li>
-                    <li><div aria-hidden="true" class="theme-tile th-grad th-lavender"><span>12:34</span></div>Lavender</li>
-                    <li><div aria-hidden="true" class="theme-tile th-grad th-dusk"><span>12:34</span></div>Dusk</li>
-                    <li><div aria-hidden="true" class="theme-tile th-grad th-mint"><span>12:34</span></div>Mint</li>
-                </ul>
-                <div class="theme-extras">
-                    <div class="extra-card">
-                        <p class="extra-title">ACCENT COLOR</p>
-                        <div class="accent-dots" role="img" aria-label="Violet, blue, teal, green, orange, rose, or any color you pick">
-                            <i class="on" style="--c:#5b21b6"></i><i style="--c:#1d4ed8"></i><i style="--c:#0f766e"></i><i style="--c:#15803d"></i><i style="--c:#c2410c"></i><i style="--c:#be123c"></i>
-                        </div>
-                    </div>
-                    <div class="extra-card">
-                        <p class="extra-title"><span>ANIMATED BACKGROUNDS <b>5</b></span></p>
-                        <ul class="bg-row">
-                            <li><img src="backgrounds/thumbs/samurai.webp" alt="" loading="lazy" decoding="async">Samurai</li>
-                            <li><img src="backgrounds/thumbs/rainy-garden.webp" alt="" loading="lazy" decoding="async">Rainy garden</li>
-                            <li><img src="backgrounds/thumbs/cherry-grove.webp" alt="" loading="lazy" decoding="async">Cherry Grove</li>
-                            <li><img src="backgrounds/thumbs/autumn.webp" alt="" loading="lazy" decoding="async">Autumn</li>
-                            <li><img src="backgrounds/thumbs/lofi-coffee.webp" alt="" loading="lazy" decoding="async">Lo-Fi Coffee</li>
-                        </ul>
-                        <p class="extra-title xmas-title"><span>CHRISTMAS SPECIALS <b>5</b></span></p>
-                        <ul class="bg-row">
-                            <li><img src="backgrounds/thumbs/christmas.webp" alt="" loading="lazy" decoding="async">Christmas</li>
-                            <li><img src="backgrounds/thumbs/minecraft-fireplace.webp" alt="" loading="lazy" decoding="async">Minecraft Fireplace</li>
-                            <li><img src="backgrounds/thumbs/adventure-time.webp" alt="" loading="lazy" decoding="async">Adventure Time</li>
-                            <li><img src="backgrounds/thumbs/winter-evening.webp" alt="" loading="lazy" decoding="async">Winter Evening</li>
-                            <li><img src="backgrounds/thumbs/northern-landscape.webp" alt="" loading="lazy" decoding="async">Northern Landscape</li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section class="section" id="plus">
-            <div class="wrap">
-                <p class="eyebrow">CLOCKUS PLUS</p>
-                <h2>Go further with Plus.</h2>
-                <p class="lead small">Five premium themes with moving light and special digits, for 2 € a month or 10 € once. You pay on Buy Me a Coffee, and Plus unlocks on your Clockus account.</p>
-                <ul class="lp-themes" aria-label="The five premium themes">
-                    <li class="lp-theme">
-                        <div class="lp-mini pr-prev pr-obsidian" aria-hidden="true">
-                            <div class="pfx lp-fx" data-theme="obsidian"><i class="pfx-ob-beam"></i><i class="pfx-ob-beam2"></i><i class="pfx-ob-glow"></i><i class="pfx-ob-sheen"></i><i class="pfx-star" style="left:14%;top:62%;width:8px;height:8px;animation-delay:0.4s;animation-duration:3.6s"></i><i class="pfx-star" style="left:32%;top:78%;width:7px;height:7px;animation-delay:1.7s;animation-duration:3.3s"></i><i class="pfx-star" style="left:58%;top:70%;width:10px;height:10px;animation-delay:3.1s;animation-duration:4.7s"></i><i class="pfx-star" style="left:78%;top:54%;width:8px;height:8px;animation-delay:2.2s;animation-duration:3.8s"></i><i class="pfx-star" style="left:88%;top:82%;width:9px;height:9px;animation-delay:0.9s;animation-duration:4.1s"></i><i class="pfx-star" style="left:44%;top:88%;width:6px;height:6px;animation-delay:4s;animation-duration:4.0s"></i><i class="pfx-dust" style="left:18%;animation-delay:1s;animation-duration:11s"></i><i class="pfx-dust" style="left:40%;animation-delay:4s;animation-duration:13s"></i><i class="pfx-dust" style="left:63%;animation-delay:7s;animation-duration:12s"></i><i class="pfx-dust" style="left:84%;animation-delay:2s;animation-duration:14s"></i><i class="pfx-dust" style="left:52%;animation-delay:9s;animation-duration:15s"></i><i class="pfx-grain"></i></div>
-                            <span class="prev-time">24:00</span>
-                        </div>
-                        Lucent Obsidian
-                    </li>
-                    <li class="lp-theme">
-                        <div class="lp-mini pr-prev pr-nacre" aria-hidden="true">
-                            <div class="pfx lp-fx" data-theme="nacre"><i class="pfx-na-base"></i><i class="pfx-na-rings"></i><i class="pfx-na-glow"></i><i class="pfx-na-holo"></i><i class="pfx-bubble" style="left:12%;width:22px;height:22px;--a:40deg;animation-delay:0s;animation-duration:14s"></i><i class="pfx-bubble" style="left:34%;width:16px;height:16px;--a:160deg;animation-delay:5s;animation-duration:15s"></i><i class="pfx-bubble" style="left:58%;width:26px;height:26px;--a:280deg;animation-delay:9s;animation-duration:15s"></i><i class="pfx-bubble" style="left:80%;width:18px;height:18px;--a:90deg;animation-delay:3s;animation-duration:17s"></i><i class="pfx-bubble" style="left:46%;width:14px;height:14px;--a:220deg;animation-delay:12s;animation-duration:14s"></i><i class="pfx-grain"></i></div>
-                            <span class="prev-time">24:00</span>
-                        </div>
-                        Nacre
-                    </li>
-                    <li class="lp-theme">
-                        <div class="lp-mini pr-prev pr-molten" aria-hidden="true">
-                            <div class="pfx lp-fx" data-theme="molten"><i class="pfx-mo-glow"></i><i class="pfx-ember" style="left:22%;animation-delay:0s;animation-duration:9s"></i><i class="pfx-ember" style="left:41%;animation-delay:3s;animation-duration:10s"></i><i class="pfx-ember" style="left:60%;animation-delay:6s;animation-duration:8.5s"></i><i class="pfx-ember" style="left:74%;animation-delay:1.5s;animation-duration:11s"></i><i class="pfx-ember" style="left:33%;animation-delay:8s;animation-duration:10.5s"></i><i class="pfx-grain"></i></div>
-                            <span class="prev-time">24:00</span>
-                        </div>
-                        Molten Gold
-                    </li>
-                    <li class="lp-theme">
-                        <div class="lp-mini pr-prev pr-nebula" aria-hidden="true">
-                            <div class="pfx lp-fx" data-theme="nebula"><i class="pfx-ne-far" style="background:radial-gradient(1px 1px at 12% 22%,#fff 50%,transparent),radial-gradient(1px 1px at 34% 70%,#ffffffaa 50%,transparent),radial-gradient(1px 1px at 58% 14%,#fff 50%,transparent),radial-gradient(1.5px 1.5px at 76% 62%,#ffffffcc 50%,transparent),radial-gradient(1px 1px at 88% 30%,#fff 50%,transparent),radial-gradient(1px 1px at 22% 88%,#ffffff99 50%,transparent),radial-gradient(1px 1px at 46% 42%,#ffffff88 50%,transparent),radial-gradient(1.5px 1.5px at 66% 90%,#fff 50%,transparent)"></i><i class="pfx-galaxy"><i></i></i><i class="pfx-ne-drift"></i><i class="pfx-star" style="left:10%;top:18%;width:8px;height:8px;animation-delay:0.3s;animation-duration:3.5s"></i><i class="pfx-star" style="left:28%;top:70%;width:7px;height:7px;animation-delay:2.1s;animation-duration:3.7s"></i><i class="pfx-star" style="left:52%;top:12%;width:9px;height:9px;animation-delay:1.2s;animation-duration:4.4s"></i><i class="pfx-star" style="left:70%;top:76%;width:8px;height:8px;animation-delay:3.4s;animation-duration:3.4s"></i><i class="pfx-star" style="left:86%;top:30%;width:10px;height:10px;animation-delay:0.8s;animation-duration:4.0s"></i><i class="pfx-star" style="left:40%;top:48%;width:6px;height:6px;animation-delay:4.4s;animation-duration:4.4s"></i><i class="pfx-dust" style="left:20%;animation-delay:2s;animation-duration:12s"></i><i class="pfx-dust" style="left:48%;animation-delay:6s;animation-duration:14s"></i><i class="pfx-dust" style="left:72%;animation-delay:0.5s;animation-duration:13s"></i><i class="pfx-dust" style="left:88%;animation-delay:9s;animation-duration:15s"></i><i class="pfx-shoot"></i><i class="pfx-grain"></i></div>
-                            <span class="prev-time">24:00</span>
-                        </div>
-                        Nebula
-                    </li>
-                    <li class="lp-theme">
-                        <div class="lp-mini pr-prev pr-frost" aria-hidden="true">
-                            <div class="pfx lp-fx" data-theme="frost"><i class="pfx-fr-corners"></i><i class="pfx-fr-crystals"></i><i class="pfx-fr-glow"></i><i class="pfx-snow" style="left:10%;width:7px;height:7px;animation-delay:0s;animation-duration:11s"></i><i class="pfx-snow" style="left:26%;width:6px;height:6px;animation-delay:4s;animation-duration:11s"></i><i class="pfx-snow" style="left:44%;width:9px;height:9px;animation-delay:8s;animation-duration:11s"></i><i class="pfx-snow" style="left:61%;width:6px;height:6px;animation-delay:2s;animation-duration:13s"></i><i class="pfx-snow" style="left:77%;width:8px;height:8px;animation-delay:6s;animation-duration:13s"></i><i class="pfx-snow" style="left:90%;width:6px;height:6px;animation-delay:10s;animation-duration:13s"></i><i class="pfx-grain"></i></div>
-                            <span class="prev-time">24:00</span>
-                        </div>
-                        Frost
-                    </li>
-                </ul>
-                <div class="plus-plans lp-plans">
-                    <div class="plus-plan">
-                        <span class="plus-plan-name">Monthly</span>
-                        <span class="plus-price">2 €<small>/ month</small></span>
-                        <p>Cancel anytime on Buy Me a Coffee.</p>
-                        <a class="btn" href="app?plus=monthly">Choose monthly</a>
-                    </div>
-                    <div class="plus-plan best">
-                        <span class="plus-best">BEST VALUE</span>
-                        <span class="plus-plan-name">Lifetime</span>
-                        <span class="plus-price">10 €<small>once</small></span>
-                        <p>Early supporter price. Same as 5 months, yours forever.</p>
-                        <a class="plus-gold" href="app?plus=lifetime">Get lifetime</a>
-                    </div>
-                </div>
-                <p class="note lp-free">Clockus stays free. Plus is optional.</p>
-            </div>
-        </section>
-
-        <section class="section" id="progress">
-            <div class="wrap split">
-                <div class="split-text">
-                    <p class="eyebrow">PROGRESS</p>
-                    <h2>See your focus grow.</h2>
-                    <p class="lead small">Set a daily and weekly goal. Every day you focus adds a square to your Focus map, keeps your flame lit and builds your records. At the end of each week, your week comes as a card to download or share.</p>
-                    <div class="progress-tiles">
-                    <div class="goal-chip">
-                        <div class="goal-label">DAILY GOAL</div>
-                        <div class="goal-n">1h 20m <span>/ 2h</span></div>
-                        <div class="goal-bar"><div></div></div>
-                    </div>
-                    <div class="streak-chip">
-                        <svg width="34" height="34" viewBox="0 0 24 24" fill="#8458c8" stroke="#d6c8ed" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
-                        <div><div class="streak-n">12 days</div><div class="streak-sub">Best: 21</div></div>
-                    </div>
-                    <div class="week-card" role="img" aria-label="Sample weekly card: 11 hours 40 minutes of focus, 18 sessions">
-                        <div class="week-head"><span>YOUR WEEK IS READY</span><span>30 Nov – 6 Dec</span></div>
-                        <div class="week-body">
-                            <div><div class="week-n">11h 40m</div><div class="week-sub">18 sessions · +1h 50m vs last week</div></div>
-                            <div class="week-bars"><i style="height:45%"></i><i style="height:70%"></i><i style="height:35%"></i><i style="height:90%"></i><i style="height:60%"></i><i style="height:25%"></i><i style="height:15%"></i></div>
-                        </div>
-                    </div>
-                    </div>
-                </div>
-                <div class="map-card" role="img" aria-label="Sample Focus map showing about ten months of daily focus time">
-                    <div class="map-head"><span>Focus map</span><span>Last 44 weeks</span></div>
-                    <div class="map-scroll">
-                        <div class="map-inner">
-                            <div class="map-days"><span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span><span></span></div>
-                            <div class="map-main">
-                                <div class="map-months"><span style="left:0px">Dec</span><span style="left:39px">Jan</span><span style="left:91px">Feb</span><span style="left:143px">Mar</span><span style="left:208px">Apr</span><span style="left:260px">May</span><span style="left:312px">Jun</span><span style="left:377px">Jul</span><span style="left:429px">Aug</span><span style="left:494px">Sep</span><span style="left:546px">Oct</span></div>
-                                <div class="map-grid"><i class="l0"></i><i class="l0"></i><i class="l0"></i><i class="l0"></i><i class="l0"></i><i class="l0"></i><i class="l0"></i><i class="l1"></i><i class="l1"></i><i class="l2"></i><i class="l1"></i><i class="l0"></i><i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l2"></i><i class="l1"></i><i class="l0"></i><i class="l0"></i><i class="l0"></i><i class="l2"></i><i class="l0"></i><i class="l2"></i><i class="l0"></i><i class="l0"></i><i class="l0"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l0"></i><i class="l3"></i><i class="l0"></i><i class="l1"></i><i class="l0"></i><i class="l1"></i><i class="l0"></i><i class="l0"></i><i class="l2"></i><i class="l2"></i><i class="l3"></i><i class="l0"></i><i class="l0"></i><i class="l0"></i><i class="l0"></i><i class="l2"></i><i class="l1"></i><i class="l0"></i><i class="l0"></i><i class="l0"></i><i class="l0"></i><i class="l0"></i><i class="l2"></i><i class="l0"></i><i class="l0"></i><i class="l1"></i><i class="l1"></i><i class="l0"></i><i class="l0"></i><i class="l2"></i><i class="l1"></i><i class="l0"></i><i class="l0"></i><i class="l0"></i><i class="l1"></i><i class="l1"></i><i class="l2"></i><i class="l0"></i><i class="l0"></i><i class="l0"></i><i class="l2"></i><i class="l2"></i><i class="l3"></i><i class="l3"></i><i class="l0"></i><i class="l1"></i><i class="l0"></i><i class="l0"></i><i class="l1"></i><i class="l0"></i><i class="l0"></i><i class="l3"></i><i class="l1"></i><i class="l1"></i><i class="l2"></i><i class="l0"></i><i class="l1"></i><i class="l0"></i><i class="l1"></i><i class="l0"></i><i class="l0"></i><i class="l0"></i><i class="l4"></i><i class="l2"></i><i class="l1"></i><i class="l0"></i><i class="l0"></i><i class="l0"></i><i class="l2"></i><i class="l1"></i><i class="l0"></i><i class="l2"></i><i class="l0"></i><i class="l0"></i><i class="l0"></i><i class="l0"></i><i class="l3"></i><i class="l0"></i><i class="l1"></i><i class="l0"></i><i class="l0"></i><i class="l0"></i><i class="l0"></i><i class="l2"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l0"></i><i class="l0"></i><i class="l1"></i><i class="l1"></i><i class="l2"></i><i class="l2"></i><i class="l2"></i><i class="l0"></i><i class="l0"></i><i class="l2"></i><i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l2"></i><i class="l0"></i><i class="l0"></i><i class="l0"></i><i class="l1"></i><i class="l0"></i><i class="l0"></i><i class="l2"></i><i class="l2"></i><i class="l0"></i><i class="l0"></i><i class="l0"></i><i class="l3"></i><i class="l1"></i><i class="l1"></i><i class="l0"></i><i class="l0"></i><i class="l0"></i><i class="l0"></i><i class="l2"></i><i class="l0"></i><i class="l2"></i><i class="l0"></i><i class="l0"></i><i class="l1"></i><i class="l4"></i><i class="l0"></i><i class="l4"></i><i class="l1"></i><i class="l0"></i><i class="l0"></i><i class="l2"></i><i class="l2"></i><i class="l1"></i><i class="l3"></i><i class="l1"></i><i class="l3"></i><i class="l4"></i><i class="l0"></i><i class="l2"></i><i class="l3"></i><i class="l3"></i><i class="l1"></i><i class="l0"></i><i class="l0"></i><i class="l2"></i><i class="l1"></i><i class="l2"></i><i class="l4"></i><i class="l1"></i><i class="l2"></i><i class="l0"></i><i class="l1"></i><i class="l0"></i><i class="l2"></i><i class="l2"></i><i class="l1"></i><i class="l0"></i><i class="l3"></i><i class="l0"></i><i class="l2"></i><i class="l0"></i><i class="l1"></i><i class="l1"></i><i class="l0"></i><i class="l1"></i><i class="l3"></i><i class="l0"></i><i class="l1"></i><i class="l0"></i><i class="l0"></i><i class="l2"></i><i class="l0"></i><i class="l0"></i><i class="l1"></i><i class="l1"></i><i class="l4"></i><i class="l1"></i><i class="l0"></i><i class="l2"></i><i class="l2"></i><i class="l2"></i><i class="l2"></i><i class="l0"></i><i class="l1"></i><i class="l3"></i><i class="l0"></i><i class="l4"></i><i class="l3"></i><i class="l0"></i><i class="l2"></i><i class="l2"></i><i class="l3"></i><i class="l0"></i><i class="l3"></i><i class="l3"></i><i class="l3"></i><i class="l4"></i><i class="l2"></i><i class="l2"></i><i class="l0"></i><i class="l3"></i><i class="l1"></i><i class="l4"></i><i class="l2"></i><i class="l4"></i><i class="l2"></i><i class="l4"></i><i class="l2"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l3"></i><i class="l0"></i><i class="l1"></i><i class="l1"></i><i class="l2"></i><i class="l2"></i><i class="l2"></i><i class="l4"></i><i class="l0"></i><i class="l3"></i><i class="l0"></i><i class="l3"></i><i class="l2"></i><i class="l2"></i><i class="l1"></i><i class="l0"></i><i class="l3"></i><i class="l2"></i><i class="l3"></i><i class="l2"></i><i class="l0"></i><i class="l2"></i><i class="l0"></i><i class="l2"></i><i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l4"></i><i class="l2"></i><i class="l3"></i><i class="l0"></i><i class="l4"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l0"></i><i class="l0"></i><i class="l3"></i><i class="l2"></i><i class="l2"></i><i class="l2"></i><i class="l3"></i><i class="l0"></i><i class="l0"></i><i class="l3"></i><i class="l0"></i><i class="l3"></i><i class="l0"></i><i class="l2"></i><i class="l3"></i><i class="l2"></i><i class="l4"></i><i class="l4"></i><i class="l3"></i><i class="l1"></i><i class="l3"></i><i class="l4"></i><i class="l0"></i><i class="l2"></i><i class="l3"></i><i class="l2"></i></div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="map-legend"><span>0h</span><i class="l0" title="0h"></i><i class="l1" title="Under 1h"></i><i class="l2" title="1h"></i><i class="l3" title="2h"></i><i class="l4" title="3h+"></i><span>3h+</span></div>
-                </div>
-            </div>
-        </section>
-
-        <section class="wrap closing">
+        <section class="wrap pv pv-closing">
             <div class="cta">
-                <h2>Ready to focus?</h2>
-                <p>Start in one click. Sign in with Google whenever you want to sync.</p>
+                <h2>Start a session in one click.</h2>
+                <p>No sign-up. Add an account later if you want sync.</p>
                 <a class="btn primary big" href="app">Open Clockus</a>
             </div>
         </section>
     </main>
 
-    <p class="wrap support">Enjoying Clockus? <a href="https://buymeacoffee.com/clockus" target="_blank" rel="noopener">Buy me a coffee</a></p>
-
     <footer class="footer">
         <div class="wrap footer-inner">
-            <span>Clockus · 2026</span>
+            <span>Clockus · clockus.live</span>
             <span class="footer-links">
-                <span>Sign in with Google to sync across devices</span>
                 <a href="privacy.html">Privacy</a>
                 <a href="terms.html">Terms</a>
                 <a href="#feedback" data-feedback aria-haspopup="dialog">Feedback</a>
+                <a href="https://buymeacoffee.com/clockus" target="_blank" rel="noopener">Buy me a coffee</a>
             </span>
         </div>
     </footer>
@@ -507,36 +219,6 @@
                     copied(false);
                 }
             });
-        })();
-    </script>
-    <script>
-        // Hero: the video of the Samurai background (computer only, not with reduced motion: then the poster stays),
-        // and a live clock over it, hours and minutes only, changed at the start of each minute.
-        (function () {
-            var video = document.getElementById('hero-video');
-            var time = document.getElementById('hero-time');
-            var date = document.getElementById('hero-date');
-            var calm = window.matchMedia('(prefers-reduced-motion: reduce)');
-            var wide = window.matchMedia('(min-width: 701px)');
-            var days = ['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'];
-            var months = ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'];
-            function pad(n) { return (n < 10 ? '0' : '') + n; }
-            function tick() {
-                var now = new Date();
-                time.textContent = pad(now.getHours()) + ':' + pad(now.getMinutes());
-                date.textContent = days[now.getDay()] + ' · ' + now.getDate() + ' ' + months[now.getMonth()];
-                setTimeout(tick, 60000 - now.getSeconds() * 1000 - now.getMilliseconds() + 20);
-            }
-            function play() {
-                if (calm.matches || !wide.matches) { video.pause(); video.hidden = true; return; }
-                if (!video.getAttribute('src')) video.src = 'backgrounds/samurai.mp4';
-                video.hidden = false;
-                var p = video.play();
-                if (p && p.catch) p.catch(function () {});
-            }
-            tick();
-            play();
-            [calm, wide].forEach(function (q) { q.addEventListener ? q.addEventListener('change', play) : q.addListener(play); });
         })();
     </script>
     <script src="js/feedback.js?v=2"></script>
