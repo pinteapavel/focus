@@ -1,0 +1,14 @@
+/* Clockus: the four timer pages (pomodoro-timer, study-timer, flow-timer, study-with-me). Built on landing.css. */
+.seo { max-width: 760px; padding-top: 72px; padding-bottom: 72px; }
+.seo h1 { margin: 16px 0 24px; }
+.seo h2 { margin: 48px 0 16px; font-size: clamp(1.25rem, 4vw, 1.5rem); letter-spacing: -0.03em; }
+.seo p { margin-bottom: 16px; font-size: 0.875rem; line-height: 1.8; color: var(--muted); }
+.seo p strong { font-weight: 400; color: var(--text); }
+.seo kbd { padding: 1px 7px; border: 1px solid var(--line-strong); border-radius: 6px; font: inherit; font-size: 0.75rem; color: var(--text); }
+.seo .actions { margin: 32px 0 8px; }
+.seo-note { font-size: 0.75rem; }
+.seo-more { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 8px; }
+.seo-more a.card { display: block; transition: border-color 0.2s; }
+.seo-more a.card:hover { border-color: var(--line-strong); }
+.seo-more .card h3 { font-size: 1rem; color: var(--text); }
+@media (max-width: 960px) { .seo { padding-top: 48px; } .seo-more { grid-template-columns: 1fr; } }

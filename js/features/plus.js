@@ -18,7 +18,7 @@ const PLUS_PREVIEW_MS = 10 * 60000;
 const BMC_MONTHLY = 'https://buymeacoffee.com/clockus/membership';
 const BMC_LIFETIME = 'https://buymeacoffee.com/clockus/extras';   // the lifetime Extra (replace with its own link when it exists)
 const BMC_MANAGE = 'https://buymeacoffee.com/clockus/membership';
-const PLUS_CONTACT = 'clockus.focus@proton.me';   // the site's contact address (privacy.html)
+const PLUS_CONTACT = 'clockus.focus@gmail.com';   // the site's contact address (privacy.html)
 
 let plusInfo = store.get('plus', null);   // the last answer of my_plus(), for this device: { uid, plan, active_until, since, source, email }
 let plusKnown = false;                    // a real answer for this account (or signed out for sure): only then a theme is taken back
