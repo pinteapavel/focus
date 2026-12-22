@@ -80,7 +80,7 @@ function showTab(tab) {
         mapTip.hidden = true;
         mapWrap.scrollLeft = mapWrap.scrollWidth; // narrow screens: start at the latest weeks
     }
-    focusContainer.style.display = tab === 'focus' ? 'block' : 'none';
+    focusContainer.style.display = tab === 'focus' ? '' : 'none';   // '': the stylesheet decides (block; a flex column in a break)
 
     if (fade) tabParts(tab).forEach((el) => fadeIn(el, TAB_FADE_MS));
 }

@@ -34,7 +34,7 @@
     <!-- Bricolage Grotesque (clock font): one variable file for the weights the slider offers, 200 to 800 -->
     <script>try{var u=JSON.parse(localStorage.getItem('ui')||'{}');var r=document.documentElement;var first=true;try{for(var i=0;i<localStorage.length;i++){if(!/^(sb-|cookieConsent$)/.test(localStorage.key(i))){first=false;break}}}catch(e){first=false}window.clockusFirstVisit=first;var t=u.theme||(first?'animated':'dark');if(['wine','electric-blue','system','blush','vanilla','olive','forest','deep-sea','plum','slate','butter','lime'].indexOf(t)>-1)t='dark';r.dataset.theme=t;r.dataset.bg='solid';var f=['sora','dmsans','bricolage'].indexOf(u.font)>-1?u.font:'sora';r.dataset.font=f;var w=u.weights&&u.weights[f];if(w)r.style.setProperty('--clock-weight',w);if(u.textWeight)r.style.setProperty('--w',u.textWeight);r.dataset.animations=u.animations===false?'off':'on';r.dataset.clockShadow=u.clockShadow==='on'?'on':'off';r.dataset.gradMotion=u.gradMotion===false?'off':'on';r.dataset.clockSize=['small','medium'].indexOf(u.clockSize)>-1?u.clockSize:'large';var mq=function(q){return window.matchMedia&&matchMedia(q).matches};var g=u.glass;if(mq('(prefers-reduced-transparency: reduce)'))g='off';else if(['off','soft','strong'].indexOf(g)<0)g=mq('(max-width: 600px)')?'soft':'strong';r.dataset.glass=g;if((navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=4)r.dataset.lowpower='';}catch(e){}</script>
     <script>window.addEventListener('error',function(e){var el=document.getElementById('build-info');var msg=' \u00b7 Error: '+e.message+' ('+String(e.filename||'').split('/').pop().split('?')[0]+' line '+(e.lineno||'?')+')';if(el&&el.textContent.indexOf(msg)<0){el.textContent+=msg;}});</script>
-    <link rel="stylesheet" href="css/app.css?v=120">
+    <link rel="stylesheet" href="css/app.css?v=129">
     <link rel="stylesheet" href="css/feedback.css?v=2">
     <link rel="stylesheet" href="css/glass.css?v=24">
     <link rel="stylesheet" href="css/premium.css?v=3">
@@ -192,6 +192,7 @@
         </div>
         <!-- Focus: the top priority task and its countdown, above the timer (countdown.js) -->
         <div class="cd-focus" id="cd-focus" hidden></div>
+        <div class="break-label" id="break-label" hidden></div>   <!-- BREAK / BREAK · PAUSED above the timer (timer-alerts.js) -->
         <div class="clock" id="clock">25:00</div>
         <div class="progress" id="progress"><div class="progress-bar" id="progress-bar"></div></div>
     </div>
@@ -243,6 +244,7 @@
             <div class="focus-note" id="focus-note" hidden>
                 <textarea id="focus-note-input" maxlength="2000" rows="3" placeholder="Write a note for this task…" aria-label="Note of the current task"></textarea>
             </div>
+            <p class="break-tip" id="break-tip" hidden></p>   <!-- one suggestion per break (timer-alerts.js) -->
             <div class="controls">
                 <button class="btn primary" id="start-btn">Start</button>   <!-- Start and Pause in one button (timer.js) -->
                 <button class="btn" id="reset-btn">Reset</button>
@@ -250,6 +252,8 @@
                 <button class="btn tasks-btn" id="tasks-btn" type="button" aria-controls="tasks-panel" aria-expanded="false" title="Tasks (N)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg>Tasks <span class="tasks-btn-count" id="tasks-btn-count"></span></button>   <!-- opens the task list (tasks-panel.js) -->
                 <button class="btn" id="skip-btn" hidden>Skip break</button>
             </div>
+
+            <div class="break-today" id="break-today" hidden></div>   <!-- today and what is left to the goal, during a break (timer-alerts.js) -->
 
             <!-- Clockus Lite: after the 1st, 3rd and 10th finished session on a phone, then never again (lite.js) -->
             <div class="lite-card lite-nudge" id="lite-nudge" role="status" hidden>
@@ -304,6 +308,84 @@
                 <div class="ls-bars" id="ls-bars" role="img"></div>
                 <p class="lite-card ls-note"><span class="lite-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 20h8"/></svg></span>The full year map and records are on your computer.</p>
             </section>
+            <div class="stats-head">
+                <h2 class="goals-title">Stats</h2>
+                <div class="stats-range">
+                    <div class="seg" role="group" aria-label="Range">
+                        <button class="on" type="button" data-range="week" aria-pressed="true">Week</button>
+                        <button type="button" data-range="month" aria-pressed="false">Month</button>
+                    </div>
+                    <button class="btn sw-btn" id="sw-open" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/></svg>Share week</button>   <!-- share-week.js -->
+                </div>
+            </div>
+            <div class="stat-cards">
+                <div class="stat-card">
+                    <div class="stat-label">Today</div>
+                    <div class="stat-value" id="sc-today">0m</div>
+                    <div class="stat-sub" id="sc-today-sub"></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label" id="sc-period-label">This week</div>
+                    <div class="stat-value" id="sc-period">0m</div>
+                    <div class="stat-sub" id="sc-period-sub"></div>
+                </div>
+                <div class="stat-card" id="streak-card">
+                    <div class="stat-label">Streak</div>
+                    <div class="stat-value"><span id="streak-n">0</span><span id="streak-unit"> days</span></div>
+                    <div class="stat-sub" id="streak-best"></div>
+                </div>
+                <div class="stat-card" id="rec-all">
+                    <div class="stat-label">Total</div>
+                    <div class="stat-value" id="rec-all-v">0m</div>
+                    <div class="stat-sub" id="rec-all-sub"></div>
+                </div>
+            </div>
+            <div class="stats-mid">
+            <div class="stat-panel">
+                <div class="stat-panel-head"><span id="chart-title">Last 7 days</span></div>
+                <div class="chart" id="chart" role="img"></div>
+            </div>
+            <section class="records stat-panel" aria-labelledby="records-title">
+                <div class="stat-panel-head"><h2 id="records-title">Records</h2></div>
+                <div class="records-grid">
+                    <div class="stat-card rec-card" id="rec-day">
+                        <div class="stat-top"><span class="stat-label">Best day</span><span class="rec-new">NEW</span></div>
+                        <div class="stat-value" id="rec-day-v">0m</div>
+                        <div class="stat-sub" id="rec-day-sub"></div>
+                    </div>
+                    <div class="stat-card rec-card" id="rec-week">
+                        <div class="stat-top"><span class="stat-label">Best week</span><span class="rec-new">NEW</span></div>
+                        <div class="stat-value" id="rec-week-v">0m</div>
+                        <div class="stat-sub" id="rec-week-sub"></div>
+                    </div>
+                    <div class="stat-card rec-card" id="rec-streak">
+                        <div class="stat-top"><span class="stat-label">Longest streak</span><span class="rec-new">NEW</span></div>
+                        <div class="stat-value" id="rec-streak-v">0</div>
+                        <div class="stat-sub" id="rec-streak-sub"></div>
+                    </div>
+                    <div class="stat-card rec-card" id="rec-avg">
+                        <div class="stat-label">Average active day</div>
+                        <div class="stat-value" id="rec-avg-v">0m</div>
+                    </div>
+                </div>
+            </section>
+            </div>
+            <div class="stat-panel">
+                <div class="stat-panel-head"><span>Focus map</span><div class="map-legend"><span>0h</span><i class="l0" title="0h"></i><i class="l1" title="Under 1h"></i><i class="l2" title="1h"></i><i class="l3" title="2h"></i><i class="l4" title="3h+"></i><span>3h+</span></div></div>
+                <div class="map-box">
+                    <div class="map-wrap" id="map-wrap">
+                        <div class="map-grid" id="map-grid" role="img" aria-label="Focus map for the last 12 months"></div>
+                    </div>
+                    <div class="map-tip" id="map-tip" hidden></div>
+                    <!-- No session yet: the numbers and the map faded, this card over them (stats.js) -->
+                    <div class="map-empty" id="map-empty" hidden>
+                        <div class="map-empty-title">Your first session will show up here</div>
+                        <p>Each day you focus fills a square.</p>
+                        <button class="btn" id="stats-start" type="button">Start focusing</button>
+                    </div>
+                </div>
+            </div>
+
             <section class="goals" aria-labelledby="goals-title">
                 <div class="goals-head">
                     <h2 class="goals-title" id="goals-title">Goals</h2>
@@ -327,101 +409,6 @@
                     </div>
                 </div>
             </section>
-
-            <div class="stats-head">
-                <span class="stats-title">Your focus</span>
-                <div class="stats-range">
-                    <button class="range-btn active" data-range="week">Week</button>
-                    <button class="range-btn" data-range="month">Month</button>
-                    <button class="btn sw-btn" id="sw-open" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/></svg>Share week</button>   <!-- share-week.js -->
-                </div>
-            </div>
-            <div class="stat-cards">
-                <div class="stat-card">
-                    <div class="stat-label">Today</div>
-                    <div class="stat-value" id="sc-today">0m</div>
-                    <div class="stat-sub" id="sc-today-sub"></div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-label" id="sc-period-label">This week</div>
-                    <div class="stat-value" id="sc-period">0m</div>
-                    <div class="stat-sub" id="sc-period-sub"></div>
-                </div>
-                <div class="stat-card streak-card" id="streak-card">
-                    <div class="stat-top">
-                        <span class="stat-label">Streak</span>
-                        <svg class="flame" id="streak-flame" width="30" height="30" viewBox="0 0 24 24" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
-                    </div>
-                    <div class="stat-value"><span id="streak-n">0</span><span class="stat-unit" id="streak-unit"> days</span></div>
-                    <div class="stat-sub" id="streak-best"></div>
-                    <div class="stat-sub" id="streak-note"></div>
-                    <div class="streak-dots" id="streak-dots"></div>
-                </div>
-            </div>
-            <section class="records" aria-labelledby="records-title">
-                <div class="records-head">
-                    <h2 class="records-title" id="records-title">Records</h2>
-                    <span>updated live as you focus</span>
-                </div>
-                <div class="records-grid">
-                    <div class="stat-card rec-card" id="rec-day">
-                        <div class="stat-top"><span class="stat-label">Best day</span><span class="rec-new">NEW</span></div>
-                        <div class="stat-value" id="rec-day-v">0m</div>
-                        <div class="stat-sub" id="rec-day-sub"></div>
-                    </div>
-                    <div class="stat-card rec-card" id="rec-week">
-                        <div class="stat-top"><span class="stat-label">Best week</span><span class="rec-new">NEW</span></div>
-                        <div class="stat-value" id="rec-week-v">0m</div>
-                        <div class="stat-sub" id="rec-week-sub"></div>
-                    </div>
-                    <div class="stat-card rec-card" id="rec-streak">
-                        <div class="stat-top"><span class="stat-label">Longest streak</span><span class="rec-new">NEW</span></div>
-                        <div class="stat-value" id="rec-streak-v">0</div>
-                        <div class="stat-sub" id="rec-streak-sub"></div>
-                    </div>
-                    <div class="stat-card rec-card" id="rec-session">
-                        <div class="stat-top"><span class="stat-label">Longest session</span><span class="rec-new">NEW</span></div>
-                        <div class="stat-value" id="rec-session-v">0m</div>
-                        <div class="stat-sub" id="rec-session-sub"></div>
-                    </div>
-                    <div class="stat-card rec-card" id="rec-avg">
-                        <div class="stat-label"><span class="rec-long">Average per active day</span><span class="rec-short">Avg / active day</span></div>
-                        <div class="stat-value" id="rec-avg-v">0m</div>
-                        <div class="stat-sub" id="rec-avg-sub"></div>
-                    </div>
-                    <div class="stat-card rec-card" id="rec-days">
-                        <div class="stat-label">Days with focus</div>
-                        <div class="stat-value" id="rec-days-v">0</div>
-                        <div class="stat-sub" id="rec-days-sub"></div>
-                    </div>
-                    <div class="stat-card rec-card" id="rec-all">
-                        <div class="stat-label">All time</div>
-                        <div class="stat-value" id="rec-all-v">0m</div>
-                        <div class="stat-sub" id="rec-all-sub"></div>
-                    </div>
-                    <div class="stat-card rec-more">More records appear<br>as you keep going</div>
-                </div>
-            </section>
-            <div class="stat-panel">
-                <div class="stat-panel-head"><span>Focus map</span><span id="map-total"></span></div>
-                <div class="map-box">
-                    <div class="map-wrap" id="map-wrap">
-                        <div class="map-grid" id="map-grid" role="img" aria-label="Focus map for the last 12 months"></div>
-                    </div>
-                    <div class="map-tip" id="map-tip" hidden></div>
-                    <!-- No session yet: the numbers and the map faded, this card over them (stats.js) -->
-                    <div class="map-empty" id="map-empty" hidden>
-                        <div class="map-empty-title">Your first session will show up here</div>
-                        <p>Each day you focus fills a square.</p>
-                        <button class="btn" id="stats-start" type="button">Start focusing</button>
-                    </div>
-                </div>
-                <div class="map-legend"><i class="s-key"></i><span class="s-label">Current streak</span><span>0h</span><i class="l0" title="0h"></i><i class="l1" title="Under 1h"></i><i class="l2" title="1h"></i><i class="l3" title="2h"></i><i class="l4" title="3h+"></i><span>3h+</span></div>
-            </div>
-            <div class="stat-panel">
-                <div class="stat-panel-head"><span id="chart-title">Last 7 days</span><span id="chart-best"></span></div>
-                <div class="chart" id="chart"></div>
-            </div>
         </div>
 
         <div class="settings-container" id="settings-container">
@@ -1192,6 +1179,26 @@
         </div>
     </div>
 
+    <!-- Session end: ring and three numbers (timer-alerts.js) -->
+    <div class="goals-modal se-modal" id="se-modal" hidden>
+        <div class="ge-card se-card" role="dialog" aria-modal="true" aria-labelledby="se-title">
+            <div class="se-ring">
+                <svg viewBox="0 0 100 100" aria-hidden="true"><circle class="se-track" cx="50" cy="50" r="46" pathLength="100"/><circle class="se-fill" id="se-fill" cx="50" cy="50" r="46" pathLength="100" transform="rotate(-90 50 50)"/></svg>
+                <div class="se-ring-in"><strong id="se-added">+25m</strong><span id="se-pct"></span></div>
+            </div>
+            <h2 class="se-title" id="se-title">Nice work.</h2>
+            <div class="se-stats">
+                <div><strong id="se-today"></strong><span>today</span></div>
+                <div><strong id="se-streak"></strong><span>streak</span></div>
+                <div><strong id="se-count"></strong><span>sessions</span></div>
+            </div>
+            <div class="se-actions">
+                <button class="btn primary" id="se-break" type="button"></button>
+                <button class="btn" id="se-next" type="button">Next session</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Goals editor -->
     <div class="goals-modal" id="goals-modal" hidden>
         <div class="ge-card" role="dialog" aria-modal="true" aria-labelledby="ge-title">
@@ -1344,16 +1351,16 @@
     <!-- App code, split by feature. Classic scripts sharing one global scope: the ORDER matters. -->
     <script defer src="js/core/helpers.js?v=33"></script>
     <script defer src="js/core/dom.js?v=37"></script>
-    <script defer src="js/features/navigation.js?v=45"></script>
+    <script defer src="js/features/navigation.js?v=46"></script>
     <script defer src="js/features/appearance.js?v=65"></script>
     <script defer src="js/features/phone-bar.js?v=1"></script>
     <script defer src="js/core/toast.js?v=1"></script>
     <script defer src="js/features/digit-motion.js?v=6"></script>
     <script defer src="js/features/clock.js?v=34"></script>
-    <script defer src="js/features/timer.js?v=47"></script>
+    <script defer src="js/features/timer.js?v=51"></script>
     <script defer src="js/features/focus-log.js?v=37"></script>
-    <script defer src="js/features/stats.js?v=38"></script>
-    <script defer src="js/features/profiles.js?v=4"></script>
+    <script defer src="js/features/stats.js?v=39"></script>
+    <script defer src="js/features/profiles.js?v=5"></script>
     <script defer src="js/features/tasks.js?v=46"></script>
     <script defer src="js/features/task-reorder.js?v=38"></script>
     <script defer src="js/features/calendar.js?v=38"></script>
@@ -1362,7 +1369,7 @@
     <script defer src="js/features/settings.js?v=39"></script>
     <script defer src="js/features/reminders.js?v=36"></script>
     <script defer src="js/features/coming-up.js?v=36"></script>
-    <script defer src="js/features/timer-alerts.js?v=50"></script>
+    <script defer src="js/features/timer-alerts.js?v=54"></script>
     <script defer src="js/features/miniplayer.js?v=5"></script>
     <script defer src="js/features/clean-mode.js?v=38"></script>
     <script defer src="js/features/aesthetic-mode.js?v=63"></script>
@@ -1378,7 +1385,7 @@
     <script defer src="js/services/auth.js?v=41"></script>
     <script defer src="js/features/profile.js?v=3"></script>
     <script defer src="js/features/friends.js?v=9"></script>
-    <script defer src="js/features/rooms.js?v=6"></script>
+    <script defer src="js/features/rooms.js?v=8"></script>
     <script defer src="js/features/premium-fx.js?v=1"></script>
     <script defer src="js/features/plus.js?v=3"></script>
     <script defer src="js/features/share-week.js?v=2"></script>

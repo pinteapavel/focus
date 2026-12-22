@@ -4,7 +4,7 @@
 // ---------- Stats dashboard ----------
 const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const rangeBtns = document.querySelectorAll('.range-btn');
+const rangeBtns = document.querySelectorAll('[data-range]');
 let statsRange = 'week';
 let statsTimer = null;
 
@@ -22,14 +22,6 @@ function totalsByDay() {
         for (const [day, ms] of Object.entries(days)) totals[day] = (totals[day] || 0) + ms;
     }
     return totals;
-}
-
-function shortDuration(ms) {
-    const total = Math.floor(ms / 60000);
-    if (!total) return '0';
-    const h = Math.floor(total / 60);
-    const m = total % 60;
-    return h ? (m ? `${h}h${pad2(m)}` : `${h}h`) : `${m}m`;
 }
 
 function makeEl(tag, cls, text) {
@@ -66,27 +58,9 @@ function renderStreak(ms) {
     best = Math.max(best, savedBest, n);
     if (best > savedBest) store.set('bestStreak', best);
 
-    const state = n > 0 ? (todayCounted ? 'lit' : 'risk') : 'out';
     $('streak-n').textContent = n;
     $('streak-unit').textContent = n === 1 ? ' day' : ' days';
-    $('streak-best').textContent = `Best: ${best} ${best === 1 ? 'day' : 'days'}`;
-    $('streak-note').textContent = state === 'lit' ? 'Today counted'
-        : state === 'risk' ? 'Focus 1h today to keep it'
-        : best > 0 ? 'Streak ended. Start a new one' : 'Focus 1h to start a streak';
-    $('streak-flame').setAttribute('class', `flame ${state === 'lit' ? '' : state}`.trim());
-    $('streak-card').classList.toggle('out', state === 'out');
-
-    // This week, Monday first: filled = counted, ring = today
-    const offset = (dateAgo(0).getDay() + 6) % 7;
-    const dots = $('streak-dots');
-    dots.replaceChildren();
-    'MTWTFSS'.split('').forEach((letter, i) => {
-        const d = dateAgo(offset - i);
-        const day = makeEl('div', 'streak-day');
-        day.append(makeEl('span', 'streak-dot' + (ms(d) >= HOUR_MS ? ' on' : '') + (i === offset ? ' today' : '')));
-        day.append(document.createTextNode(letter));
-        dots.append(day);
-    });
+    $('streak-best').textContent = `best: ${best}`;
 
     // day -> position inside the current streak (1 = first day), for the map
     const map = {};
@@ -108,8 +82,15 @@ function renderStats() {
     // Cards
     const today = ms(now);
     const diff = today - ms(dateAgo(1));
+    const goalMs = goals ? goals.focus * 60000 : 0;
+    const over = today - goalMs;
     $('sc-today').textContent = fmtDuration(today);
-    $('sc-today-sub').textContent = !today && !ms(dateAgo(1)) ? 'No focus yet'
+    // Against the daily goal; without one (or on a rest day) against yesterday
+    $('sc-today-sub').textContent = isActiveDay(dayKey(now))
+        ? (over < 0 ? `${fmtDuration(-over)} left of your ${fmtGoal(goals.focus)} goal`
+            : over < 60000 ? `${fmtGoal(goals.focus)} goal reached`
+            : `${fmtDuration(over)} over your ${fmtGoal(goals.focus)} goal`)
+        : !today && !ms(dateAgo(1)) ? 'No focus yet'
         : Math.abs(diff) < 60000 ? 'Same as yesterday'
         : `${diff > 0 ? '+' : '-'}${fmtDuration(Math.abs(diff))} vs yesterday`;
 
@@ -118,7 +99,7 @@ function renderStats() {
     for (let i = 0; i < elapsed; i++) sum += ms(dateAgo(i));
     $('sc-period-label').textContent = month ? 'This month' : 'This week';
     $('sc-period').textContent = fmtDuration(sum);
-    $('sc-period-sub').textContent = `avg ${fmtDuration(sum / elapsed)} / day`;
+    $('sc-period-sub').textContent = goals && !month ? `of ${fmtGoal(weeklyGoalMin())} goal` : `avg ${fmtDuration(sum / elapsed)} / day`;
     const streakMap = renderStreak(ms);
     renderRecords(totals);
 
@@ -129,24 +110,31 @@ function renderStats() {
         const d = dateAgo(i);
         bars.push({ d, v: ms(d), today: i === 0 });
     }
-    const maxV = Math.max(...bars.map((b) => b.v), 3600000);
+    const maxV = Math.max(...bars.map((b) => b.v), goalMs, HOUR_MS);
     const chart = $('chart');
     chart.replaceChildren();
     chart.classList.toggle('month', month);
+    chart.classList.toggle('has-goal', !!goals);
     bars.forEach((b, idx) => {
         const col = makeEl('div', 'chart-col' + (b.today ? ' today' : ''));
-        col.append(makeEl('span', 'chart-val', shortDuration(b.v)));
+        const date = `${DAY_NAMES[b.d.getDay()]} ${b.d.getDate()} ${MONTH_NAMES[b.d.getMonth()]}`;
+        col.title = `${date} · ${b.v ? fmtDuration(b.v) : 'No focus'}`;
+        const area = makeEl('div', 'chart-area');
         const bar = makeEl('div', 'chart-bar');
-        bar.style.height = Math.max(3, Math.round((b.v / maxV) * 110)) + 'px';
-        col.append(bar);
-        const label = month ? (idx % 5 === 4 ? String(b.d.getDate()) : '') : DAY_NAMES[b.d.getDay()];
-        col.append(makeEl('span', 'chart-lbl', label));
+        bar.style.height = `${(b.v / maxV) * 100}%`;
+        area.append(bar);
+        const label = month ? (idx % 5 === 4 ? String(b.d.getDate()) : '') : b.today ? 'Today' : DAY_NAMES[b.d.getDay()];
+        col.append(area, makeEl('span', 'chart-lbl', label));
         chart.append(col);
     });
+    if (goals) {
+        const line = makeEl('div', 'chart-goal');
+        line.style.setProperty('--at', goalMs / maxV);
+        line.append(makeEl('span', '', `goal ${fmtGoal(goals.focus)}`));
+        chart.append(line);
+    }
+    chart.setAttribute('aria-label', 'Focus per day: ' + [...chart.querySelectorAll('.chart-col')].map((c) => c.title).join(', '));
     $('chart-title').textContent = month ? 'Last 30 days' : 'Last 7 days';
-    const best = bars.reduce((a, b) => (b.v > a.v ? b : a), bars[0]);
-    const bestDay = month ? `${best.d.getDate()} ${MONTH_NAMES[best.d.getMonth()]}` : DAY_NAMES[best.d.getDay()];
-    $('chart-best').textContent = best.v >= 60000 ? `Best: ${bestDay} ${fmtDuration(best.v)}` : '';
 
     renderMap(totals, now, streakMap);
 }
@@ -242,86 +230,52 @@ function archiveOldFocus(cutoff) {
     store.set('records', rec);
 }
 
-// Desktop text and the shorter phone text (shown under 700px)
-function recText(id, long, short = long) {
-    const el = $(id);
-    if (long === short) el.textContent = long;
-    else el.replaceChildren(makeEl('span', 'rec-long', long), makeEl('span', 'rec-short', short));
-}
-
-function recValue(id, value, longUnit, shortUnit) {
-    const el = $(id);
-    el.replaceChildren(document.createTextNode(value));
-    if (longUnit) el.append(makeEl('span', 'stat-unit' + (shortUnit !== undefined ? ' rec-long' : ''), longUnit));
-    if (shortUnit) el.append(makeEl('span', 'stat-unit rec-short', shortUnit));
-}
-
 function renderRecords(totals) {
     const rec = updateRecords(totals);
     const todayKey = dayKey();
-    const thisYear = new Date().getFullYear();
-    const dateLabel = (key, withYear) => {
-        const d = parseDay(key);
-        return `${d.getDate()} ${MONTH_NAMES[d.getMonth()]}` + (withYear || d.getFullYear() !== thisYear ? ` ${d.getFullYear()}` : '');
+    // The year is written only when it is not this one
+    const withYear = (text, d) => text + (d.getFullYear() !== new Date().getFullYear() ? ` ${d.getFullYear()}` : '');
+    const show = (name, r, value, sub) => {
+        $(`rec-${name}`).classList.toggle('new', !!r && r.newOn === todayKey);
+        $(`rec-${name}-v`).textContent = value;
+        $(`rec-${name}-sub`).textContent = sub;
     };
-    const onDay = (id, key) => (key === todayKey ? recText(id, `Today, ${dateLabel(key)}`, 'Today') : recText(id, dateLabel(key)));
-    const isNew = (r) => !!r && r.newOn === todayKey;
 
-    // Best day
-    $('rec-day').classList.toggle('new', isNew(rec.day));
-    $('rec-day-v').textContent = fmtDuration(rec.day ? rec.day.v : 0);
-    if (rec.day) onDay('rec-day-sub', rec.day.id); else recText('rec-day-sub', 'No focus yet');
+    const day = rec.day && parseDay(rec.day.id);
+    show('day', rec.day, fmtDuration(day ? rec.day.v : 0),
+        day ? withYear(`${DAY_NAMES[day.getDay()]} ${day.getDate()} ${MONTH_NAMES[day.getMonth()]}`, day) : '');
 
-    // Best week
-    $('rec-week').classList.toggle('new', isNew(rec.week));
-    $('rec-week-v').textContent = fmtDuration(rec.week ? rec.week.v : 0);
-    if (rec.week) {
-        const a = parseDay(rec.week.id);
-        const b = parseDay(shiftDay(rec.week.id, 6));
-        recText('rec-week-sub', a.getMonth() === b.getMonth()
-            ? `${a.getDate()} – ${dateLabel(dayKey(b))}`
-            : `${a.getDate()} ${MONTH_NAMES[a.getMonth()]} – ${dateLabel(dayKey(b))}`);
-    } else recText('rec-week-sub', 'No focus yet');
+    // ISO week number (share-week.js); its Thursday decides which year the week belongs to
+    show('week', rec.week, fmtDuration(rec.week ? rec.week.v : 0),
+        rec.week ? withYear(`week ${isoWeek(parseDay(rec.week.id))}`, parseDay(shiftDay(rec.week.id, 3))) : '');
 
-    // Longest streak (bestStreak may know a longer one from before the log was pruned)
+    // Longest streak (bestStreak may know a longer one from before the log was pruned: no date then)
     const streak = Math.max(rec.streak ? rec.streak.v : 0, store.get('bestStreak', 0));
-    const known = rec.streak && rec.streak.v === streak;
-    $('rec-streak').classList.toggle('new', known && isNew(rec.streak));
-    recValue('rec-streak-v', String(streak), streak === 1 ? ' day' : ' days', ' d');
+    const known = rec.streak && rec.streak.v === streak ? rec.streak : null;
+    let when = '';
     if (known) {
-        const a = parseDay(rec.streak.id);
-        const b = parseDay(rec.streak.to);
-        const md = (d) => `${MONTH_NAMES[d.getMonth()]} ${d.getDate()}`;
-        if (rec.streak.id === rec.streak.to) recText('rec-streak-sub', md(a));
-        else if (a.getMonth() === b.getMonth() && a.getFullYear() === b.getFullYear()) recText('rec-streak-sub', `${md(a)} – ${md(b)}`, `${md(a)} – ${b.getDate()}`);
-        else recText('rec-streak-sub', `${md(a)} – ${md(b)}`);
-    } else recText('rec-streak-sub', streak ? '' : 'Focus 1h a day');
+        const a = parseDay(known.id);
+        const b = parseDay(known.to);
+        when = withYear(a.getMonth() === b.getMonth() && a.getFullYear() === b.getFullYear()
+            ? b.toLocaleDateString('en', { month: 'long' })
+            : `${MONTH_NAMES[a.getMonth()]} – ${MONTH_NAMES[b.getMonth()]}`, b);
+    }
+    show('streak', known, `${streak} ${streak === 1 ? 'day' : 'days'}`, when);
 
-    // Longest session: dashed until the first one is saved
-    $('rec-session').classList.toggle('new', isNew(rec.session));
-    $('rec-session').classList.toggle('empty', !rec.session);
-    $('rec-session-v').textContent = rec.session ? fmtDuration(rec.session.v) : '—';
-    if (rec.session) onDay('rec-session-sub', rec.session.id);
-    else recText('rec-session-sub', 'Starts counting from now', 'from now');
-
-    // Average per active day and days with focus, over the last 365 days
+    // Average and number of active days, over the last 365 days
     const cutoff = dayKey(dateAgo(364));
     let active = 0;
     let sum = 0;
     for (const [k, ms] of Object.entries(totals)) if (k >= cutoff && ms > 0) { active++; sum += ms; }
     $('rec-avg-v').textContent = fmtDuration(active ? sum / active : 0);
-    recText('rec-avg-sub', `${active} active ${active === 1 ? 'day' : 'days'}`, `${active} ${active === 1 ? 'day' : 'days'}`);
-    recValue('rec-days-v', String(active), ' / 365', '');
-    recText('rec-days-sub', `${Math.round((active / 365) * 100)}% of the last year`, 'of 365');
 
-    // All time: the log plus the days already pruned from it
+    // Total: the log plus the days already pruned from it
     let total = rec.archived || 0;
     for (const ms of Object.values(totals)) total += ms;
     $('rec-all-v').textContent = total >= HOUR_MS ? `${Math.floor(total / HOUR_MS)}h` : fmtDuration(total);
-    recText('rec-all-sub', rec.since ? `Since ${dateLabel(rec.since, true)}` : 'No focus yet');
+    $('rec-all-sub').textContent = `${active} active ${active === 1 ? 'day' : 'days'}`;
 }
 
-// ---- Focus map: one square per day, 52 weeks + this week, Monday first ----
 const mapGrid = $('map-grid');
 const mapWrap = $('map-wrap');
 const mapTip = $('map-tip');
@@ -331,49 +285,24 @@ function renderMap(totals, now, streakMap) {
     const count = 364 + offset + 1;
     if (mapGrid.dataset.count !== String(count)) {   // build once, then only update colors
         mapGrid.replaceChildren();
-        // month labels: one where a column's Monday starts a new month
-        const labels = [];
-        let prev = -1;
-        for (let c = 0; c < 53; c++) {
-            const monday = dateAgo(offset + 364 - c * 7);
-            if (monday.getMonth() !== prev) {
-                prev = monday.getMonth();
-                labels.push({ c, name: MONTH_NAMES[prev] });
-            }
-        }
-        if (labels.length > 1 && labels[1].c - labels[0].c < 3) labels.shift(); // avoid overlap
-        labels.forEach(({ c, name }) => {
-            const s = makeEl('span', 'map-month', name);
-            s.style.gridColumn = String(c + 2);
-            mapGrid.append(s);
-        });
-        [['Mon', 2], ['Wed', 4], ['Fri', 6]].forEach(([name, row]) => {
-            const s = makeEl('span', 'map-dow', name);
-            s.style.gridRow = String(row);
-            mapGrid.append(s);
-        });
         for (let i = 0; i < count; i++) {
             const cell = makeEl('i', 'map-cell l0');
-            cell.style.gridColumn = String(Math.floor(i / 7) + 2);
-            cell.style.gridRow = String((i % 7) + 2);
+            cell.style.gridColumn = String(Math.floor(i / 7) + 1);
+            cell.style.gridRow = String((i % 7) + 1);
             mapGrid.append(cell);
         }
         mapGrid.dataset.count = String(count);
     }
-    let total = 0;
     mapGrid.querySelectorAll('.map-cell').forEach((cell, i) => {
         const d = dateAgo(offset + 364 - i);
         const ms = totals[dayKey(d)] || 0;
-        total += ms;
         const streakDay = streakMap[dayKey(d)];
-        cell.className = `map-cell l${mapLevel(ms)}` + (streakDay ? ' s' : '');
+        cell.className = `map-cell l${mapLevel(ms)}`;
         cell.dataset.ms = ms;
         cell.dataset.streak = streakDay || '';
         cell.dataset.label = `${DAY_NAMES[d.getDay()]} ${d.getDate()} ${MONTH_NAMES[d.getMonth()]}`
             + (d.getFullYear() !== now.getFullYear() ? ` ${d.getFullYear()}` : '');
     });
-    $('map-total').textContent =
-        `${total >= 3600000 ? Math.floor(total / 3600000) + 'h' : fmtDuration(total)} in the last 12 months`;
 }
 
 function showTip(cell) {
@@ -408,7 +337,10 @@ document.addEventListener('pointerdown', (e) => {
 
 rangeBtns.forEach((b) => b.addEventListener('click', () => {
     statsRange = b.dataset.range;
-    rangeBtns.forEach((x) => x.classList.toggle('active', x === b));
+    rangeBtns.forEach((x) => {
+        x.classList.toggle('on', x === b);
+        x.setAttribute('aria-pressed', String(x === b));
+    });
     renderStats();
 }));
 

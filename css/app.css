@@ -915,20 +915,13 @@ kbd {
     margin-bottom: 20px;
 }
 
-.stats-title {
-    font-size: 0.75rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--muted);
-}
-
 .stats-range { display: flex; gap: 8px; }
 
 .stat-cards {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 16px;
-    margin-bottom: 20px;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 12px;
 }
 
 .stat-card,
@@ -963,42 +956,28 @@ kbd {
     gap: 12px;
 }
 
-.chart {
-    height: 150px;
-    margin-top: 16px;
-    display: flex;
-    align-items: flex-end;
-    gap: 14px;
-}
-
-.chart.month { gap: 3px; }
-
-.chart-col {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: flex-end;
-    font-size: 0.65rem;
-    color: var(--muted);
-}
-
-.chart-bar {
-    width: 100%;
-    margin: 4px 0;
-    background: var(--line-strong);
-    border-radius: 4px;
-}
-
-.chart-lbl { height: 1em; line-height: 1; white-space: nowrap; }
-.chart.month .chart-val { display: none; }
-.chart-col.today { color: var(--text); }
-.chart-col.today .chart-bar { background: var(--text); }
-
 @media (max-width: 420px) {
     .stat-card, .stat-panel { padding: 16px; }
 }
+
+/* The bars: a share of the free height over a label row of 22px; the goal line is measured from the same base */
+.chart { position: relative; height: 170px; margin-top: 16px; display: flex; }
+.chart.has-goal { padding-right: 56px; }   /* room for "goal 2h", past the last bar */
+.chart-col { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; font-size: 0.7rem; color: var(--muted); }
+.chart-area { flex: 1; width: 100%; min-height: 0; display: flex; align-items: flex-end; justify-content: center; }
+.chart-bar { width: min(62%, 44px); min-height: 2px; background: var(--line-strong); border-radius: 6px 6px 2px 2px; }
+.chart.month .chart-bar { border-radius: 3px 3px 1px 1px; }
+.chart-lbl { height: 22px; line-height: 28px; white-space: nowrap; }
+.chart-col.today { color: var(--text); }
+.chart-col.today .chart-bar { background: var(--p3); }
+.chart-goal { position: absolute; left: 0; right: 0; bottom: calc(22px + (100% - 22px) * var(--at)); border-top: 1px dashed var(--line-strong); pointer-events: none; }
+.chart-goal span { position: absolute; right: 0; bottom: 3px; font-size: 0.7rem; line-height: 1; color: var(--muted); }
+
+/* Card and panel headings of the overview: small spaced capitals */
+.stat-cards .stat-label,
+.stats-container > .stat-panel > .stat-panel-head > span,
+.stats-mid .stat-panel-head > * { margin: 0; font-size: 0.7rem; font-weight: var(--w); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.stats-container > .goals { margin-top: 48px; }
 
 /* ---------- Focus map (heatmap) ---------- */
 .l0 { background: var(--p0); }
@@ -1013,26 +992,10 @@ kbd {
 /* The squares stretch to fill the card, so desktop needs no scrollbar; narrow screens still scroll */
 .map-grid {
     display: grid;
-    grid-template-columns: 28px repeat(53, minmax(0, 1fr));
+    grid-template-columns: repeat(53, minmax(0, 1fr));
     gap: 3px;
     align-items: center;
     min-width: 700px;
-}
-
-.map-month {
-    grid-row: 1;
-    padding-bottom: 3px;
-    font-size: 0.65rem;
-    line-height: 1;
-    color: var(--muted);
-    white-space: nowrap;
-}
-
-.map-dow {
-    grid-column: 1;
-    font-size: 0.65rem;
-    line-height: 1;
-    color: var(--muted);
 }
 
 .map-cell { width: 100%; aspect-ratio: 1; border-radius: 2px; }
@@ -1046,6 +1009,7 @@ kbd {
 
 .map-cell:hover { outline: 1px solid var(--text); outline-offset: 1px; }
 
+.stat-panel-head .map-legend { margin: 0; }
 .map-legend {
     display: flex;
     justify-content: flex-end;
@@ -1155,22 +1119,7 @@ kbd {
 }
 
 /* ---------- Streak ---------- */
-.streak-card {
-    display: flex;
-    flex-direction: column;
-    border-color: var(--p3);
-}
-
-.streak-card.out { border-color: var(--line); }
-
 .stat-top { display: flex; justify-content: space-between; align-items: center; }
-
-.stat-unit {
-    font-size: 0.875rem;
-    font-weight: var(--w);
-    letter-spacing: 0;
-    color: var(--muted);
-}
 
 .flame { flex: none; fill: var(--p3); stroke: var(--p1); }
 .flame.risk { fill: none; stroke: var(--p3); stroke-dasharray: 3 2.5; }
@@ -1179,42 +1128,6 @@ kbd {
 :root:is([data-theme="light"], [data-theme="paper"], [data-theme="lavender"], [data-theme="mint"]) .flame.risk { stroke: var(--p3); }
 :root:is([data-theme="light"], [data-theme="paper"], [data-theme="lavender"], [data-theme="mint"]) .flame.out { stroke: var(--line-strong); }
 
-.streak-dots {
-    display: flex;
-    justify-content: space-between;
-    margin-top: auto;
-    padding-top: 14px;
-}
-
-.streak-day {
-    text-align: center;
-    font-size: 0.625rem;
-    color: var(--muted);
-}
-
-.streak-dot {
-    display: block;
-    width: 10px;
-    height: 10px;
-    margin: 0 auto 4px;
-    box-sizing: border-box;
-    border: 1px solid var(--line-strong);
-    border-radius: 50%;
-}
-
-.streak-dot.on { background: var(--p3); border-color: var(--p3); }
-.streak-dot.today { box-shadow: 0 0 0 2px var(--bg), 0 0 0 3px var(--text); }
-
-.map-cell.s { box-shadow: 0 0 0 1.5px var(--text); }
-
-.map-legend .s-key {
-    background: transparent;
-    box-shadow: 0 0 0 1.5px var(--text);
-    margin-right: 4px;
-}
-
-.s-label { margin-right: 14px; }
-
 @media (max-width: 700px) {
     .stat-value { font-size: clamp(1.6rem, 5.2vw, 2.75rem); }
 }
@@ -1222,35 +1135,39 @@ kbd {
 /* ---------- Records (Stats tab, between the top cards and the focus map) ---------- */
 .records { margin-bottom: 20px; }
 
-.records-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
+.records-grid { display: flex; flex-direction: column; }
+.records-grid > * { flex: none; }
+
+/* Overview layout: the week chart (left) next to the records (right) */
+.stats-mid {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
     gap: 12px;
     margin-bottom: 12px;
-    font-size: 0.75rem;
-    color: var(--muted);
 }
+.stats-mid > .stat-panel { margin-bottom: 0; }
+.stats-mid > .stat-panel:first-child { display: flex; flex-direction: column; }
+.stats-mid .chart { flex: 1; min-height: 170px; }
+.stats-container > .stat-panel { margin-bottom: 0; }
+.stats-container .stat-cards .stat-value { font-size: clamp(1.4rem, 3.2vw, 2rem); }
 
-.records-title {
-    margin: 0;
-    font-size: 1rem;
-    font-weight: var(--w);
-    letter-spacing: 0;
-    color: var(--text);
+/* Each record is one row inside the Records panel: label, its date in grey, the value on the right */
+.stats-container .records .rec-card.stat-card {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 2px 8px;
+    padding: 11px 0;
+    border: 0 !important;
+    border-bottom: 1px solid var(--line) !important;
+    border-radius: 0;
+    background: none !important;
+    box-shadow: none !important;
 }
-
-.records-grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 16px;
-}
-
-.rec-card .stat-value { font-size: clamp(1.5rem, 4vw, 2rem); }
-.rec-card.new { border-color: var(--p3); }
-.rec-card.empty,
-.rec-more { border-style: dashed; }
-
+.stats-container .records .stat-top { justify-content: flex-start; gap: 8px; }
+.stats-container .records .stat-label { font-size: 0.8125rem; color: var(--text); }
+.stats-container .records .stat-sub { font-size: 0.7rem; }
+.stats-container .records .stat-value { order: 1; margin: 0 0 0 auto; font-size: 0.9375rem; letter-spacing: -0.02em; }
 .rec-new {
     display: none;
     padding: 1px 8px;
@@ -1263,22 +1180,9 @@ kbd {
 
 .rec-card.new .rec-new { display: inline-block; }
 
-.rec-more {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    font-size: 0.75rem;
-    line-height: 1.5;
-    color: var(--muted);
-}
-
-.rec-short { display: none; }
-
 @media (max-width: 700px) {
-    .records-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-    .rec-long { display: none; }
-    .rec-short { display: inline; }
+    .stat-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .stats-mid { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* The app opens on the Clock tab: keep the timer parts hidden until the script runs */
@@ -3484,7 +3388,8 @@ body.clean .theme-bg-dim { background: rgb(0 0 0 / var(--aes-dim, 0.32)); }
 :root[data-glow="soft"] .glow-bg { --glow-level: 0.5; }
 :root[data-glow="strong"] .glow-bg { --glow-level: 1; }
 :root:is([data-theme="light"], [data-theme="paper"]) .glow-bg { --glow-theme: 0.55; }
-body:is([data-tab="clock"], [data-tab="focus"]):not(.aesthetic) .glow-bg { opacity: calc(var(--glow-level) * var(--glow-theme)); }
+body:is([data-tab="clock"], [data-tab="focus"], [data-tab="stats"]:not(.lite)):not(.aesthetic) .glow-bg { opacity: calc(var(--glow-level) * var(--glow-theme)); }
+body[data-tab="stats"] .glow-bg { background: radial-gradient(ellipse 70% 60% at 12% -8%, color-mix(in srgb, var(--p4) 45%, transparent), transparent 70%); }   /* Stats: from the top left */
 
 /* ---------- Animated background: six per row, "Coming soon", and the Christmas Specials row ---------- */
 .set-anim-label + .set-anim { margin-bottom: 4px; }
@@ -3570,10 +3475,7 @@ body { padding-left: max(20px, env(safe-area-inset-left)); padding-right: max(20
 @media (max-width: 600px) {
     .hc-label,
     .cal-dow span,
-    .streak-day,
     .rec-new,
-    .map-month,
-    .map-dow,
     .map-legend,
     .chart-col { font-size: 11px; }
 
@@ -3585,7 +3487,6 @@ body { padding-left: max(20px, env(safe-area-inset-left)); padding-right: max(20
     .set-nav-sum,
     .stat-label,
     .stat-sub,
-    #map-total,
     #chart-title,
     .goal-label,
     #stats-start { font-size: 13px; }
@@ -4127,7 +4028,7 @@ body.aesthetic .sw-ready { display: none; }
 .todo-none :is(.tn-search, .tn-filters) { display: none; }
 
 /* Stats with no session: the numbers and the map faded, one frosted card over the map */
-.stats-empty :is(.stat-cards, .records-grid, .chart, .map-legend, #map-total) { opacity: 0.35; }
+.stats-empty :is(.stat-cards, .records-grid, .chart, .map-legend) { opacity: 0.35; }
 .stats-empty .map-wrap { opacity: 0.22; filter: blur(1.5px); pointer-events: none; }
 .stats-empty .map-box { min-height: 150px; }
 .map-empty {
@@ -5222,3 +5123,47 @@ body.lite .mode-pills :is(.flow-switch, .room-pill) { display: none; }
 /* date: plain muted text; the countdown chip keeps its own colours; both on one line */
 .tasks-panel .due-btn.set { height: auto; padding: 0; border-color: transparent; font-size: 0.75rem; }
 .tasks-panel .due-btn.set:hover { border-color: transparent; }
+
+/* Session end screen (frame: .goals-modal / .ge-card): ring, three numbers, two buttons */
+.se-card { display: flex; flex-direction: column; align-items: center; gap: 18px; width: min(100%, 420px); padding: 30px 26px; text-align: center; }
+.se-ring { position: relative; width: 150px; height: 150px; }
+.se-ring svg { width: 100%; height: 100%; display: block; }
+.se-track, .se-fill { fill: none; stroke-width: 4; }
+.se-track { stroke: var(--line-strong); }
+.se-fill { stroke: var(--cal-acc); stroke-linecap: round; transition: stroke-dasharray 0.8s ease-out; }
+.se-ring-in { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.se-ring-in strong { font-size: 1.9rem; font-weight: var(--w); letter-spacing: -0.02em; }
+.se-ring-in span, .se-stats span { font-size: 0.72rem; color: var(--muted); }
+.se-title { margin: 0; font-size: 1.5rem; font-weight: 300; }
+.se-stats { display: flex; gap: 28px; }
+.se-stats div { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.se-stats strong { font-size: 1.2rem; font-weight: 400; }
+.se-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+@media (prefers-reduced-motion: reduce) { .se-fill { transition: none; } }
+
+/* Break screen: one tip and the day so far; the goal bar gives way to the text line */
+.break-tip { margin: 0 0 18px; font-size: 1.1rem; font-weight: 300; color: var(--text); text-align: center; }
+.break-today { margin-top: 16px; font-size: 0.78rem; color: var(--muted); text-align: center; }
+body[data-mode="break"] #goal-line { display: none; }
+
+/* Break screen (board "Break screen, clean"): BREAK label above the timer, tip and today under it, then the usual
+   row of buttons (Resume, Reset, miniplayer, Tasks, Skip break) and the break / profile chip at the bottom.
+   Only in a break; Focus is untouched. */
+.break-label { display: none; }
+body[data-tab="focus"][data-mode="break"]:not(.clean) .break-label { display: block; margin: 0 0 clamp(4px, 1.6vh, 14px); font-size: 0.78rem; letter-spacing: 0.28em; text-transform: uppercase; color: var(--muted); }
+body[data-mode="break"] #status,
+body[data-mode="break"] .mode-pills .flow-switch,
+body[data-mode="break"] .cur-row:not(:has(.current-line b)) { display: none; }   /* no "Pick a task" in a break; Timer | Flow lives in the bottom menu */
+/* One centred column, in the flow (no absolute positions): top bar, then label, timer, line (.stage), tip, goal row,
+   buttons, the break chip (.below). The free height is split above and under it; the timer and the gaps shrink with
+   the window's height (vh) so all of it fits from 504px tall up. Clean mode keeps its own layout. */
+body[data-tab="focus"][data-mode="break"]:not(.clean) { display: flex; flex-direction: column; align-items: center; }
+body[data-tab="focus"][data-mode="break"]:not(.clean) .topbar { flex: none; }
+body[data-tab="focus"][data-mode="break"]:not(.clean) .stage { flex: none; margin-top: auto; }
+body[data-tab="focus"][data-mode="break"]:not(.clean) .below { flex: none; flex-direction: column; align-items: center; margin-bottom: auto; padding: 0 0 16px; overflow: visible; }
+body[data-tab="focus"][data-mode="break"] .clock { font-size: clamp(3.5rem, min(30vw, 22vh), 14rem); margin: 0 0 clamp(8px, 3vh, 28px); }
+body[data-mode="break"] .focus-container { display: flex; flex-direction: column; align-items: center; }
+body[data-mode="break"] .break-tip { order: 1; margin: clamp(12px, 3vh, 28px) 0 0; }
+body[data-mode="break"] .break-today { order: 2; margin: 4px 0 0; }
+body[data-mode="break"] .controls { order: 3; margin-top: clamp(32px, 5vh, 44px); }
+body[data-tab="focus"][data-mode="break"] .settings { order: 5; margin: clamp(8px, 3vh, 28px) 0 0; }

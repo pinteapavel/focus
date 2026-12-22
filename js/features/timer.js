@@ -67,10 +67,11 @@ function render() {
     document.body.dataset.mode = mode;
     document.body.dataset.timer = flow ? 'flow' : 'timer';
     // One button: Start when stopped or paused, Pause while it runs. Flow: Start flow, Pause, Continue + End flow
-    startBtn.textContent = running ? 'Pause' : !flow ? 'Start' : paused ? 'Continue' : 'Start flow';
+    startBtn.textContent = running ? 'Pause' : !flow ? (mode === 'break' ? 'Resume' : 'Start') : paused ? 'Continue' : 'Start flow';
     resetBtn.textContent = flow ? 'End flow' : 'Reset';
     resetBtn.hidden = flow && !paused;
     skipBtn.hidden = mode !== 'break';
+    if (typeof renderBreak === 'function') renderBreak();   // tip and today line of the break: timer-alerts.js
     if (typeof renderFlowSwitch === 'function') renderFlowSwitch();
     if (typeof renderTabTitle === 'function') renderTabTitle();   // tab title and icon: timer-alerts.js
     if (typeof renderMini === 'function') renderMini();   // the pill and the floating window: miniplayer.js
@@ -167,10 +168,11 @@ function skipBreak() {
 skipBtn.addEventListener('click', skipBreak);
 
 // ---------- The Timer | Flow switch (Focus, key W; also in Settings › Focus); it waits while a session or a break is on ----------
-const flowBtns = document.querySelectorAll('[data-timer-choice]');
+// Live query: the break menu of the profile chip (profiles.js) holds a second switch
+const flowBtns = () => document.querySelectorAll('[data-timer-choice]');
 const flowBusy = () => running || paused || mode === 'break';
 function renderFlowSwitch() {
-    flowBtns.forEach((b) => {
+    flowBtns().forEach((b) => {
         const on = (b.dataset.timerChoice === 'flow') === flow;
         b.classList.toggle('on', on);
         b.setAttribute('aria-pressed', String(on));
@@ -185,5 +187,8 @@ function setFlow(on) {
     render();
     updateCurrentLine();   // the hint under the timer (tasks.js)
 }
-flowBtns.forEach((b) => b.addEventListener('click', () => setFlow(b.dataset.timerChoice === 'flow')));
+document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-timer-choice]');
+    if (b) setFlow(b.dataset.timerChoice === 'flow');
+});
 

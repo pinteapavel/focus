@@ -178,6 +178,49 @@ const lookingAtPage = () => document.visibilityState === 'visible' && document.h
 const timerSig = () => `${mode}|${running}|${paused}`;
 
 // Called by timer.js when time is up, before it moves on to the next part ('focus' = focus finished)
+// The break screen: one tip, a different one each break, and today against the goal
+const BREAK_TIPS = ['Look at something far away for 20 seconds.', 'Drink some water.', 'Stand up and stretch.', 'Take a few deep breaths.'];
+let breakTip = Math.floor(Math.random() * BREAK_TIPS.length), wasBreak = false;
+function renderBreak() {
+    const tip = $('break-tip'), today = $('break-today'), label = $('break-label');
+    tip.hidden = today.hidden = label.hidden = mode !== 'break';
+    label.textContent = running ? 'Break' : 'Break · paused';
+    if (mode === 'break' && !wasBreak) breakTip = (breakTip + 1) % BREAK_TIPS.length;
+    wasBreak = mode === 'break';
+    if (!wasBreak) return;
+    tip.textContent = BREAK_TIPS[breakTip];
+    const ms = totalsByDay()[dayKey()] || 0, left = goals && isActiveDay(dayKey()) ? goals.focus * 60000 - ms : 0;
+    today.textContent = `${fmtDuration(ms)} today` + (left > 0 ? ` · ${fmtDuration(left)} left to your goal` : '');
+}
+
+// The end screen: ring (today against the goal), the minutes just done, today, streak, sessions. The break has
+// already started (timer.js): "Start break" restarts it from its full length, "Next session" skips it.
+const seModal = $('se-modal');
+function seClose() { if (!seModal.hidden) { seModal.hidden = true; startBtn.focus({ preventScroll: true }); } }
+function showSessionEnd(brk) {
+    const today = totalsByDay()[dayKey()] || 0;
+    const goalMs = goals ? goals.focus * 60000 : 0;
+    const pct = goalMs ? Math.min(100, Math.round(today / goalMs * 100)) : 100;
+    const streak = homeStreak(totalsByDay());
+    $('se-added').textContent = `+${settings.focus}m`;
+    $('se-pct').textContent = goalMs ? `${Math.round(today / goalMs * 100)}% of ${fmtGoal(goals.focus)}` : '';
+    $('se-fill').style.strokeDasharray = `${pct} 100`;
+    $('se-today').textContent = fmtDuration(today);
+    $('se-streak').textContent = `${streak} day${streak === 1 ? '' : 's'}`;
+    $('se-count').textContent = Math.max(1, pomodorosOn(dayKey()));
+    $('se-break').textContent = `Start break · ${brk} min`;
+    seModal.hidden = false;
+    $('se-break').focus({ preventScroll: true });
+}
+$('se-break').addEventListener('click', () => {
+    if (mode === 'break') { remaining = duration(); endTime = Date.now() + remaining; saveTimer(); render(); }
+    seClose();
+});
+$('se-next').addEventListener('click', () => { seClose(); skipBreak(); startTimer(); });
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !seModal.hidden) { e.stopPropagation(); e.preventDefault(); seClose(); }
+}, true);
+
 function onSessionEnd(finished) {
     if (timerAlerts.sound) playChime(timerAlerts.volume);
     const looking = lookingAtPage();
@@ -190,6 +233,7 @@ function onSessionEnd(finished) {
     } else {
         timerEnd = { kind: 'break', label: 'Break over', text: 'Ready to focus' };
     }
+    if (finished === 'focus') showSessionEnd(brk); else seClose();
     timerEnd.sig = null;      // set right after the timer has moved on
     timerEnd.seenAt = null;
     if (typeof wakeAesthetic === 'function') wakeAesthetic();

@@ -137,16 +137,33 @@ function renderProfiles() {
     const chip = makeEl('button', 'range-btn tp-chip');
     chip.type = 'button';
     chip.dataset.tp = 'chip';
-    chip.append(makeEl('span', 'tp-pill-name', a.name), makeEl('span', 'tp-len', tpLen(a)));
+    // On the break screen the chip says which break it is; Timer | Flow moves into its menu
+    const brk = mode === 'break';
+    const every = settings.every || 4;
+    const brkName = `${longBrk ? 'Long break' : 'Break'} · ${Math.min(longBrk ? every : rounds, every)} of ${every}`;
+    if (brk) chip.append(makeEl('span', 'tp-pill-name', brkName));
+    else chip.append(makeEl('span', 'tp-pill-name', a.name), makeEl('span', 'tp-len', tpLen(a)));
     chip.insertAdjacentHTML('beforeend', TP_CHEVRON);   // fixed markup
     chip.setAttribute('aria-haspopup', 'true');
     chip.setAttribute('aria-expanded', String(tpListOpen));
-    chip.setAttribute('aria-label', `Timer profile: ${a.name}, ${a.focus} minutes focus, ${a.brk} minutes break. Change`);
+    chip.setAttribute('aria-label', (brk ? `${brkName}. ` : '') + `Timer profile: ${a.name}, ${a.focus} minutes focus, ${a.brk} minutes break. Change`);
 
     const list = makeEl('div', 'tp-list');
     list.setAttribute('role', 'group');
     list.setAttribute('aria-label', 'Timer profiles');
     list.hidden = !tpListOpen;
+    if (brk) {
+        const seg = makeEl('div', 'seg flow-switch tp-flow');
+        seg.setAttribute('role', 'group');
+        seg.setAttribute('aria-label', 'Timer or Flow (W)');
+        ['timer', 'flow'].forEach((k) => {
+            const b = makeEl('button', '', k === 'flow' ? 'Flow' : 'Timer');
+            b.type = 'button';
+            b.dataset.timerChoice = k;
+            seg.append(b);
+        });
+        list.append(seg);
+    }
     settings.profiles.forEach((p) => {
         const on = p.id === settings.active;
         const b = makeEl('button', 'hc-opt tp-item' + (on ? ' on' : ''));
@@ -170,6 +187,7 @@ function renderProfiles() {
     const again = focused && tpRow.querySelector(`[data-tp="${focused}"]`);
     if (again && (again === chip || tpListOpen)) again.focus({ preventScroll: true });
     tpBusy();
+    if (typeof renderFlowSwitch === 'function') renderFlowSwitch();   // the break menu's switch (timer.js)
 }
 
 function tpList(open) {
@@ -221,7 +239,9 @@ function tpPlaceList() {
 window.addEventListener('resize', tpPlaceList);
 
 // Dimmed while a session runs: it changes the next session, never the current one (called by render() in timer.js)
+let tpMode = mode;
 function tpBusy() {
+    if (tpMode !== mode) { tpMode = mode; renderProfiles(); return; }   // the chip and its menu differ in a break
     if (tpRow.classList.contains('busy') === running) return;
     tpRow.classList.toggle('busy', running);
     tpRow.querySelectorAll('.tp-item').forEach((b) => b.setAttribute('aria-disabled', String(running)));
@@ -230,7 +250,7 @@ function tpBusy() {
 let tpLongPressed = false;
 tpRow.addEventListener('click', (e) => {
     const b = e.target.closest('button');
-    if (!b) return;
+    if (!b || !b.dataset.tp) return;   // the Timer | Flow switch in the break menu has its own handler (timer.js)
     if (tpLongPressed) { tpLongPressed = false; return; }   // the long press opened the menu
     if (b.dataset.tp === 'chip') tpList(!tpListOpen);
     else if (b.dataset.tp === '+') { tpList(false); tpOpenCard(null); }
