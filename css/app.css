@@ -2340,7 +2340,7 @@ body.modal-open { overflow: hidden; }
     .mo-note { padding: 0; }
 }
 
-/* ---------- Settings on a wide screen (board "Settings, idea A"; settings.js): search and seven categories on the left,
+/* ---------- Settings on a wide screen (board "Settings, idea A"; settings.js): search and eight categories on the left,
    one glass panel with the open category. A phone keeps its list (above); none of this shows there. ---------- */
 .set-search, .set-cat, .set-results, .set-page { display: none; }
 .set-page.on { display: block; }
@@ -5167,3 +5167,41 @@ body[data-mode="break"] .break-tip { order: 1; margin: clamp(12px, 3vh, 28px) 0 
 body[data-mode="break"] .break-today { order: 2; margin: 4px 0 0; }
 body[data-mode="break"] .controls { order: 3; margin-top: clamp(32px, 5vh, 44px); }
 body[data-tab="focus"][data-mode="break"] .settings { order: 5; margin: clamp(8px, 3vh, 28px) 0 0; }
+
+/* ---------- Settings › Creators, and a creator theme on screen (creators.js) ---------- */
+.cr-intro { margin: 0 0 22px; font-size: 0.78rem; color: var(--muted); }
+.cr-form { display: flex; gap: 10px; }
+.cr-form input { flex: 0 1 320px; min-width: 0; padding: 12px 20px; background: var(--field); color: var(--text); border: 1px solid var(--line); border-radius: 999px; font: inherit; font-size: 0.82rem; }
+.cr-form input::placeholder { color: var(--muted); }
+.cr-form .btn { flex: none; padding: 12px 26px; font-size: 0.82rem; }
+.cr-msg { min-height: 1.5em; margin: 10px 0 14px; font-size: 0.75rem; line-height: 1.5; }
+.cr-msg.ok { color: #8fd6a8; }
+:root:is([data-theme="light"], [data-theme="paper"], [data-theme="lavender"], [data-theme="mint"], [data-theme="nacre"]) .cr-msg.ok { color: inherit; }
+.cr-label { margin-bottom: 14px; font-size: 0.66rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.cr-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 240px; padding: 20px; border: 1px dashed var(--line); border-radius: 18px; text-align: center; font-size: 0.94rem; }
+.cr-empty p { margin: 0; font-size: 0.78rem; color: var(--muted); }
+.cr-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 16px; }
+.cr-empty[hidden], .cr-cards[hidden] { display: none; }
+.cr-card { overflow: hidden; border: 1px solid var(--line); border-radius: 18px; }
+.cr-card.on { border-color: var(--text); box-shadow: inset 0 0 0 1px var(--text); }
+/* Not in use: a light in the creator's accent instead of the picture, which is not loaded */
+.cr-prev { height: 170px; background: #0a0714 radial-gradient(70% 90% at 25% 30%, var(--c), transparent 75%) center / cover; }
+.cr-foot { display: flex; align-items: center; gap: 12px; padding: 14px 16px; }
+.cr-face { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; font-weight: 600; }
+.cr-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.cr-name { font-size: 0.88rem; }
+.cr-sub { margin-top: 2px; font-size: 0.72rem; color: var(--muted); }
+.cr-sub a { color: inherit; text-decoration: none; }
+.cr-sub a:hover { color: var(--text); text-decoration: underline; }
+.cr-foot .btn { flex: none; padding: 8px 16px; font-size: 0.75rem; }
+.cr-contact { margin: 40px 0 0; padding: 18px 0 12px; border-top: 1px solid var(--line); font-size: 0.78rem; color: var(--muted); }
+.cr-contact a { color: var(--text); text-decoration: none; }
+.cr-contact a:hover { text-decoration: underline; }
+.cr-scene { position: absolute; inset: 0; background: center / cover no-repeat; }
+.pv-pill.cr-bar { padding: 8px 8px 8px 22px; border-color: var(--line); font-size: 0.85rem; }
+.cr-bar .btn { flex: none; padding: 10px 20px; font-size: 0.82rem; }
+@media (max-width: 600px) {
+    .pv-pill.cr-bar { width: max-content; padding-left: 16px; border-radius: 24px; font-size: 0.75rem; }
+    .cr-bar .pv-text { white-space: normal; }
+    .cr-bar .btn { padding: 10px 14px; font-size: 0.75rem; }
+}

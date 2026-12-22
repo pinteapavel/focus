@@ -8,7 +8,7 @@
 //   tasks with a tick and "Add a task", one big "Start focus · N min" (the active timer profile).
 // - Focus: only the timer, the current task, Start/Pause and Reset. Stats: this week in big numbers and seven bars.
 // - Animated backgrounds are still pictures (animated-theme.js).
-// - Settings: only the theme (Dark or Light), the account and the sounds; the rest is greyed, "On your computer".
+// - Settings: only the theme (Dark or Light), the account, the creator themes and the sounds; the rest is greyed, "On your computer".
 // - The computer is suggested in two places here: the Today card, and a card after the 1st, 3rd and 10th finished
 //   session on a phone (then never again). Both counters live in ui (liteHide, liteDone), saved and synced.
 // Guides, never blocks: everything on the phone works.
@@ -18,7 +18,7 @@ const isLite = () => LITE_MQ.matches;
 const LITE_URL = 'https://clockus.live/app';
 const LITE_HIDE_MS = 14 * 86400000;
 const LITE_NUDGE_AT = [1, 3, 10];
-const LITE_SECTIONS = ['appearance', 'timer-alerts', 'account'];   // the Settings sections that work on a phone
+const LITE_SECTIONS = ['appearance', 'timer-alerts', 'account', 'creators'];   // the Settings sections that work on a phone
 const LITE_THEMES = ['dark', 'light'];
 
 const ltList = $('lt-list');

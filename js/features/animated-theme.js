@@ -39,7 +39,7 @@ function revealThemeBg(scene) {
 }
 
 function syncThemeBg() {
-    const on = ui.theme === 'animated';
+    const on = ui.theme === 'animated' && !creatorNow();   // a creator theme has its own picture (creators.js)
     const scene = AES_VIDEOS[aesthetic.scene];
     if (on) revealThemeBg(scene);
     themeBg.hidden = !on;
@@ -73,7 +73,7 @@ function syncThemeBg() {
 // One tap picks the background and, if another theme is on, switches to Animated
 animTiles.forEach((b) => b.addEventListener('click', () => {
     if (aesthetic.scene !== b.dataset.animScene) changeAesthetic('scene', b.dataset.animScene);   // aesthetic-mode.js
-    if (ui.theme !== 'animated') document.querySelector('[data-theme-choice="animated"]').click();   // same path as the card
+    if (ui.theme !== 'animated' || creatorNow()) document.querySelector('[data-theme-choice="animated"]').click();   // same path as the card
     syncThemeBg();
 }));
 

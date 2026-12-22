@@ -222,9 +222,18 @@ function applyRemoteSettings(data, opts = {}) {
             if (typeof frPrivacyChanged === 'function') setTimeout(frPrivacyChanged, 0);
         }
         if (/^#[0-9a-f]{6}$/i.test(data.ui.accent)) ui.accent = data.ui.accent;
+        if (typeof data.ui.creator === 'string') ui.creator = cleanCodes([data.ui.creator])[0] || '';   // the creator theme in use (creators.js)
+        if (typeof data.ui.ownAccent === 'string') ui.ownAccent = data.ui.ownAccent;
         migrateTheme(ui);   // appearance.js
         if (!THEMES.includes(ui.theme)) ui.theme = 'dark';
         ui.at = Number(data.ui.at) || 0;
+        store.set('ui', ui);
+        applyUi();
+    }
+    // Creator themes: unlocked on one device means unlocked on all, whichever look is newer
+    const codes = cleanCodes(data.ui && data.ui.creators).filter((c) => !ui.creators.includes(c));
+    if (codes.length) {
+        ui.creators.push(...codes);
         store.set('ui', ui);
         applyUi();
     }

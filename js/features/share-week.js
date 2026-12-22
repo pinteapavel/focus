@@ -91,7 +91,7 @@ const swName = () => (typeof user !== 'undefined' && user && typeof displayName 
 
 // ---------- Drawing (units of the board's preview: 360 × 640 for Story, 400 × 400 for Square) ----------
 const swHexA = (hex, a) => `rgba(${[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(', ')}, ${a})`;
-const swAccent = () => paletteFor(ui.accent)[3];   // the shade the Stats bars and the map use (--cal-acc)
+const swAccent = () => paletteFor(accentNow())[3];   // the shade the Stats bars and the map use (--cal-acc)
 
 function swPainter(canvas, W, H, S) {
     const g = canvas.getContext('2d');

@@ -67,6 +67,7 @@ self.addEventListener('fetch', (event) => {
 
     if (req.mode === 'navigate') { event.respondWith(appPage(req)); return; }
     if (/\.mp4$/.test(url.pathname)) { event.respondWith(video(req)); return; }
+    if (url.pathname === '/themes/creators.json') { event.respondWith(networkFirst(req)); return; }
     event.respondWith(cacheFirst(req));
 });
 
@@ -78,6 +79,20 @@ async function appPage(req) {
         return res;
     } catch (err) {
         const cached = await caches.match(APP_PAGE);
+        if (cached) return cached;
+        throw err;
+    }
+}
+
+// The list of creator themes: a new code works at once; the last copy when offline
+async function networkFirst(req) {
+    const cache = await caches.open(RUNTIME);
+    try {
+        const res = await fetch(req);
+        if (res.ok) cache.put(req, res.clone());
+        return res;
+    } catch (err) {
+        const cached = await cache.match(req);
         if (cached) return cached;
         throw err;
     }

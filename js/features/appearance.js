@@ -162,14 +162,18 @@ function setRange(input, index, max) {
 
 function applyUi() {
     const root = document.documentElement;
-    const resolved = ui.theme === 'system' ? (systemLight && systemLight.matches ? 'light' : 'dark') : ui.theme;
+    // A creator theme (creators.js) lies over the person's own: the colours of Animated, over its picture
+    const creator = typeof creatorNow === 'function' ? creatorNow() : null;
+    const theme = creator ? 'creator' : ui.theme;
+    const accent = creator ? accentNow() : ui.accent;
+    const resolved = creator ? 'animated' : theme === 'system' ? (systemLight && systemLight.matches ? 'light' : 'dark') : theme;
     root.dataset.theme = resolved;
     root.dataset.font = ui.font;
     root.dataset.bg = 'solid';   // the background comes from the theme (the colour themes need [data-bg] set)
 
-    press(themeTiles, (b) => b.dataset.themeChoice === ui.theme);
+    press(themeTiles, (b) => b.dataset.themeChoice === theme);
     // Glow: drawn by CSS from data-glow (app.css). Other themes: the row is dimmed and its buttons disabled
-    const glowOk = GLOW_THEMES.includes(ui.theme);
+    const glowOk = GLOW_THEMES.includes(theme);
     root.dataset.glow = glowOk ? ui.glow : 'off';
     press(glowBtns, (b) => b.dataset.glowChoice === ui.glow);
     glowBtns.forEach((b) => { b.disabled = !glowOk; });
@@ -203,42 +207,44 @@ function applyUi() {
         root.style.setProperty('--clock-weight', String(w));
     }
     animationsSwitch.checked = ui.animations;
-    themesBox.classList.toggle('more-grads', !!ui.moreGrads || MORE_GRADS.includes(ui.theme));
+    themesBox.classList.toggle('more-grads', !!ui.moreGrads || MORE_GRADS.includes(theme));
     moreGradSwitches.forEach((s) => { s.checked = !!ui.moreGrads; });
     $('more-grads-text').textContent = ui.moreGrads ? 'Show less' : `${themesBox.querySelectorAll('.set-grad-more').length} more`;
     root.dataset.gradMotion = ui.gradMotion ? 'on' : 'off';
     gradMotionSwitch.checked = ui.gradMotion;
-    $('grad-motion-row').classList.toggle('na', !GRAD_THEMES.includes(ui.theme));   // a wide Settings says why (app.css)
+    $('grad-motion-row').classList.toggle('na', !GRAD_THEMES.includes(theme));   // a wide Settings says why (app.css)
     // How many digits the clock shows decides how large it can be on a narrow screen
     realtimeEl.style.setProperty('--fit', String((ui.seconds ? 5.4 : 3.4) + (ui.format === '12' ? 0.45 : 0)));
     motionNote.hidden = !systemReducesMotion;
-    const pal = paletteFor(ui.accent);
+    const pal = paletteFor(accent);
     pal.forEach((c, i) => root.style.setProperty(`--p${i}`, c));
     // Text and icons drawn on the accent (today in the calendar, the avatar, chosen days): white, near black or the
     // theme's background, whichever reads best on the shade the theme uses (--cal-acc). The accent itself is unchanged.
     const accShade = ['dark', 'graphite', 'animated'].includes(resolved) ? pal[3] : pal[4];
-    const onAcc = ['#ffffff', '#111111'].concat(THEME_COLORS[ui.theme] ? [THEME_COLORS[ui.theme][0]] : [])
+    const onAcc = ['#ffffff', '#111111'].concat(THEME_COLORS[theme] ? [THEME_COLORS[theme][0]] : [])
         .reduce((best, c) => (contrast(c, accShade) > contrast(best, accShade) ? c : best));
     root.style.setProperty('--on-acc', onAcc);
     let isPreset = false;
     swatchBtns.forEach((b) => {
         b.style.setProperty('--c', paletteFor(b.dataset.color)[3]);   // shown in the tone used on screen
-        const on = b.dataset.color.toLowerCase() === ui.accent.toLowerCase();
+        const on = b.dataset.color.toLowerCase() === accent.toLowerCase();
         b.classList.toggle('active', on);
         b.setAttribute('aria-pressed', String(on));
         if (on) isPreset = true;
     });
     customSwatch.classList.toggle('active', !isPreset);
     customSwatch.classList.toggle('has-color', !isPreset);
-    customSwatch.style.setProperty('--c', ui.accent);
-    accentCustom.value = ui.accent;
+    customSwatch.style.setProperty('--c', accent);
+    accentCustom.value = accent;
     updateRealtime();
     if (typeof renderSettingsSummary === 'function') renderSettingsSummary();
     if (typeof syncThemeBg === 'function') syncThemeBg();   // the Animated theme's video (animated-theme.js)
+    if (typeof creatorAfterApply === 'function') creatorAfterApply();   // a creator theme's picture and bar (creators.js)
     if (typeof plusAfterApply === 'function') plusAfterApply();   // a premium theme or its 10-minute preview (plus.js)
 }
 
 function changeUi(key, value) {
+    if (key === 'accent') creatorAccentPicked();   // over a creator theme too (creators.js)
     ui[key] = value;
     ui.at = Date.now();   // when it changed: the newest look wins between devices
     store.set('ui', ui);
@@ -250,6 +256,7 @@ function changeUi(key, value) {
 // an accent you chose yourself stays.
 themeTiles.forEach((b) => b.addEventListener('click', () => {
     const next = b.dataset.themeChoice;
+    creatorOff();   // creators.js
     ui.lastFree = next;   // the free theme Plus ending would come back to (plus.js)
     const wasDefault = (themeAccent(ui.theme) || DEFAULT_ACCENT).toLowerCase();
     if (ui.accent.toLowerCase() === wasDefault) ui.accent = themeAccent(next) || DEFAULT_ACCENT;
@@ -265,7 +272,7 @@ animationsSwitch.addEventListener('change', () => changeUi('animations', animati
 moreGradSwitches.forEach((s) => s.addEventListener('change', () => changeUi('moreGrads', s.checked)));
 gradMotionSwitch.addEventListener('change', () => changeUi('gradMotion', gradMotionSwitch.checked));
 swatchBtns.forEach((b) => b.addEventListener('click', () => changeUi('accent', b.dataset.color)));
-accentCustom.addEventListener('input', () => { ui.accent = accentCustom.value; applyUi(); }); // live preview
+accentCustom.addEventListener('input', () => { creatorAccentPicked(); ui.accent = accentCustom.value; applyUi(); }); // live preview
 accentCustom.addEventListener('change', () => changeUi('accent', accentCustom.value));
 glowBtns.forEach((b) => b.addEventListener('click', () => changeUi('glow', b.dataset.glowChoice)));
 clockShadowBtns.forEach((b) => b.addEventListener('click', () => changeUi('clockShadow', b.dataset.clockShadowChoice)));

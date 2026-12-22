@@ -100,7 +100,7 @@ let iconNow = '';
 const tabStripDark = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
 const mixHex = (a, b, k) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - k) + parseInt(b.slice(i, i + 2), 16) * k)
     .toString(16).padStart(2, '0')).join('');
-function tabIconColor(base = ui.accent) {
+function tabIconColor(base = accentNow()) {
     const dark = !!(tabStripDark && tabStripDark.matches);
     const strip = dark ? '#202124' : '#dee1e6';
     const toward = dark ? '#ffffff' : '#000000';
@@ -152,7 +152,7 @@ function drawTabIcon(kind, frac) {
 
 function setTabIcon(kind, frac) {
     const f = Math.round(Math.max(0, Math.min(1, frac)) * 100) / 100;   // redrawn at most once per 1%
-    const key = kind ? `${kind}|${f}|${ui.accent}|${tabStripDark && tabStripDark.matches}` : '';
+    const key = kind ? `${kind}|${f}|${accentNow()}|${tabStripDark && tabStripDark.matches}` : '';
     if (key === iconNow) return;
     iconNow = key;
     const href = kind ? drawTabIcon(kind, f) : null;

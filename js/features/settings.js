@@ -4,7 +4,7 @@
 //
 // Two layouts of the same settings, so nothing changes in what a setting does or how it is saved:
 // - Phone (700px and under): the list of the sections in app.html, one section opened at a time (as before).
-// - Wider (board "Settings, idea A"): search and seven categories on the left, one glass panel with the open category.
+// - Wider (board "Settings, idea A"): search and eight categories on the left, one glass panel with the open category.
 //   Each row is moved, as the same element with its listeners, from its section ([data-row]) to its place in a
 //   category ([data-slot]), and back when the window becomes phone-sized. A few rows exist only here: other controls
 //   for the same setting (font, digit animation, Timer or Flow) and links (profiles, daily target, support, pages).
@@ -97,11 +97,12 @@ const setResults = $('set-results');
 // What one result is: a row, a key of Shortcuts, or the whole Theme part of Look
 function setUnits(page) {
     const theme = [...page.querySelectorAll('[data-row="theme"]')];
-    const rows = [...page.querySelectorAll('.set-row, .set-keys > div')].filter((r) => !r.closest('[hidden]'));
+    const rows = [...page.querySelectorAll('.set-row, .set-keys > div, .cr-box')].filter((r) => !r.closest('[hidden]'));
     return (theme.length ? [theme] : []).concat(rows.map((r) => [r]));
 }
 // What a search looks at: the names (a row's name, a key, the Theme headings and tiles), not the explanations
 function setFindText(el) {
+    if (el.matches('.cr-box')) return 'Creator code and themes';
     if (el.matches('.set-keys > div, .set-label, .set-anim-label')) return el.textContent;
     const name = el.querySelector(':scope > .set-row-text > :first-child');
     if (name) return name.textContent;
@@ -174,9 +175,10 @@ new MutationObserver(() => { if (setWide) renderSetLinks(); }).observe($('goals-
 // Phone list: a short summary next to each category ("Dark · Violet", "Sora · 24h", "Synced")
 function renderSettingsSummary() {
     const name = (s) => s.charAt(0).toUpperCase() + s.slice(1);
-    const swatch = [...document.querySelectorAll('.swatch[data-color]')].find((b) => b.dataset.color.toLowerCase() === ui.accent.toLowerCase());
+    const swatch = [...document.querySelectorAll('.swatch[data-color]')].find((b) => b.dataset.color.toLowerCase() === accentNow().toLowerCase());
     const themeTile = document.querySelector(`[data-theme-choice="${ui.theme}"] .set-tile-name`);
-    $('sum-appearance').textContent = `${themeTile ? themeTile.textContent : name(ui.theme)} · ${swatch ? swatch.getAttribute('aria-label') : 'Custom'}`;
+    const creator = creatorNow();
+    $('sum-appearance').textContent = `${creator ? creator.name || 'Creator' : themeTile ? themeTile.textContent : name(ui.theme)} · ${swatch ? swatch.getAttribute('aria-label') : 'Custom'}`;
     const font = document.querySelector(`[data-font-choice="${ui.font}"] span:last-child`);
     $('sum-clock').textContent = `${font ? font.textContent : ''} · ${ui.format}h`;
     $('sum-account').textContent = typeof user !== 'undefined' && user ? 'Synced' : 'Signed out';

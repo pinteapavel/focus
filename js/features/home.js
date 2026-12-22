@@ -46,7 +46,7 @@ let homeBgOut = null;       // the fade out, while it runs
 function syncHomeBg() {
     // The video belongs to the Animated theme only: then the whole site already has it (animated-theme.js) and Home
     // only adds its glass. With any other theme Home shows the theme's colour, whatever mode was used last.
-    const siteVideo = ui.theme === 'animated';
+    const siteVideo = ui.theme === 'animated' || !!creatorNow();   // or a creator theme's picture (creators.js)
     const glass = homeOpen() && siteVideo;
     document.body.classList.toggle('home-aes', glass);
     const on = false;   // Home's own copy of the video is no longer used (it stays hidden and paused)

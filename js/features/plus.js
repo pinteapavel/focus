@@ -95,7 +95,7 @@ function plusAfterApply() {
 const plusTiles = document.querySelectorAll('[data-premium-choice]');
 function plusRenderTiles() {
     const pv = plusPreviewNow();
-    const on = pv ? pv.theme : ui.theme;
+    const on = pv ? pv.theme : creatorNow() ? '' : ui.theme;
     plusTiles.forEach((b) => {
         const t = b.dataset.premiumChoice;
         b.classList.toggle('on', t === on);
@@ -109,6 +109,7 @@ plusTiles.forEach((b) => b.addEventListener('click', () => {
     if (plusActive()) {
         plusEndPreview(true);
         if (!isPremium(ui.theme)) ui.lastFree = ui.theme;   // where Plus ending would take you back to
+        creatorOff();   // creators.js
         changeUi('theme', t);
         return;
     }
