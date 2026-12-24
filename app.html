@@ -34,7 +34,7 @@
     <!-- Bricolage Grotesque (clock font): one variable file for the weights the slider offers, 200 to 800 -->
     <script>try{var u=JSON.parse(localStorage.getItem('ui')||'{}');var r=document.documentElement;var first=true;try{for(var i=0;i<localStorage.length;i++){if(!/^(sb-|cookieConsent$)/.test(localStorage.key(i))){first=false;break}}}catch(e){first=false}window.clockusFirstVisit=first;var t=u.theme||(first?'animated':'dark');if(['wine','electric-blue','system','blush','vanilla','olive','forest','deep-sea','plum','slate','butter','lime'].indexOf(t)>-1)t='dark';if(u.creator)t='animated';r.dataset.theme=t;r.dataset.bg='solid';var f=['sora','dmsans','bricolage'].indexOf(u.font)>-1?u.font:'sora';r.dataset.font=f;var w=u.weights&&u.weights[f];if(w)r.style.setProperty('--clock-weight',w);if(u.textWeight)r.style.setProperty('--w',u.textWeight);r.dataset.animations=u.animations===false?'off':'on';r.dataset.clockShadow=u.clockShadow==='on'?'on':'off';r.dataset.gradMotion=u.gradMotion===false?'off':'on';r.dataset.clockSize=['small','medium'].indexOf(u.clockSize)>-1?u.clockSize:'large';var mq=function(q){return window.matchMedia&&matchMedia(q).matches};var g=u.glass;if(mq('(prefers-reduced-transparency: reduce)'))g='off';else if(['off','soft','strong'].indexOf(g)<0)g=mq('(max-width: 600px)')?'soft':'strong';r.dataset.glass=g;if((navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=4)r.dataset.lowpower='';}catch(e){}</script>
     <script>window.addEventListener('error',function(e){var el=document.getElementById('build-info');var msg=' \u00b7 Error: '+e.message+' ('+String(e.filename||'').split('/').pop().split('?')[0]+' line '+(e.lineno||'?')+')';if(el&&el.textContent.indexOf(msg)<0){el.textContent+=msg;}});</script>
-    <link rel="stylesheet" href="css/app.css?v=130">
+    <link rel="stylesheet" href="css/app.css?v=131">
     <link rel="stylesheet" href="css/feedback.css?v=2">
     <link rel="stylesheet" href="css/glass.css?v=24">
     <link rel="stylesheet" href="css/premium.css?v=3">
@@ -444,7 +444,7 @@
 
                         <div class="set-label" id="theme-label" data-row="theme">Theme</div>
                         <!-- Wide screen: the chips show one row of themes, All shows every row (settings.js) -->
-                        <div class="set-chips" role="group" aria-label="Show a row of themes" data-row="theme"><button class="set-chip on" type="button" data-theme-row="all" aria-pressed="true">All</button><button class="set-chip" type="button" data-theme-row="classic" aria-pressed="false">Classic</button><button class="set-chip" type="button" data-theme-row="gradients" aria-pressed="false">Gradients</button><button class="set-chip" type="button" data-theme-row="animated" aria-pressed="false">Animated</button><button class="set-chip" type="button" data-theme-row="christmas" aria-pressed="false">Christmas</button><button class="set-chip" type="button" data-theme-row="premium" aria-pressed="false">Premium</button></div>
+                        <div class="set-chips" role="group" aria-label="Show a row of themes" data-row="theme"><button class="set-chip on" type="button" data-theme-row="all" aria-pressed="true">All</button><button class="set-chip" type="button" data-theme-row="classic" aria-pressed="false">Classic</button><button class="set-chip" type="button" data-theme-row="gradients" aria-pressed="false">Gradients</button><button class="set-chip" type="button" data-theme-row="stills" aria-pressed="false">Stills</button><button class="set-chip" type="button" data-theme-row="animated" aria-pressed="false">Animated</button><button class="set-chip" type="button" data-theme-row="christmas" aria-pressed="false">Christmas</button><button class="set-chip" type="button" data-theme-row="premium" aria-pressed="false">Premium</button></div>
                         <!-- Rows: Classic, Gradients, then Animated and Christmas specials below; on a wide screen five a row, the rest behind "N more" -->
                         <div class="set-themes" role="group" aria-labelledby="theme-label" data-row="theme">
                             <div class="set-sublabel" data-group="classic">Classic</div>
@@ -467,6 +467,12 @@
                         <div class="set-row" id="grad-motion-row" data-row="grad-motion">
                             <div class="set-row-text" data-off-why="Only on gradient themes"><label for="grad-motion-switch">Slow motion</label><p>The colors drift very slowly</p></div>
                             <input type="checkbox" class="set-toggle" id="grad-motion-switch">
+                        </div>
+
+                        <!-- Stills: the Animated theme with a picture instead of a video (AES_STILLS in aesthetic-mode.js) -->
+                        <div class="set-anim-label" id="stills-label" data-row="theme" data-group="stills">Stills <span>Still pictures, no video</span></div>
+                        <div class="set-anim" role="group" aria-labelledby="stills-label" data-row="theme" data-group="stills">
+                            <button class="set-tile" type="button" data-anim-scene="hills"><span class="set-prev"></span><span class="set-tile-name">Hills</span></button>
                         </div>
 
                         <!-- The Animated theme's video (animated-theme.js). Dimmed with another theme; a tap switches to Animated -->
@@ -1409,8 +1415,8 @@
     <script defer src="js/features/timer-alerts.js?v=55"></script>
     <script defer src="js/features/miniplayer.js?v=5"></script>
     <script defer src="js/features/clean-mode.js?v=38"></script>
-    <script defer src="js/features/aesthetic-mode.js?v=63"></script>
-    <script defer src="js/features/animated-theme.js?v=55"></script>
+    <script defer src="js/features/aesthetic-mode.js?v=64"></script>
+    <script defer src="js/features/animated-theme.js?v=56"></script>
     <script defer src="js/features/goal-reached.js?v=36"></script>
     <script defer src="js/features/home.js?v=54"></script>
     <script defer src="js/features/task-notes.js?v=40"></script>
@@ -1420,7 +1426,7 @@
     <script defer src="js/features/shortcuts.js?v=36"></script>
     <script defer src="js/services/sync.js?v=69"></script>
     <script defer src="js/services/auth.js?v=41"></script>
-    <script defer src="js/features/profile.js?v=3"></script>
+    <script defer src="js/features/profile.js?v=4"></script>
     <script defer src="js/features/friends.js?v=9"></script>
     <script defer src="js/features/rooms.js?v=8"></script>
     <script defer src="js/features/premium-fx.js?v=1"></script>

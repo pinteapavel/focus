@@ -23,7 +23,7 @@ const PF_PHOTOS = ['google', 'initial'];
 const SUPPORT_URL = 'https://buymeacoffee.com/clockus';
 // Banners: six gradients (app.css), then the animated backgrounds (aesthetic-mode.js: AES_SCENES / AES_VIDEOS)
 const PF_GRADIENTS = [['accent', 'Accent'], ['dusk', 'Dusk'], ['sea', 'Sea'], ['forest', 'Forest'], ['butter', 'Butter'], ['mono', 'Mono']];
-const pfBgScenes = () => AES_SCENES.filter((k) => AES_VIDEOS[k] && AES_VIDEOS[k].poster);
+const pfBgScenes = () => AES_SCENES.filter((k) => AES_VIDEOS[k] && AES_VIDEOS[k].src);
 const pfBannerOk = (b) => PF_GRADIENTS.some(([k]) => k === b) || (/^bg:/.test(b) && pfBgScenes().includes(b.slice(3)));
 function cleanProfile(p) {
     const x = p && typeof p === 'object' ? p : {};

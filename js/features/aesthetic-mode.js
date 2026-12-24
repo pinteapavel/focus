@@ -24,11 +24,17 @@ AES_XMAS_READY.filter((k) => AES_XMAS.includes(k)).forEach((k) => {
     AES_SCENES.push(k);
     AES_VIDEOS[k] = { src: `backgrounds/${k}.mp4`, poster: `backgrounds/${k}.webp` };
 });
-// The still picture of a Christmas background comes from its .webp (the first five have theirs in app.css);
+// Stills (Settings › Appearance, above Animated): only a picture, no video
+const AES_STILLS = ['hills'];
+AES_STILLS.forEach((k) => {
+    AES_SCENES.push(k);
+    AES_VIDEOS[k] = { poster: `backgrounds/${k}.webp` };
+});
+// The picture of a Christmas background or a still comes from its .webp (the first five have theirs in app.css);
 // the picker's tiles use the small copy in backgrounds/thumbs/
 function aesPicture(el, scene, thumb) {
     const src = AES_VIDEOS[scene] && (thumb ? `backgrounds/thumbs/${scene}.webp` : AES_VIDEOS[scene].poster);
-    el.style.background = AES_XMAS.includes(scene) && src ? `#05050a url("${src}") center / cover no-repeat` : '';
+    el.style.background = (AES_XMAS.includes(scene) || AES_STILLS.includes(scene)) && src ? `#05050a url("${src}") center / cover no-repeat` : '';
 }
 // A video stays invisible over its poster until it really plays, then fades in (app.css .aes-video.ready)
 function aesVideoSrc(video, scene) {

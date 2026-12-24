@@ -3227,6 +3227,7 @@ body.home-aes .nav { background: rgba(255, 255, 255, 0.06); }
 /* A chip: only its row (not while searching, when every match shows) */
 .settings-container:not(.searching) .set-panel[data-theme-row="classic"] [data-group]:not([data-group="classic"]),
 .settings-container:not(.searching) .set-panel[data-theme-row="gradients"] [data-group]:not([data-group="gradients"]),
+.settings-container:not(.searching) .set-panel[data-theme-row="stills"] [data-group]:not([data-group="stills"]),
 .settings-container:not(.searching) .set-panel[data-theme-row="animated"] [data-group]:not([data-group="animated"]),
 .settings-container:not(.searching) .set-panel[data-theme-row="christmas"] [data-group]:not([data-group="christmas"]) { display: none; }
 .set-panel:not([data-theme-row="all"]) :is(.set-sublabel, .set-anim-label) { padding-top: 0; border-top: 0; margin-top: 0; }

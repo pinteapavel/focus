@@ -12,7 +12,7 @@ const themeBgScene = $('theme-bg-scene');
 const themeBgVideo = $('theme-bg-video');
 const prevAnimated = $('prev-animated');
 const sizePrevs = document.querySelectorAll('.cs-prev');
-const animRows = document.querySelectorAll('.set-anim');   // Animated background and Christmas Specials
+const animRows = document.querySelectorAll('.set-anim');   // Stills, Animated background and Christmas Specials
 const animTiles = document.querySelectorAll('[data-anim-scene]');
 // A background whose video is not on the site yet (a Christmas Special not in AES_XMAS_READY) cannot be picked
 animTiles.forEach((b) => {
@@ -46,8 +46,8 @@ function syncThemeBg() {
     themeBgScene.dataset.scene = aesthetic.scene;
     aesPicture(themeBgScene, aesthetic.scene);   // still picture of a Christmas background (aesthetic-mode.js)
 
-    // Phones (Clockus Lite, lite.js): a still picture, to save battery and data
-    const moving = on && ui.animations && !animSaveData && !(typeof isLite === 'function' && isLite());
+    // Stills have no video. Phones (Clockus Lite, lite.js): a still picture, to save battery and data
+    const moving = on && !!scene.src && ui.animations && !animSaveData && !(typeof isLite === 'function' && isLite());
     const play = moving && !document.hidden;
     if (play && themeBgVideo.getAttribute('src') !== scene.src) {
         aesVideoSrc(themeBgVideo, scene);
